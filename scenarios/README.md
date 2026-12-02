@@ -64,3 +64,6 @@ See [Natham Land: Special Research and Investigation Module](natham-land-special
 - [Textual and Spatial Record Conflict](textual-spatial-record-conflict.md): A-Register / Chitta versus FMB / TSLR, extent and geometry mismatches, missing sketches, adjacency errors, field verification and statutory boundary-process cautions.
 
 - [Inheritance, Co-heirs and Partition](inheritance-coheirs-partition.md): title of deceased, succession framework, family-tree chronology, legal-heir relationship certificates, undivided shares, minor interests, Wills and partition risks.
+
+## Post-inheritance administration
+- [Inheritance to Patta Mutation](../workflows/inheritance-to-patta-mutation.md): full-field versus joint patta, objections, notices, missing heirs, minor interests, subdivision and civil-court referral.
