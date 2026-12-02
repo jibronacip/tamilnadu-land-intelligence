@@ -10,7 +10,7 @@ Mobile prototype with synthetic workspace data, native local document import and
 
 - Overview: property case summary, evidence metrics, documents, review flags and next actions.
 - Documents: synthetic record inventory, native PDF/image import and locally stored document list.
-- Document viewer: PDF rendering with pdfrx; image zoom, pan and view rotation.
+- Document viewer: PDF rendering with previous/next page navigation, zoom, fit-width/fit-page controls; image zoom, pan and view rotation.
 - Evidence: illustrative cross-document extent comparison and limitations.
 - Action plan: sequenced user and professional review steps.
 
