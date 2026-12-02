@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:convert/convert.dart';
-
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -118,8 +117,8 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
         if (copied > maxFileBytes || copied > declaredLength) {
           throw const DocumentImportFailure('file_size_changed');
         }
-        if (prefix.length < 16) {
-          prefix.addAll(chunk.take(16 - prefix.length));
+        if (prefix.length < 1024) {
+          prefix.addAll(chunk.take(1024 - prefix.length));
         }
         digestInput.add(chunk);
         output.add(chunk);
@@ -149,9 +148,10 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
   }
 
   static DocumentMediaType? detectMediaType(List<int> bytes) {
-    if (bytes.length >= 5 &&
-        String.fromCharCodes(bytes.take(5)) == '%PDF-') {
-      return DocumentMediaType.pdf;
+    for (var offset = 0; offset <= bytes.length - 5; offset++) {
+      if (String.fromCharCodes(bytes.skip(offset).take(5)) == '%PDF-') {
+        return DocumentMediaType.pdf;
+      }
     }
     if (bytes.length >= 3 &&
         bytes[0] == 0xFF &&
@@ -223,7 +223,7 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
       await temporary.rename(index.path);
       if (await backup.exists()) await backup.delete();
     } catch (_) {
-      if (await backup.exists() && !await index.exists()) {
+      if (await backup.exists() && !(await index.exists())) {
         await backup.rename(index.path);
       }
       rethrow;
