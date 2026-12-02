@@ -25,6 +25,12 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
   Future<List<DocumentArtifact>> getAll() async {
     final root = await _root;
     final index = File('${root.path}/document-index.json');
+    final backup = File('${root.path}/document-index.bak');
+    if (!await index.exists() && await backup.exists()) {
+      await backup.rename(index.path);
+    } else if (await index.exists() && await backup.exists()) {
+      await backup.delete();
+    }
     if (!await index.exists()) return const [];
 
     try {
