@@ -75,3 +75,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic or anonymised examples onl
 - [Tamil OCR Benchmark and Synthetic Test Corpus](research/tamil-ocr-benchmark-and-test-corpus.md): 120 synthetic page fixtures and evaluation metrics.
 
 For the Chengalpattu pilot, district-published resources include online land services, Tambaram/Pallavaram urban survey correlation statements and a district contact directory. These are routing references, not parcel-level legal determinations.
+
+- [Cross-System Land Evidence Graph](architecture/cross-system-evidence-graph.md): models links between revenue, survey, registration, local-body, planning, government-land and court records without collapsing their legal meaning.
+- [Cross-System Land Data Casebook](research/cross-system-land-data-casebook.md): 30 synthetic cases testing parcel linkage, event timelines, contradictions and safe cross-system matching.
