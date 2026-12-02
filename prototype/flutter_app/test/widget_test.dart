@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tamilnadu_land_intelligence/app/app_router.dart';
 import 'package:tamilnadu_land_intelligence/app/app.dart';
+import 'package:tamilnadu_land_intelligence/app/app_router.dart';
 
 void main() {
   testWidgets('overview loads with synthetic case details', (tester) async {
