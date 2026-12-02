@@ -4,7 +4,7 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-UI prototype only. It uses synthetic sample data and local in-memory navigation. No backend, authentication, document upload, OCR, map provider or 3D renderer is connected.
+UI prototype only. It uses synthetic sample data and go_router navigation. No backend, authentication, document upload, OCR, map provider or 3D renderer is connected.
 
 ## Screens included
 
@@ -52,11 +52,11 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 
 1. Split the workspace presentation into smaller feature-owned screens and shared components.
 2. Add repository-backed Riverpod providers and explicit loading/error states.
-2. Add Tamil/English localisation and a validated Tamil font strategy.
-3. Add real document upload with private storage and audit events.
-4. Build a document canvas with page/region provenance.
-5. Add map adapter only after an approved source and parcel geometry workflow exists.
-6. Keep any 3D scene optional and behind a replaceable renderer interface.
+3. Add Tamil/English localisation and a validated Tamil font strategy.
+4. Add real document upload with private storage and audit events.
+5. Build a document canvas with page/region provenance.
+6. Add map adapter only after an approved source and parcel geometry workflow exists.
+7. Keep any 3D scene optional and behind a replaceable renderer interface.
 
 The state-management and routing decision is recorded in [ADR 0001](../../architecture/decisions/0001-flutter-state-and-routing.md).
 
