@@ -134,5 +134,11 @@
   "originalFileUnavailable": "The original file is unavailable.",
   "imageDisplayFailed": "This image could not be displayed.",
   "rotateImage": "Rotate image",
-  "documentLabel": "Document"
+  "documentLabel": "Document",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "fitWidth": "Fit width",
+  "fitPage": "Fit page"
 }
