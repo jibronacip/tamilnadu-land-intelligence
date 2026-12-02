@@ -760,6 +760,7 @@ String _documentTitle(AppLocalizations l10n, String title) => switch (title) {
       'Patta & Chitta' => l10n.pattaChitta,
       'FMB sketch' => l10n.fmbSketch,
       'Registered sale deed' => l10n.registeredDeed,
+      'Encumbrance Certificate' => l10n.encumbranceCertificate,
       _ => title,
     };
 
