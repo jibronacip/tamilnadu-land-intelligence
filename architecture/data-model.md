@@ -26,3 +26,24 @@ This is a conceptual model. Refine it after workflow interviews and schema valid
 - Track source provenance for every extracted or inferred value.
 - Keep personal identifiers out of search indexes unless essential and explicitly approved.
 - Avoid storing Aadhaar numbers or unnecessary identity-document data.
+
+
+## Land-record ingestion extensions
+
+See [Tamil Nadu Land-Record Data Dictionary and Ingestion Design](land-record-data-dictionary.md).
+
+Add versioned entities:
+- LandRecordArtifact: record type, issuing authority, issue/retrieval dates, land system, page/image, checksum and verification status.
+- ExtractedField: raw text, parsed value, script/language, bounding box, OCR/model version, confidence, transformation and human review.
+- ParcelIdentity: time-aware rural survey/subdivision or urban ward/block/T.S. identity.
+- CorrelationEdge: split, merge, renumber, partial correspondence or uncertain relation with source and reviewer.
+- RecordComponent: ILR component provenance for textual record, Chitta and FMB/map.
+- PattaTransferEvent: revenue mutation event, separate from registered instrument/EC event.
+- GeometryArtifact: source map, CRS, georeferencing method, accuracy and survey status.
+
+Rules:
+- Never overwrite raw extracted text with normalised values.
+- Never merge old/new survey identifiers without an evidence-backed correlation edge.
+- Keep EC, Patta Transfer History and registered deed events in separate registries.
+- Keep A-Register columns distinct; do not collapse remarks into title/classification.
+- Treat missing, not digitised, not requested, unavailable and no-result as separate states.
