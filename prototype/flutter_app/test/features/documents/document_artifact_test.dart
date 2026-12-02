@@ -32,7 +32,7 @@ void main() {
 
   test('field extraction preserves raw OCR separately from review value', () {
     final extractedAt = DateTime.utc(2026, 12, 2);
-    const field = ExtractedField(
+    final field = ExtractedField(
       id: 'field-synthetic-001',
       artifactId: 'artifact-synthetic-001',
       pageNumber: 2,
@@ -52,7 +52,7 @@ void main() {
       ),
     );
 
-    const review = FieldReviewEvent(
+    final review = FieldReviewEvent(
       id: 'review-synthetic-001',
       fieldId: 'field-synthetic-001',
       previousState: FieldReviewState.unreviewed,
