@@ -78,3 +78,10 @@ For the Chengalpattu pilot, district-published resources include online land ser
 
 - [Cross-System Land Evidence Graph](architecture/cross-system-evidence-graph.md): models links between revenue, survey, registration, local-body, planning, government-land and court records without collapsing their legal meaning.
 - [Cross-System Land Data Casebook](research/cross-system-land-data-casebook.md): 30 synthetic cases testing parcel linkage, event timelines, contradictions and safe cross-system matching.
+
+
+### Legal and administrative decision engine
+
+- [Legal and Administrative Decision Engine](architecture/legal-administrative-decision-engine.md): classifies issues, evidence states, route proposals, escalation and legal-safety boundaries.
+- [Citizen Decision Routing Workflow](workflows/citizen-decision-routing.md): converts citizen goals into evidence checklists and next actions.
+- [Decision Engine Synthetic Casebook](research/decision-engine-synthetic-casebook.md): 40 synthetic tests covering mutation, inheritance, survey, buyer checks, government land, RTI, appeals and court matters.
