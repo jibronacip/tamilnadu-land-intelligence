@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/demo_data.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 
 class PageScroll extends StatelessWidget {
@@ -49,9 +50,9 @@ class PageIntro extends StatelessWidget {
           ]),
           OutlinedButton.icon(
             onPressed: () => showWorkspaceNotice(
-                context, 'Document upload will be connected in the next step.'),
+                context, AppLocalizations.of(context).uploadNextStepNotice),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Add documents'),
+            label: Text(AppLocalizations.of(context).addDocument),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.forest,
               side: const BorderSide(color: AppColors.line),
@@ -98,7 +99,7 @@ class PropertyHero extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.13),
                             borderRadius: BorderRadius.circular(30)),
-                        child: const Text('ACTIVE CASE',
+                        child: Text(AppLocalizations.of(context).activeCase,
                             style: TextStyle(
                                 color: AppColors.lime,
                                 fontSize: 9,
@@ -212,7 +213,7 @@ class LocatorVisual extends StatelessWidget {
           const Positioned(
               left: 12,
               bottom: 10,
-              child: Text('PARCEL LOCATOR PREVIEW',
+              child: Text(AppLocalizations.of(context).parcelLocatorPreview,
                   style: TextStyle(
                       color: Color(0xFFD3E4DB),
                       fontSize: 8,
@@ -294,7 +295,7 @@ class EvidenceMetrics extends StatelessWidget {
                 width: width,
                 child: const MetricCard(
                     value: '03',
-                    label: 'Documents added',
+                    label: AppLocalizations.of(context).documentsAdded,
                     icon: Icons.folder_copy_outlined,
                     tint: AppColors.blueSoft,
                     iconColor: AppColors.blue)),
@@ -302,7 +303,7 @@ class EvidenceMetrics extends StatelessWidget {
                 width: width,
                 child: const MetricCard(
                     value: '02',
-                    label: 'Fields to review',
+                    label: AppLocalizations.of(context).fieldsToReview,
                     icon: Icons.fact_check_outlined,
                     tint: AppColors.amberSoft,
                     iconColor: Color(0xFFAD741C))),
@@ -310,7 +311,7 @@ class EvidenceMetrics extends StatelessWidget {
                 width: width,
                 child: const MetricCard(
                     value: '01',
-                    label: 'Missing evidence',
+                    label: AppLocalizations.of(context).missingEvidence,
                     icon: Icons.file_upload_outlined,
                     tint: AppColors.redSoft,
                     iconColor: AppColors.red)),
@@ -318,7 +319,7 @@ class EvidenceMetrics extends StatelessWidget {
                 width: width,
                 child: const MetricCard(
                     value: '03',
-                    label: 'Next actions',
+                    label: AppLocalizations.of(context).nextActions,
                     icon: Icons.route_outlined,
                     tint: AppColors.mint,
                     iconColor: AppColors.forest)),
@@ -431,7 +432,10 @@ class DocumentsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const PanelHeader(title: 'Your documents', trailing: '03 ADDED'),
+          PanelHeader(
+              title: AppLocalizations.of(context).yourDocuments,
+              trailing: AppLocalizations.of(context).threeAdded,
+            ),
           const SizedBox(height: 10),
           for (var i = 0; i < 3; i++) ...[
             DocumentRow(document: DemoData.documents[i]),
@@ -472,13 +476,13 @@ class DocumentRow extends StatelessWidget {
                   fontSize: 13,
                   color: AppColors.ink)),
           const SizedBox(height: 4),
-          Text(document.subtitle,
+          Text(_documentSubtitle(AppLocalizations.of(context), document.subtitle),
               style:
                   const TextStyle(fontSize: 10, color: AppColors.muted)),
         ])),
         const SizedBox(width: 8),
         StatusPill(
-            label: document.statusLabel,
+            label: _documentStatus(AppLocalizations.of(context), document.statusLabel),
             tone: needs ? StatusTone.warning : StatusTone.success),
       ]),
     );
@@ -519,13 +523,15 @@ class IssuesPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const PanelHeader(
-              title: 'Needs your attention', trailing: '02 ITEMS'),
+          PanelHeader(
+              title: AppLocalizations.of(context).needsYourAttention,
+              trailing: AppLocalizations.of(context).twoItems,
+            ),
           const SizedBox(height: 15),
           for (var i = 0; i < DemoData.issues.length; i++) ...[
             IssueRow(
-                title: DemoData.issues[i].title,
-                detail: DemoData.issues[i].detail,
+                title: _issueTitle(AppLocalizations.of(context), i),
+                detail: _issueDetail(AppLocalizations.of(context), i),
                 warning: i == 0),
             if (i != DemoData.issues.length - 1)
               const Divider(height: 22),
@@ -575,8 +581,10 @@ class ActionPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const PanelHeader(
-              title: 'Your next steps', trailing: 'VIEW ACTION PLAN'),
+          PanelHeader(
+              title: AppLocalizations.of(context).yourNextSteps,
+              trailing: AppLocalizations.of(context).viewActionPlan,
+            ),
           const SizedBox(height: 13),
           for (var i = 0; i < DemoData.actions.length; i++) ...[
             Row(children: [
@@ -597,13 +605,13 @@ class ActionPreview extends StatelessWidget {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Text(DemoData.actions[i].title,
+                    Text(_actionTitle(AppLocalizations.of(context), i),
                         style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink)),
                     const SizedBox(height: 3),
-                    Text(DemoData.actions[i].detail,
+                    Text(_actionDetail(AppLocalizations.of(context), i),
                         style: const TextStyle(
                             fontSize: 10, color: AppColors.muted)),
                   ])),
@@ -735,3 +743,48 @@ void showWorkspaceNotice(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(message)));
 }
+
+
+String _documentTitle(AppLocalizations l10n, String title) => switch (title) {
+      'Patta & Chitta' => l10n.pattaChitta,
+      'FMB sketch' => l10n.fmbSketch,
+      'Registered sale deed' => l10n.registeredDeed,
+      _ => title,
+    };
+
+String _documentSubtitle(AppLocalizations l10n, String subtitle) {
+  if (subtitle.startsWith('Revenue record')) return '${l10n.revenueRecord} · ${l10n.uploadedOnDec2}';
+  if (subtitle.startsWith('Survey record')) return '${l10n.surveyRecord} · ${l10n.uploadedOnDec2}';
+  if (subtitle.startsWith('Registration record')) return '${l10n.registrationRecord} · ${l10n.uploadedOnDec1}';
+  if (subtitle.startsWith('Registration search')) return l10n.registrationSearchNotUploaded;
+  return subtitle;
+}
+
+String _documentStatus(AppLocalizations l10n, String status) => switch (status) {
+      'Reviewed' => l10n.reviewed,
+      'Check extent' => l10n.checkExtent,
+      'Add document' => l10n.addDocumentStatus,
+      _ => status,
+    };
+
+String _issueTitle(AppLocalizations l10n, int index) => switch (index) {
+      0 => l10n.extentNeedsCloserLook,
+      _ => l10n.ecScopeUnavailable,
+    };
+
+String _issueDetail(AppLocalizations l10n, int index) => switch (index) {
+      0 => l10n.extentMismatchDetail,
+      _ => l10n.ecMissingDetail,
+    };
+
+String _actionTitle(AppLocalizations l10n, int index) => switch (index) {
+      0 => l10n.confirmFmbExtent,
+      1 => l10n.addEcPeriod,
+      _ => l10n.askSurveyor,
+    };
+
+String _actionDetail(AppLocalizations l10n, int index) => switch (index) {
+      0 => l10n.reviewHighlightedField,
+      1 => l10n.chooseSroPeriod,
+      _ => l10n.qualifiedReview,
+    };
