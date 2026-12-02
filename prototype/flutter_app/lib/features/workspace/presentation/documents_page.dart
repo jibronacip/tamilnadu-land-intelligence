@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../data/demo_data.dart';
+import '../../../theme/app_theme.dart';
 import 'workspace_components.dart';
 
 class DocumentsPage extends StatelessWidget {
