@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'app_router.dart';
 import '../theme/app_theme.dart';
+import 'app_router.dart';
 
 class LandIntelligenceApp extends StatelessWidget {
   const LandIntelligenceApp({super.key});
