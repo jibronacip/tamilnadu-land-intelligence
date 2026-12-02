@@ -37,7 +37,6 @@ abstract final class AppTheme {
         error: AppColors.red,
       ),
       scaffoldBackgroundColor: AppColors.canvas,
-      fontFamily: 'Roboto',
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
           color: AppColors.ink,
