@@ -23,4 +23,19 @@
   "emptyDocuments": "இதுவரை ஆவணங்கள் சேர்க்கப்படவில்லை.",
   "documentUploadPlaceholder": "ஆவணப் பதிவேற்றம் பின்னர் கிடைக்கும்.",
   "longTextTest": "சொத்து ஆவணத்தை மதிப்பாய்வு செய்யும்போது மூல ஆவணம், தேதி, வழங்கிய அதிகாரம், சர்வே எண் மற்றும் உட்பிரிவு எண் ஆகியவற்றைச் சரிபார்க்க வேண்டும்."
+,
+  "extentValue": "பரப்பளவு: {area} ச.மீ.",
+  "@extentValue": {
+    "description": "ஆவணத்தில் குறிப்பிடப்பட்ட நிலத்தின் பரப்பளவு.",
+    "placeholders": {
+      "area": { "type": "num", "format": "decimalPattern" }
+    }
+  },
+  "recordDate": "பதிவு தேதி: {date}",
+  "@recordDate": {
+    "description": "மூல ஆவணத்தில் குறிப்பிடப்பட்ட தேதி.",
+    "placeholders": {
+      "date": { "type": "DateTime", "format": "yMMMd" }
+    }
+  }
 }
