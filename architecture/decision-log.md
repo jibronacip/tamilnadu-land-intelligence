@@ -29,3 +29,13 @@ Record decisions with context, options, trade-offs, and revisit triggers. No dec
 - Decision: Use retrieval over curated sources and case evidence, with citations and explicit uncertainty.
 - Trade-offs: Requires source maintenance and evaluation infrastructure.
 - Revisit when: Never remove citation and uncertainty requirements for high-stakes claims.
+
+
+## ADR-005: Progressive visualisation
+- Status: Proposed
+- Context: The product needs a current, premium interface and a future path to spatial and 3D experiences without making the MVP costly or fragile.
+- Decision: Establish a modern Flutter design system and renderer-independent interfaces. Add maps, shaders, animation and 3D through replaceable adapters.
+- Trade-offs: Requires visual tokens and interface contracts early. Dedicated 3D needs a separate proof-of-concept and performance budget.
+- Guardrails: No 3D dependency in MVP; 2D fallback for essential flows; no invented parcel geometry; all spatial assets carry source and accuracy metadata.
+- Revisit when: A validated user task needs 3D beyond a 2D map/document canvas and a prototype passes target-device tests.
+- Details: [ADR-005](adr-005-progressive-visualisation.md).
