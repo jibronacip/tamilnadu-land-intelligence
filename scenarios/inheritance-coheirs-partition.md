@@ -288,7 +288,7 @@ Do not store a single field called "legal_heir=true" as if it were an AI-determi
   - Section 17 addresses compulsory registration of specified instruments affecting immovable property. Apply based on the document's substance and current law.
 - India Code, Transfer of Property Act, 1882: https://www.indiacode.nic.in/bitstream/123456789/14037/1/transfer_of_property_act8_%281%29.pdf
   - Section 44 addresses transfer by one co-owner. Read with the facts and any applicable special restriction.
-- India Code, Hindu Minority and Guardianship Act, 1956: https://www.indiacode.nic.in/bitstream/123456789/1713/1/AAA1956suc___30.pdf
+- India Code, Hindu Minority and Guardianship Act, 1956: https://www.indiacode.nic.in/bitstream/123456789/1649/1/195632.pdf
   - Section 8 is relevant to a Hindu minor's immovable property. The complete Act and section 12 must be checked before applying it to joint-family interests.
 - Supreme Court, Mansoor Saheb (Dead) v. Salima (D) by LRs, Civil Appeal Nos.4211 and 4213 of 2009, judgment dated 19 December 2024: https://api.sci.gov.in/supremecourt/2006/12193/12193_2006_9_1506_58088_Judgement_19-Dec-2024.pdf
   - Case governed by Mohammedan law. Useful reminder that the succession framework and lifetime transfer / gift issues must not be collapsed into the Hindu Succession Act workflow. It is not a general share calculator for all Muslim families.
