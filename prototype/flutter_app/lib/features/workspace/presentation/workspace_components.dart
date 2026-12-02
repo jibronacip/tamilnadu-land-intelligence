@@ -280,7 +280,7 @@ class LocatorGridPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
     final road = Paint()
-      ..color = const Color(0xFFB6D0C4).withValues(alpha: 0.3)
+      ..color = Color(0xFFB6D0C4).withValues(alpha: 0.3)
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
     final path = Path()
@@ -817,10 +817,18 @@ String _documentTitle(AppLocalizations l10n, String title) => switch (title) {
     };
 
 String _documentSubtitle(AppLocalizations l10n, String subtitle) {
-  if (subtitle.startsWith('Revenue record')) return '${l10n.revenueRecord} · ${l10n.uploadedOnDec2}';
-  if (subtitle.startsWith('Survey record')) return '${l10n.surveyRecord} · ${l10n.uploadedOnDec2}';
-  if (subtitle.startsWith('Registration record')) return '${l10n.registrationRecord} · ${l10n.uploadedOnDec1}';
-  if (subtitle.startsWith('Registration search')) return l10n.registrationSearchNotUploaded;
+  if (subtitle.startsWith('Revenue record')) {
+    return '${l10n.revenueRecord} · ${l10n.uploadedOnDec2}';
+  }
+  if (subtitle.startsWith('Survey record')) {
+    return '${l10n.surveyRecord} · ${l10n.uploadedOnDec2}';
+  }
+  if (subtitle.startsWith('Registration record')) {
+    return '${l10n.registrationRecord} · ${l10n.uploadedOnDec1}';
+  }
+  if (subtitle.startsWith('Registration search')) {
+    return l10n.registrationSearchNotUploaded;
+  }
   return subtitle;
 }
 
