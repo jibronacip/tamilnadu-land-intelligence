@@ -39,11 +39,11 @@ integration_test/
 
 Keep UI widgets thin. Screens must not call HTTP directly or contain legal decision rules. Put business rules in testable domain services. Use repository interfaces to isolate API, local persistence, file storage, map providers and future rendering engines.
 
-Choose a state-management and routing stack in a recorded ADR before introducing packages. Evaluate maintenance, testability, deep links, lifecycle handling and team familiarity. Avoid adding dependencies without a clear need.
+The initial stack is recorded in [ADR 0001](decisions/0001-flutter-state-and-routing.md): Riverpod for app-level state/dependency wiring, go_router for declarative routing, and local widget state for ephemeral presentation interactions. Current baseline: Flutter 3.50.1 stable, Dart 3.14.0, flutter_riverpod 3.5.0 and go_router 18.1.5. Keep direct dependency versions pinned and commit the generated pubspec.lock. Review package changelogs and platform support before upgrades.
 
 ## Platform policy
 - Generate and maintain Android and iOS runner projects from the same Flutter package.
-- Pin the Flutter stable version and Dart SDK through CI and local setup documentation.
+- Pin Flutter 3.50.1 stable through the repository FVM config, CI and local setup documentation. Dart 3.14.0 is bundled with this Flutter release.
 - Record minimum OS versions after checking the chosen Flutter SDK and every plugin support matrix. Recheck on each Flutter upgrade.
 - Android: validate ARM64 physical devices, emulator, runtime permission flows, Android back navigation, edge-to-edge layout, file picker and scoped storage.
 - iOS: validate a physical iPhone and simulator, safe areas, Dynamic Type, swipe-back navigation, document picker, permission prompts, signing and release configuration.
@@ -108,7 +108,7 @@ Before public release:
 - Verify app signing, crash reporting redaction and staged rollout/rollback.
 
 ## Initial support matrix
-The Flutter supported-platforms page is the source of truth for the selected SDK release. At research time, Flutter 3.50 lists Android 24–37 and iOS 15–27 as supported ranges. These are SDK support ranges, not a final product promise. Pin the SDK and choose minimum OS versions based on audience reach, security support, required plugins and device testing.
+The Flutter supported-platforms page is the source of truth for the selected SDK release. At research time, Flutter 3.50 lists Android 24–37 and iOS 15–27 as supported ranges. The project pins Flutter 3.50.1 stable for reproducible local and CI toolchains. These are SDK support ranges, not a final product promise. Pin the SDK and choose minimum OS versions based on audience reach, security support, required plugins and device testing.
 
 ## Definition of done
 A feature is done only when:
