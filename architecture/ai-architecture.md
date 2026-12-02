@@ -44,3 +44,20 @@ Every answer should provide:
 
 ## Evaluation
 Build a benchmark of anonymised cases with expected facts, source citations, acceptable uncertainty, and disallowed claims. Score extraction and reasoning separately.
+
+
+## Land-record extraction pipeline
+
+1. Immutable upload and checksum.
+2. Page type and orientation classification.
+3. Layout, table and map segmentation.
+4. Tamil/English OCR with bounding boxes.
+5. Typed field extraction.
+6. Human verification for high-impact identifiers and low-confidence fields.
+7. Parcel identity and correlation graph resolution.
+8. Cross-record comparison.
+9. Source-grounded explanation with page/field citations.
+
+Keep OCR confidence, extraction confidence and legal confidence separate. Model confidence must never become title confidence. Human correction creates a new version and audit event; it must not erase original OCR output.
+
+Synthetic benchmark: [Synthetic Tamil Nadu Land-Record Document Test Corpus](../research/synthetic-land-record-document-corpus.md).
