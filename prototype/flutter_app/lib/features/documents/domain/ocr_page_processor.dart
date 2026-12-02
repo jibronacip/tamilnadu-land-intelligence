@@ -67,6 +67,11 @@ class OcrPageProcessor {
       if (region.rawTextExact.isEmpty) {
         throw const OcrPageProcessingFailure('empty_ocr_region');
       }
+      final confidence = region.confidence;
+      if (confidence != null &&
+          (!confidence.isFinite || confidence < 0 || confidence > 1)) {
+        throw const OcrPageProcessingFailure('invalid_region_confidence');
+      }
       if (!region.polygon.isValidNormalizedPagePolygon) {
         throw const OcrPageProcessingFailure('region_outside_page');
       }
