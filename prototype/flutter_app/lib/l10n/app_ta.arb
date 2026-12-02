@@ -118,5 +118,16 @@
   "checkExtent": "நில அளவைச் சரிபார்க்கவும்",
   "addDocumentStatus": "ஆவணத்தைச் சேர்க்கவும்",
   "documentsUploadNotice": "ஆவணப் பதிவேற்றம் அடுத்த வெளியீட்டில் கிடைக்கும்.",
-  "encumbranceCertificate": "வில்லங்கச் சான்றிதழ்"
+  "encumbranceCertificate": "வில்லங்கச் சான்றிதழ்",
+  "importDocument": "ஆவணத்தை இறக்குமதி செய்க",
+  "importingDocument": "இறக்குமதி செய்கிறது…",
+  "documentImported": "ஆவணம் இந்தச் சாதனத்தில் இறக்குமதி செய்யப்பட்டது.",
+  "importedDocuments": "இறக்குமதி செய்யப்பட்ட ஆவணங்கள்",
+  "noImportedDocuments": "இதுவரை ஆவணங்கள் இறக்குமதி செய்யப்படவில்லை.",
+  "openDocument": "ஆவணத்தைத் திறக்கவும்",
+  "documentImportFailed": "ஆவணத்தை இறக்குமதி செய்ய முடியவில்லை.",
+  "documentTooLarge": "இந்தக் கோப்பு 50 MB இறக்குமதி வரம்பை மீறுகிறது.",
+  "unsupportedDocument": "PDF, JPEG, PNG அல்லது WebP கோப்பைத் தேர்ந்தெடுக்கவும்.",
+  "documentViewerTitle": "ஆவணப் பார்வையாளர்",
+  "documentUnavailable": "இந்த ஆவணம் கிடைக்கவில்லை."
 }
