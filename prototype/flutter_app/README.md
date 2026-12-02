@@ -20,6 +20,9 @@ UI prototype only. It uses synthetic sample data and go_router navigation. No ba
 - App bootstrap and router in `lib/app/`.
 - Workspace screens are split into separate files under `lib/features/workspace/presentation/`.
 - Document data is accessed through a repository interface and Riverpod `FutureProvider`; the current adapter serves synthetic fixtures only.
+- Tamil and English message catalogs use Flutter ARB generation. The workspace navigation and shell disclaimer are localized.
+- The selected language is stored with `SharedPreferencesAsync`. This preference store is only for non-sensitive settings, never credentials or property documents.
+- The app follows the device language when no explicit language preference exists. Users can switch languages from the top bar.
 - Adaptive navigation shell and workspace screens in `lib/features/workspace/presentation/`.
 - `main.dart` contains only the Flutter/Riverpod bootstrap.
 - Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.
@@ -54,7 +57,7 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 
 1. Split the shared workspace components into focused component files.
 2. Add API-backed repositories, secure persistence and explicit offline behaviour.
-3. Add Tamil/English localisation and a validated Tamil font strategy.
+3. Extend Tamil/English localisation across every feature screen, then validate Tamil typography and long-text layouts.
 4. Add real document upload with private storage and audit events.
 5. Build a document canvas with page/region provenance.
 6. Add map adapter only after an approved source and parcel geometry workflow exists.
@@ -67,4 +70,4 @@ The state-management and routing decision is recorded in [ADR 0001](../../archit
 
 See [Android and iOS engineering standards](../../architecture/mobile-engineering-standards.md). These define platform parity, security, document handling, offline behaviour, accessibility, localisation, performance and release gates.
 
-A GitHub Actions workflow checks formatting, analysis, widget tests and platform builds: [Flutter mobile quality](../../.github/workflows/flutter-mobile.yml).
+A GitHub Actions workflow formats Dart source, then runs analysis, widget tests and platform builds: [Flutter mobile quality](../../.github/workflows/flutter-mobile.yml).
