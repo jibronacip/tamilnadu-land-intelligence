@@ -47,7 +47,7 @@ class WorkspaceShell extends StatelessWidget {
               ),
             Expanded(
               child: Column(children: [
-                _TopBar(wide: wide),
+                _TopBar(wide: wide, compact: constraints.maxWidth < 380),
                 Expanded(child: navigationShell),
               ]),
             ),
@@ -57,6 +57,9 @@ class WorkspaceShell extends StatelessWidget {
             ? null
             : NavigationBar(
                 height: 72,
+                labelBehavior: constraints.maxWidth < 380
+                    ? NavigationDestinationLabelBehavior.onlyShowSelected
+                    : NavigationDestinationLabelBehavior.alwaysShow,
                 selectedIndex: navigationShell.currentIndex,
                 onDestinationSelected: selectDestination,
                 backgroundColor: AppColors.surface,
@@ -259,8 +262,9 @@ class _SideNavigation extends StatelessWidget {
 }
 
 class _TopBar extends ConsumerWidget {
-  const _TopBar({required this.wide});
+  const _TopBar({required this.wide, required this.compact});
   final bool wide;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -309,31 +313,33 @@ class _TopBar extends ConsumerWidget {
             ),
           ),
         const Spacer(),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.canvas,
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Row(children: [
-            const Icon(
-              Icons.science_outlined,
-              size: 15,
-              color: AppColors.forest,
+        if (!compact) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.canvas,
+              borderRadius: BorderRadius.circular(30),
             ),
-            const SizedBox(width: 6),
-            Text(
-              l10n.demoData,
-              style: const TextStyle(
-                fontSize: 9,
-                letterSpacing: 1,
-                fontWeight: FontWeight.w900,
+            child: Row(children: [
+              const Icon(
+                Icons.science_outlined,
+                size: 15,
                 color: AppColors.forest,
               ),
-            ),
-          ]),
-        ),
-        const SizedBox(width: 8),
+              const SizedBox(width: 6),
+              Text(
+                l10n.demoData,
+                style: const TextStyle(
+                  fontSize: 9,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.forest,
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+        ],
         PopupMenuButton<String>(
           tooltip: l10n.language,
           initialValue: currentLocale,
@@ -382,8 +388,9 @@ class _TopBar extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(width: 4),
-        IconButton(
+        if (!compact) const SizedBox(width: 4),
+        if (!compact)
+          IconButton(
           onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.profileNotConnected)),
           ),
