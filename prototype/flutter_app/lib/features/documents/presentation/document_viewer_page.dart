@@ -19,6 +19,7 @@ class DocumentViewerPage extends ConsumerStatefulWidget {
 }
 
 class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
+  final PdfViewerController _pdfController = PdfViewerController();
   int _quarterTurns = 0;
 
   @override
@@ -79,9 +80,13 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
-              final file = File(snapshot.data!);
+              final path = snapshot.data!;
               if (artifact.mediaType == DocumentMediaType.pdf) {
-                return PdfViewer.file(file.path);
+                return _PdfViewerPanel(
+                  path: path,
+                  controller: _pdfController,
+                  l10n: l10n,
+                );
               }
               return ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -92,7 +97,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
                     child: RotatedBox(
                       quarterTurns: _quarterTurns,
                       child: Image.file(
-                        file,
+                        File(path),
                         fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) =>
                             _ViewerMessage(
@@ -108,6 +113,108 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
           );
         },
       ),
+    );
+  }
+}
+
+class _PdfViewerPanel extends StatelessWidget {
+  const _PdfViewerPanel({
+    required this.path,
+    required this.controller,
+    required this.l10n,
+  });
+
+  final String path;
+  final PdfViewerController controller;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: PdfViewer.file(path, controller: controller),
+        ),
+        SafeArea(
+          top: false,
+          child: AnimatedBuilder(
+            animation: controller,
+            builder: (context, child) {
+              final ready = controller.isReady;
+              final page = controller.pageNumber ?? 1;
+              final pageCount = ready ? controller.pageCount : 0;
+
+              return Material(
+                color: Theme.of(context).colorScheme.surface,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      IconButton(
+                        tooltip: l10n.previousPage,
+                        onPressed: ready && page > 1
+                            ? () => controller.goToPage(pageNumber: page - 1)
+                            : null,
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      Text(
+                        '$page / $pageCount',
+                        semanticsLabel: 'Page $page of $pageCount',
+                      ),
+                      IconButton(
+                        tooltip: l10n.nextPage,
+                        onPressed: ready && page < pageCount
+                            ? () => controller.goToPage(pageNumber: page + 1)
+                            : null,
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                      IconButton(
+                        tooltip: l10n.zoomOut,
+                        onPressed: ready ? controller.zoomDown : null,
+                        icon: const Icon(Icons.zoom_out),
+                      ),
+                      IconButton(
+                        tooltip: l10n.zoomIn,
+                        onPressed: ready ? controller.zoomUp : null,
+                        icon: const Icon(Icons.zoom_in),
+                      ),
+                      IconButton(
+                        tooltip: l10n.fitWidth,
+                        onPressed: ready
+                            ? () {
+                                final matrix =
+                                    controller.calcMatrixFitWidthForPage(
+                                  pageNumber: page,
+                                );
+                                if (matrix != null) controller.goTo(matrix);
+                              }
+                            : null,
+                        icon: const Icon(Icons.width_normal),
+                      ),
+                      IconButton(
+                        tooltip: l10n.fitPage,
+                        onPressed: ready
+                            ? () {
+                                final matrix = controller.calcMatrixForFit(
+                                  pageNumber: page,
+                                );
+                                if (matrix != null) controller.goTo(matrix);
+                              }
+                            : null,
+                        icon: const Icon(Icons.fit_screen),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
