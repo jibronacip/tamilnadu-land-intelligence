@@ -1,5 +1,7 @@
 enum DocumentMediaType { pdf, jpeg, png, webp }
 
+enum DocumentPageUnit { pdfPoint, imagePixel }
+
 enum DocumentIntegrityState { pending, verified, mismatch, unreadable }
 
 enum DocumentLifecycleState { active, pendingDelete, deleted }
@@ -97,6 +99,32 @@ class DocumentDerivative {
   final String? coordinateFrameVersion;
 }
 
+/// Page metadata. The stored dimensions describe the unrotated source page.
+class DocumentPage {
+  const DocumentPage({
+    required this.artifactId,
+    required this.pageNumber,
+    required this.width,
+    required this.height,
+    required this.unit,
+    this.intrinsicRotationDegrees = 0,
+  })  : assert(artifactId != ''),
+        assert(pageNumber > 0),
+        assert(width > 0),
+        assert(height > 0),
+        assert(intrinsicRotationDegrees == 0 ||
+            intrinsicRotationDegrees == 90 ||
+            intrinsicRotationDegrees == 180 ||
+            intrinsicRotationDegrees == 270);
+
+  final String artifactId;
+  final int pageNumber;
+  final double width;
+  final double height;
+  final DocumentPageUnit unit;
+  final int intrinsicRotationDegrees;
+}
+
 /// Source-page geometry in the unrotated, top-left-origin coordinate frame.
 class NormalizedPageBounds {
   const NormalizedPageBounds({
@@ -115,6 +143,40 @@ class NormalizedPageBounds {
   final double top;
   final double width;
   final double height;
+
+  /// Returns this rectangle transformed clockwise in normalized page space.
+  ///
+  /// Stored source coordinates remain unrotated. Use this only for rendering.
+  NormalizedPageBounds rotatedClockwise(int degrees) {
+    final normalized = ((degrees % 360) + 360) % 360;
+    switch (normalized) {
+      case 0:
+        return this;
+      case 90:
+        return NormalizedPageBounds(
+          left: 1 - top - height,
+          top: left,
+          width: height,
+          height: width,
+        );
+      case 180:
+        return NormalizedPageBounds(
+          left: 1 - left - width,
+          top: 1 - top - height,
+          width: width,
+          height: height,
+        );
+      case 270:
+        return NormalizedPageBounds(
+          left: top,
+          top: 1 - left - width,
+          width: height,
+          height: width,
+        );
+      default:
+        throw ArgumentError.value(degrees, 'degrees', 'Must be a multiple of 90.');
+    }
+  }
 }
 
 /// OCR/model output linked to the exact source page and region.
