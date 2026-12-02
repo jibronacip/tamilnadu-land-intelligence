@@ -45,3 +45,21 @@ Measure character error rate, field precision/recall, exact-match rate for criti
 
 ## Release thresholds
 Set numerical thresholds only after baseline data is collected. Critical identifiers require stricter acceptance than descriptive text. Any unsupported legal certainty or cross-tenant data leak is a release blocker.
+
+
+## Tamil document intelligence tests
+
+See [Tamil OCR Benchmark and Synthetic Test Corpus](../research/tamil-ocr-benchmark-and-test-corpus.md) for the 120-fixture benchmark design.
+
+Additional release-blocking tests:
+- Tamil printed, bilingual, handwritten and legacy-font pages are scored separately.
+- OCR disagreement on a critical field routes to review.
+- Survey identifiers preserve slash, suffix, PART/PT notation and leading zeros.
+- Extent retains raw string, unit and conversion provenance.
+- Unicode normalisation never overwrites raw OCR or source image.
+- Two similar Tamil names never auto-merge without independent evidence.
+- Table extraction preserves row/column association and page continuation.
+- QR decoding does not itself mark a document authentic.
+- Scanned signature image is not treated as a cryptographic digital signature.
+- Human correction creates a new immutable event with reviewer and reason.
+- Every displayed field links to its page and region.
