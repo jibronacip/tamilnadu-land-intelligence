@@ -78,3 +78,45 @@ Rules:
 - Preserve contradictions; never overwrite one system's assertion with another.
 - Connector status must distinguish documented, announced, pilot, operationally verified, inaccessible and unknown.
 - No private endpoint reverse engineering, CAPTCHA bypass, credential reuse or unauthorised scraping.
+
+
+## Citizen evidence-review MVP entities
+
+The first UI should be backed by explicit, versioned evidence states rather than a single mutable property record.
+
+### Case and intake
+- CaseGoal: selected citizen task, free-text description, language and created time.
+- ParcelLocatorSubmission: exact user-entered district/taluk/village/town and identifier strings, including unknown/partial fields.
+- ParcelResolutionCandidate: candidate parcel identity, matching evidence, confidence, reviewer state and rejected alternatives.
+
+### Document processing
+- DocumentVersion: immutable original file version, checksum, media type, byte size, upload actor/time and malware scan result.
+- DocumentPage: page number, rendered-image reference, dimensions, rotation and processing state.
+- DocumentClassification: candidate type, model/version, confidence, user confirmation and timestamp.
+- ExtractionRun: OCR engine/version, configuration, language, run time and status.
+- FieldExtraction: raw OCR text, parsed candidate, normalised candidate, field type, page, bounding box, confidence and extraction run.
+- FieldReviewEvent: confirm/correct/reject/unreadable action, previous and new value, reviewer, reason and timestamp.
+
+### Comparison and action
+- ComparisonRun: rule-set version, inputs and execution time.
+- ComparisonFinding: field/concept, source field IDs, values, comparison method, outcome, explanation and limitations.
+- Issue: issue category, severity for workflow prioritisation (not legal risk score), supporting findings, open questions and review state.
+- ActionPlan: goal, generated time, source set and version.
+- ActionItem: next step, prerequisites, evidence IDs, suggested office/professional category, official source, source checked time and user status.
+- ExportArtifact: generated file version, masking policy, included evidence IDs and expiry/deletion state.
+
+### Source and audit
+- SourceCheck: authority, URL, query scope, retrieval time, response state, result reference and reviewer.
+- AuditEvent: actor, case/document/field, action, timestamp, result and safe metadata. Never store document text or secrets in audit payloads.
+
+### Immutable review rule
+Raw file bytes, rendered pages, raw OCR and every human correction are append-only versions. The current display value is a projection over those events. A correction must never erase what the OCR system originally read.
+
+### Deletion graph
+Case deletion must traverse originals, page renders, OCR, extracted fields, embeddings, comparison outputs, cached answers, exports and temporary files. Retain only legally required minimal audit metadata, subject to the published retention policy. Verify deletion with asynchronous job status and a final result.
+
+### Data minimisation
+- Do not collect Aadhaar or PAN for ordinary document understanding.
+- Mask identity numbers in previews and exports.
+- Avoid canonical person identity resolution in MVP. Keep document-specific party mentions.
+- Do not send uploaded records to model training by default.
