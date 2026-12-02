@@ -183,12 +183,22 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
 
   @override
   Future<String> getOriginalPath(String artifactId) async {
-    final artifact = (await getAll()).where((item) => item.id == artifactId);
-    if (artifact.isEmpty) {
+    if (!_isValidId(artifactId)) {
       throw const DocumentImportFailure('document_not_found');
     }
+    final artifacts = await getAll();
+    final matches = artifacts.where((item) => item.id == artifactId);
+    if (matches.isEmpty) {
+      throw const DocumentImportFailure('document_not_found');
+    }
+    final artifact = matches.first;
+    final extension = _extensionFor(artifact.mediaType);
+    final expectedPath = 'documents/$artifactId/original.$extension';
+    if (artifact.relativeStoragePath != expectedPath) {
+      throw const DocumentImportFailure('invalid_document_path');
+    }
     final root = await _root;
-    final file = File('${root.path}/${artifact.first.relativeStoragePath}');
+    final file = File('${root.path}/$expectedPath');
     if (!await file.exists()) {
       throw const DocumentImportFailure('document_file_missing');
     }
@@ -200,7 +210,7 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
     final root = await _root;
     final artifacts = await getAll();
     final target = artifacts.where((item) => item.id == artifactId);
-    if (target.isEmpty) return;
+    if (target.isEmpty || !_isValidId(artifactId)) return;
 
     final directory = Directory('${root.path}/documents/$artifactId');
     if (await directory.exists()) {
@@ -235,6 +245,36 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
       rethrow;
     }
   }
+
+  static bool _isValidId(String value) =>
+      RegExp(r'^[a-f0-9]{32}
+    final random = Random.secure();
+    return List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+}
+
+class _CopyResult {
+  const _CopyResult({
+    required this.mediaType,
+    required this.byteLength,
+    required this.sha256,
+  });
+
+  final DocumentMediaType mediaType;
+  final int byteLength;
+  final String sha256;
+}
+).hasMatch(value);
+
+  static String _extensionFor(DocumentMediaType mediaType) => switch (mediaType) {
+        DocumentMediaType.pdf => 'pdf',
+        DocumentMediaType.jpeg => 'jpg',
+        DocumentMediaType.png => 'png',
+        DocumentMediaType.webp => 'webp',
+      };
 
   static String _newId() {
     final random = Random.secure();
