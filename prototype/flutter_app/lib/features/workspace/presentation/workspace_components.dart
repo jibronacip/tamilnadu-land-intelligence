@@ -638,25 +638,32 @@ class Disclaimer extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: AppColors.blueSoft,
-            borderRadius: BorderRadius.circular(15)),
+          color: AppColors.blueSoft,
+          borderRadius: BorderRadius.circular(15),
+        ),
         child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline_rounded,
-                  size: 17, color: AppColors.blue),
-              SizedBox(width: 9),
-              Expanded(
-                  child: Text(
-                      'This is a synthetic demonstration. Uploaded or extracted records are not official verification. The workspace does not certify title, ownership or legal status.',
-                      style: TextStyle(
-                          fontSize: 10,
-                          height: 1.45,
-                          color: Color(0xFF45657D)))),
-            ]),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 17,
+              color: AppColors.blue,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).demoDisclaimer,
+                style: const TextStyle(
+                  fontSize: 10,
+                  height: 1.45,
+                  color: Color(0xFF45657D),
+                ),
+              ),
+            ),
+          ],
+        ),
       );
 }
-
 
 class ComparisonLine extends StatelessWidget {
   const ComparisonLine(
