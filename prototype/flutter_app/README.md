@@ -18,6 +18,8 @@ UI prototype only. It uses synthetic sample data and go_router navigation. No ba
 - Central tokens and theme in `lib/theme/app_theme.dart`.
 - Synthetic content in `lib/data/demo_data.dart`.
 - App bootstrap and router in `lib/app/`.
+- Workspace screens are split into separate files under `lib/features/workspace/presentation/`.
+- Document data is accessed through a repository interface and Riverpod `FutureProvider`; the current adapter serves synthetic fixtures only.
 - Adaptive navigation shell and workspace screens in `lib/features/workspace/presentation/`.
 - `main.dart` contains only the Flutter/Riverpod bootstrap.
 - Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.
@@ -46,12 +48,12 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
 - Buttons marked as planned are placeholders. No file is uploaded or submitted.
-- The current environment did not have the Flutter/Dart SDK available, so the source has not been executed or device-tested here. Run `flutter analyze` and `flutter test` before extending it.
+- The current environment did not have the Flutter/Dart SDK available, so the source has not been executed or device-tested directly here. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and platform builds.
 
 ## Next implementation slices
 
-1. Split the workspace presentation into smaller feature-owned screens and shared components.
-2. Add repository-backed Riverpod providers and explicit loading/error states.
+1. Split the shared workspace components into focused component files.
+2. Add API-backed repositories, secure persistence and explicit offline behaviour.
 3. Add Tamil/English localisation and a validated Tamil font strategy.
 4. Add real document upload with private storage and audit events.
 5. Build a document canvas with page/region provenance.
