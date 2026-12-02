@@ -19,13 +19,14 @@ UI prototype only. It uses synthetic sample data and local in-memory navigation.
 - Synthetic content in `lib/data/demo_data.dart`.
 - Screen shell and reusable UI components in `lib/main.dart`.
 - Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.
-- No third-party package dependencies in this first UI slice.
+- State management and dependency wiring: Riverpod 3.5.0 (foundation selected; feature providers are introduced during refactoring).\n- Routing: go_router 18.1.5 (foundation selected; route migration follows in the next slice).
 
 ## Run locally
 
-Requires the Flutter stable SDK. From this directory:
+Requires Flutter 3.50.1 stable. The repository includes an `.fvmrc` version pin. If you use FVM, run `fvm install` and prefix Flutter commands with `fvm`. From this directory:
 
 ```bash
+flutter --version  # should report Flutter 3.50.1 and Dart 3.14.0
 flutter create --platforms=android,ios .
 flutter pub get
 flutter run
