@@ -23,4 +23,19 @@
   "emptyDocuments": "No documents have been added yet.",
   "documentUploadPlaceholder": "Document upload will be available in a later release.",
   "longTextTest": "Property record review requires checking the source, date, issuing authority and the exact survey and subdivision identifiers."
+,
+  "extentValue": "Extent: {area} sq. m",
+  "@extentValue": {
+    "description": "A land extent value. The number is locale-formatted.",
+    "placeholders": {
+      "area": { "type": "num", "format": "decimalPattern" }
+    }
+  },
+  "recordDate": "Record date: {date}",
+  "@recordDate": {
+    "description": "The date printed on a source record.",
+    "placeholders": {
+      "date": { "type": "DateTime", "format": "yMMMd" }
+    }
+  }
 }
