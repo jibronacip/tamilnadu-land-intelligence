@@ -247,27 +247,7 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
   }
 
   static bool _isValidId(String value) =>
-      RegExp(r'^[a-f0-9]{32}
-    final random = Random.secure();
-    return List.generate(
-      16,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-  }
-}
-
-class _CopyResult {
-  const _CopyResult({
-    required this.mediaType,
-    required this.byteLength,
-    required this.sha256,
-  });
-
-  final DocumentMediaType mediaType;
-  final int byteLength;
-  final String sha256;
-}
-).hasMatch(value);
+      RegExp(r'^[a-f0-9]{32}$').hasMatch(value);
 
   static String _extensionFor(DocumentMediaType mediaType) => switch (mediaType) {
         DocumentMediaType.pdf => 'pdf',
