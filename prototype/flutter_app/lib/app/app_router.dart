@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/workspace/presentation/workspace_pages.dart';
 import '../features/workspace/presentation/workspace_shell.dart';
+import '../features/documents/presentation/document_viewer_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/overview',
@@ -44,6 +45,12 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/document/:documentId',
+      builder: (context, state) => DocumentViewerPage(
+        documentId: state.pathParameters['documentId']!,
+      ),
     ),
   ],
 );
