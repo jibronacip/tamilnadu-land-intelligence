@@ -4,7 +4,7 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. No backend, authentication, cloud upload, OCR, map provider or 3D renderer is connected.
+Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The domain now includes provenance-aware OCR contracts and a bounded page-render planner. No production OCR engine, backend, authentication, cloud upload, map provider or 3D renderer is connected.
 
 ## Screens included
 
@@ -52,7 +52,7 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
 - Imported files are copied to app-private application-support storage. The import flow checks the file signature, enforces a 50 MB limit and records a SHA-256 digest. This is local integrity metadata, not authenticity verification.
-- Original bytes are kept separate from previews and OCR derivatives. No OCR extraction, source-field overlay, cloud upload, or government submission is implemented yet.
+- Original bytes are kept separate from previews and OCR derivatives. OCR result contracts preserve exact text, engine provenance and source-page polygons. A render planner caps output to 4096 pixels per edge, 8 million pixels and 32 MB of raw RGBA working memory. No native page-render pipeline, production OCR extraction, source-field overlay, cloud upload, or government submission is implemented yet.
 - The current environment did not have the Flutter/Dart SDK available for local execution. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and Android/iOS builds. Device-level Tamil font and accessibility validation remains outstanding.
 
 ## Next implementation slices
@@ -82,9 +82,9 @@ The viewer architecture and acceptance criteria are defined before adding a nati
 - [Document Viewer Acceptance Test Matrix](../../research/document-viewer-acceptance-test-matrix.md)
 - [ADR 0003: Document Rendering and Native File Import](../../architecture/decisions/0003-document-rendering-and-import.md)
 
-The document domain now defines immutable original artifacts, derivatives, page geometry, OCR field provenance and append-only review events. Unit tests cover source-coordinate bounds, quarter-turn rotation and the separation of OCR text from user corrections.
+The document domain defines immutable original artifacts, derivatives, page geometry, OCR field provenance and append-only review events. Synthetic tests cover source-coordinate bounds, quarter-turn rotation, OCR page provenance, invalid geometry and bounded render planning. These tests have not yet been confirmed by a successful CI run.
 
 The PDF renderer is pdfrx 3.2.0 and the native file picker is file_selector 1.1.0. pdfrx requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. CI sets the iOS deployment target to 15.0. The application copies selected files into app-private storage and preserves originals as immutable artifacts.
 
-No production document import or viewer is claimed yet. Next: add the native import adapter, managed local storage, PDF/image viewer screen and evidence-overlay interaction, followed by platform builds and synthetic document tests.
+The local import adapter, app-private storage, PDF/image viewer screen and viewer navigation controls are implemented. Their platform builds remain unverified. Next: implement the native bounded page-render pipeline, persist page derivatives, integrate and benchmark Tamil OCR engines, then add evidence overlays only after coordinate mapping tests pass.
 
