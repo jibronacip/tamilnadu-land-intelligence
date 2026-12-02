@@ -205,3 +205,21 @@ For every source:
   - Referred to in Madras High Court W.P.Nos.33356 and 33364 of 2026. Authenticated full GO and annexures not obtained in this research pass. Do not encode scheme eligibility or exclusions until official copy is checked.
 - G.O.Ms.No.1267, Revenue Department, 29 December 1997, and G.O.Ms.No.186, Revenue Department, 29 April 2003:
   - Referenced in judgments concerning watercourse and waterbody protection. Obtain authentic copies and check amendments/current effect.
+
+
+## Technical land-record data and digitisation
+
+- Tamil Nadu NIC, Additional Land Records Services Launch, 4 March 2026: https://tn.nic.in/event/additional-land-records-services-launch-by-honourable-minister-for-revenue-and-disaster-management-tamil-nadu/
+  - Announces ILR combining textual Record of Rights, FMB/maps and Chitta; and Patta Transfer History for online private-land transfers from 2016 onwards. This does not establish complete pre-2016 history or universal land-category coverage.
+- NIC Informatics, Visit of Additional Secretary DoLR and Director of Survey & Settlement, 6 June 2025: https://informatics.nic.in/news/1550
+  - Describes Tamil Nilam textual records (rural, Natham, urban), Collabland spatial records, GLR portal, e-Services and geo-referencing through Tamil Nilam/Collabland APIs. Architecture context, not a public API contract.
+- CAG, Report No.3 of 2022, Performance Audit on Land Records Management in Tamil Nadu: https://saiindia.gov.in/uploads/download_audit_report/2021/Report-No.-3-of-2022--Government-of-Tamil-Nadu-068b150ce6f1520.63784397.pdf
+  - Describes rural A-Register, Chitta, FMB, e-Adangal and village maps; urban TSLR and block maps. Audit period 2016-21; historical findings are not current error rates.
+- Chennai District Administration, e-Services Land: https://chennai.nic.in/service/eservices-anytime-anywhere-land/
+  - Lists Patta/FMB/Chitta/TSLR, A-Register, Patta verification and Poramboke verification services.
+- Cuddalore District Administration, e-Services Land: https://cuddalore.nic.in/service/e-services-anytime-anywhere-land/
+  - Lists FMB, Chitta, TSLR, A-Register, Patta and Government/Poramboke verification services. Service description, not a schema specification.
+- Salem District Survey and Land Records: https://salem.nic.in/departments/survey-and-land-records/
+  - Describes rural/urban digitisation, Natham records, Collabland FMS and correlation statements. District-specific status can change.
+- Madurai District Survey record custodians: https://madurai.nic.in/survey/
+  - Lists distinct custodians for pre-UDR FMB, Old Settlement Register, RSR, original Town Survey records, UDR records, A-Register, Chitta, village maps, FMB, TSLR and Natham records. Verify current custody locally.
