@@ -63,3 +63,22 @@ Additional release-blocking tests:
 - Scanned signature image is not treated as a cryptographic digital signature.
 - Human correction creates a new immutable event with reviewer and reason.
 - Every displayed field links to its page and region.
+
+
+## Cross-system evidence graph tests
+
+See [Cross-System Land Evidence Graph](../architecture/cross-system-evidence-graph.md) and [Cross-System Land Data Casebook](../research/cross-system-land-data-casebook.md).
+
+Release-blocking checks:
+- Same survey number in different villages never merges.
+- Old/new survey links require sourced correlation evidence.
+- Deed, EC, patta mutation and current revenue entry remain distinct.
+- Property-tax assessment and planning permission never create title evidence.
+- Court party-name hit never creates parcel litigation status without property-schedule review.
+- Court order timelines preserve later stay, appeal, restoration or vacation events.
+- Valid time, observed time and recorded time remain separate.
+- Source contradictions are preserved and displayed.
+- Connector status distinguishes documented scope from operationally verified access.
+- No unauthorised scraping, CAPTCHA bypass or credential reuse.
+- Every graph edge exports its source provenance and reviewer history.
+- Tenant isolation blocks cross-case graph access.
