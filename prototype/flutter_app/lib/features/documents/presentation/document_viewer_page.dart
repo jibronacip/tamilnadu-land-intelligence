@@ -26,6 +26,8 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
   Widget build(BuildContext context) {
     final artifactAsync =
         ref.watch(documentArtifactProvider(widget.documentId));
+    final pathAsync =
+        ref.watch(documentOriginalPathProvider(widget.documentId));
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -66,21 +68,13 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
               message: l10n.documentUnavailable,
             );
           }
-          return FutureBuilder<String>(
-            future: ref
-                .read(documentArtifactRepositoryProvider)
-                .getOriginalPath(artifact.id),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return _ViewerMessage(
-                  icon: Icons.error_outline,
-                  message: l10n.originalFileUnavailable,
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final path = snapshot.data!;
+          return pathAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, __) => _ViewerMessage(
+              icon: Icons.error_outline,
+              message: l10n.originalFileUnavailable,
+            ),
+            data: (path) {
               if (artifact.mediaType == DocumentMediaType.pdf) {
                 return _PdfViewerPanel(
                   path: path,
