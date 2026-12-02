@@ -44,7 +44,7 @@ class PageIntro extends StatelessWidget {
         children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(eyebrow,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: isTamil ? 11 : 10,
                     letterSpacing: isTamil ? 0 : 1.5,
                     fontWeight: FontWeight.w900,
