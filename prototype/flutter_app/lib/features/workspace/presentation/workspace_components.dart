@@ -297,7 +297,7 @@ class EvidenceMetrics extends StatelessWidget {
           return Wrap(spacing: gap, runSpacing: gap, children: [
             SizedBox(
                 width: width,
-                child: const MetricCard(
+                child: MetricCard(
                     value: '03',
                     label: AppLocalizations.of(context).documentsAdded,
                     icon: Icons.folder_copy_outlined,
@@ -305,7 +305,7 @@ class EvidenceMetrics extends StatelessWidget {
                     iconColor: AppColors.blue)),
             SizedBox(
                 width: width,
-                child: const MetricCard(
+                child: MetricCard(
                     value: '02',
                     label: AppLocalizations.of(context).fieldsToReview,
                     icon: Icons.fact_check_outlined,
@@ -313,7 +313,7 @@ class EvidenceMetrics extends StatelessWidget {
                     iconColor: Color(0xFFAD741C))),
             SizedBox(
                 width: width,
-                child: const MetricCard(
+                child: MetricCard(
                     value: '01',
                     label: AppLocalizations.of(context).missingEvidence,
                     icon: Icons.file_upload_outlined,
@@ -321,7 +321,7 @@ class EvidenceMetrics extends StatelessWidget {
                     iconColor: AppColors.red)),
             SizedBox(
                 width: width,
-                child: const MetricCard(
+                child: MetricCard(
                     value: '03',
                     label: AppLocalizations.of(context).nextActions,
                     icon: Icons.route_outlined,
@@ -474,7 +474,7 @@ class DocumentRow extends StatelessWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(document.title,
+          Text(_documentTitle(AppLocalizations.of(context), document.title),
               style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -640,7 +640,7 @@ class Disclaimer extends StatelessWidget {
         decoration: BoxDecoration(
             color: AppColors.blueSoft,
             borderRadius: BorderRadius.circular(15)),
-        child: const Row(
+        child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(Icons.info_outline_rounded,
