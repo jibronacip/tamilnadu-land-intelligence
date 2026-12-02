@@ -25,9 +25,7 @@ class OcrEngineMetadata {
 }
 
 class NormalizedPagePoint {
-  const NormalizedPagePoint({required this.x, required this.y})
-      : assert(x >= 0 && x <= 1),
-        assert(y >= 0 && y <= 1);
+  const NormalizedPagePoint({required this.x, required this.y});
 
   final double x;
   final double y;
@@ -45,6 +43,16 @@ class OcrRegionPolygon {
   }
 
   final List<NormalizedPagePoint> points;
+
+  bool get isValidNormalizedPagePolygon =>
+      points.length >= 4 &&
+      points.every((point) =>
+          point.x.isFinite &&
+          point.y.isFinite &&
+          point.x >= 0 &&
+          point.x <= 1 &&
+          point.y >= 0 &&
+          point.y <= 1);
 
   NormalizedPageBounds get bounds {
     final minX = points.map((point) => point.x).reduce((a, b) => a < b ? a : b);
