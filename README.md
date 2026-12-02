@@ -66,3 +66,12 @@ Flutter, Node.js/Express, PostgreSQL, private object storage, OCR, and retrieval
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic or anonymised examples only. Never add real personal property documents or secrets to this repository.
+
+### Recent workflow research
+
+- [Citizen Record Access and Verification](workflows/citizen-record-access-and-verification.md): routes citizens through online extracts, e-Sevai, registration searches, physical record custody, RTI and discrepancy escalation.
+- [Tamil Nadu Record Custody and Access Casebook](research/tamil-nadu-record-custody-and-access-casebook.md): maps record types, custody examples, verification evidence classes and synthetic access cases.
+- [Tamil Document Intelligence Architecture](architecture/tamil-document-intelligence.md): OCR, Tamil text preservation, critical field review and authenticity controls.
+- [Tamil OCR Benchmark and Synthetic Test Corpus](research/tamil-ocr-benchmark-and-test-corpus.md): 120 synthetic page fixtures and evaluation metrics.
+
+For the Chengalpattu pilot, district-published resources include online land services, Tambaram/Pallavaram urban survey correlation statements and a district contact directory. These are routing references, not parcel-level legal determinations.
