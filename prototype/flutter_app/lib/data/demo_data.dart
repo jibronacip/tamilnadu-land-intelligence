@@ -22,7 +22,7 @@ enum EvidenceStatus { reviewed, needsReview, pending }
 
 class DemoData {
   static const caseName = 'Greenfield residence';
-  static const location = 'Madhavaram Village, Tiruvallur, Tamil Nadu';
+  static const location = 'Sample Village, Tiruvallur District, Tamil Nadu';
   static const surveyNumber = '142/3B';
   static const pattaNumber = 'PT-2048-XX';
   static const extent = '1,200 sq. ft.';
