@@ -1,14 +1,16 @@
 name: tamilnadu_land_intelligence
-description: Synthetic-data UI prototype for Tamil Nadu Land Intelligence.
+description: Tamil Nadu Land Intelligence mobile application.
 publish_to: "none"
 version: 0.1.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.12.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: 3.5.0
+  go_router: 18.1.5
 
 dev_dependencies:
   flutter_test:
