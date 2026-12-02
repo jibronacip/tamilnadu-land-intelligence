@@ -63,7 +63,7 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 6. Add map adapter only after an approved source and parcel geometry workflow exists.
 7. Keep any 3D scene optional and behind a replaceable renderer interface.
 
-The state-management and routing decision is recorded in [ADR 0001](../../architecture/decisions/0001-flutter-state-and-routing.md).
+The state-management and routing decision is recorded in [ADR 0001](../../architecture/decisions/0001-flutter-state-and-routing.md). The localisation approach is recorded in [ADR 0002](../../architecture/decisions/0002-mobile-localisation.md).
 
 
 ## Mobile engineering standard
