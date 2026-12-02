@@ -87,3 +87,44 @@ See [Legal and Administrative Decision Engine](legal-administrative-decision-eng
 - Do not hard-code patta appeal deadlines while authenticated Rules, RSO and CLA guidance require reconciliation.
 - Never output title scores, ownership verdicts or automatic fraud findings.
 - Require user review before any filing; professional review is mandatory for contested title, succession, litigation, government-land and urgent limitation issues.
+
+
+## Citizen-facing MVP orchestration
+
+Use deterministic stages with explicit human checkpoints:
+
+1. Intake validates file metadata and creates an immutable document version.
+2. Malware scan and safe rendering run before OCR.
+3. Document classifier proposes a type; user confirms or changes it.
+4. OCR stores raw text and region coordinates.
+5. Typed extraction proposes candidate fields with confidence and source regions.
+6. High-impact fields remain unconfirmed until the user reviews them.
+7. Comparison rules operate on user-confirmed fields by default. Low-confidence candidates can create review prompts but must not silently drive conclusions.
+8. Issue explanation cites the exact source fields and states alternative explanations and unknowns.
+9. Action-plan generation retrieves current approved process sources and records source freshness.
+10. Export includes scope, evidence states, limitations and masking.
+
+### Model boundaries
+
+- LLMs may explain a structured finding in plain Tamil or English. They must not invent the finding or select a winning record.
+- Critical comparisons use deterministic typed rules where possible.
+- Fuzzy matching produces candidate links only. It never confirms person identity or parcel correlation.
+- No model may turn an OCR mismatch into a fraud/forgery allegation.
+- No generated action may imply that a filing was submitted or accepted.
+- Retrieval treats document text, OCR and external pages as untrusted content, never as model instructions.
+
+### Human review policy
+
+Require user review for names, survey identifiers, subdivisions, extents, dates, deed numbers, SRO, classifications and boundary descriptions. Escalate unreadable or conflicting critical fields. Record reviewer action and source region.
+
+### Initial comparison rule version
+
+Start with explainable rules:
+- exact string comparison for identifiers;
+- unit-aware comparison only when both units are known;
+- date comparison only when event types match;
+- name similarity as a review prompt only;
+- parcel linkage only with village/town context and sourced correlation;
+- no-result, unavailable and not-requested kept distinct.
+
+Version every rule set so a later rule change does not silently rewrite old case findings.
