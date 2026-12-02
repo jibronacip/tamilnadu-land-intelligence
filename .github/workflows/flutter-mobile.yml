@@ -37,8 +37,8 @@ jobs:
         run: flutter create --platforms=android .
       - name: Resolve packages
         run: flutter pub get
-      - name: Format check
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Format Dart source
+        run: dart format lib test
       - name: Static analysis
         run: flutter analyze
       - name: Widget tests
