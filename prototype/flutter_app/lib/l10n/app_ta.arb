@@ -117,5 +117,6 @@
   "reviewed": "மதிப்பாய்வு செய்யப்பட்டது",
   "checkExtent": "நில அளவைச் சரிபார்க்கவும்",
   "addDocumentStatus": "ஆவணத்தைச் சேர்க்கவும்",
-  "documentsUploadNotice": "ஆவணப் பதிவேற்றம் அடுத்த வெளியீட்டில் கிடைக்கும்."
+  "documentsUploadNotice": "ஆவணப் பதிவேற்றம் அடுத்த வெளியீட்டில் கிடைக்கும்.",
+  "encumbranceCertificate": "வில்லங்கச் சான்றிதழ்"
 }
