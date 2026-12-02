@@ -2,6 +2,11 @@
 
 Use the scenario template in this directory for each case. The catalogue must include ordinary cases, exceptions, and adverse outcomes. Never turn a scenario pattern into a legal conclusion.
 
+## Special land-record contexts
+- Natham / Grama Natham dwelling-site records, including Natham A-Register and Chitta mismatches, legacy digitisation, classification nomenclature, conditional patta, and urban correlation issues.
+- Rural-to-urban record transitions and old survey to ward/block/TSLR correlation.
+- Government/public-use classifications and assignment/alienation history.
+
 ## Ownership and transaction
 - Buying the whole property or a portion.
 - Seller's name differs across deed, patta, and identity records.
@@ -50,3 +55,6 @@ Use the scenario template in this directory for each case. The catalogue must in
 
 ## Scenario completion criteria
 Every scenario must include intake questions, document checklist, extraction schema, cross-check logic, plausible explanations, official sources to verify, action steps, risk warnings, and escalation criteria.
+
+
+See [Natham Land: Special Research and Investigation Module](natham-land-special-case.md) for a focused, source-linked treatment of Natham records.
