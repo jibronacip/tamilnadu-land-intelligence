@@ -25,6 +25,7 @@ lib/
   core/                # config, errors, network, storage, accessibility
   design_system/       # tokens, typography, reusable components
   features/
+    workspace/           # responsive shell and primary navigation
     cases/             # data, domain, presentation
     documents/
     evidence/
