@@ -129,5 +129,10 @@
   "documentTooLarge": "This file exceeds the 50 MB import limit.",
   "unsupportedDocument": "Choose a PDF, JPEG, PNG or WebP file.",
   "documentViewerTitle": "Document viewer",
-  "documentUnavailable": "This document is unavailable."
+  "documentUnavailable": "This document is unavailable.",
+  "documentLoadFailed": "The document could not be loaded.",
+  "originalFileUnavailable": "The original file is unavailable.",
+  "imageDisplayFailed": "This image could not be displayed.",
+  "rotateImage": "Rotate image",
+  "documentLabel": "Document"
 }
