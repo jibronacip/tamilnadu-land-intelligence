@@ -23,19 +23,17 @@ UI prototype only. It uses synthetic sample data and local in-memory navigation.
 
 ## Run locally
 
-Requires a current stable Flutter SDK.
+Requires the Flutter stable SDK. From this directory:
 
-1. Create a fresh Flutter app shell in a separate folder:
-   ```bash
-   flutter create --platforms=android,ios,web nilam_app
-   ```
-2. Copy this prototype's `lib/` folder and `pubspec.yaml` into the generated `nilam_app/` folder, replacing its starter files.
-3. From `nilam_app/`, run:
-   ```bash
-   flutter pub get
-   flutter run -d chrome
-   ```
-   Or run on a connected Android device with `flutter run`.
+```bash
+flutter create --platforms=android,ios .
+flutter pub get
+flutter run
+```
+
+Flutter generates the native Android and iOS runner projects. Android builds run on supported development hosts. iOS builds and signing require macOS with Xcode. The iOS CI job uses a macOS runner to compile an unsigned simulator build.
+
+Do not commit generated signing files, local provisioning profiles or machine-specific settings.
 
 ## Important notes
 
@@ -53,3 +51,10 @@ Requires a current stable Flutter SDK.
 4. Build a document canvas with page/region provenance.
 5. Add map adapter only after an approved source and parcel geometry workflow exists.
 6. Keep any 3D scene optional and behind a replaceable renderer interface.
+
+
+## Mobile engineering standard
+
+See [Android and iOS engineering standards](../../architecture/mobile-engineering-standards.md). These define platform parity, security, document handling, offline behaviour, accessibility, localisation, performance and release gates.
+
+A GitHub Actions workflow checks formatting, analysis, widget tests and platform builds: [Flutter mobile quality](../../.github/workflows/flutter-mobile.yml).
