@@ -125,5 +125,18 @@ void main() {
       () => planner.plan(_artifact(), _page(height: 0)),
       throwsA(isA<PageRenderPlanningFailure>()),
     );
+    expect(
+      () => planner.plan(
+        _artifact(),
+        _page(width: 1e308, height: 1e308),
+      ),
+      throwsA(
+        isA<PageRenderPlanningFailure>().having(
+          (failure) => failure.code,
+          'code',
+          'invalid_source_dimensions',
+        ),
+      ),
+    );
   });
 }
