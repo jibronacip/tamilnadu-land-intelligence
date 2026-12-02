@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamilnadu_land_intelligence/app/app.dart';
 import 'package:tamilnadu_land_intelligence/app/app_router.dart';
+import 'package:tamilnadu_land_intelligence/features/documents/domain/document_artifact.dart';
+import 'package:tamilnadu_land_intelligence/features/documents/domain/document_import_repository.dart';
+import 'package:tamilnadu_land_intelligence/features/documents/presentation/document_import_providers.dart';
 import 'package:tamilnadu_land_intelligence/features/settings/data/locale_repository.dart';
 import 'package:tamilnadu_land_intelligence/features/settings/presentation/locale_providers.dart';
 
@@ -19,11 +22,35 @@ class _FakeLocaleRepository implements LocaleRepository {
   Future<void> saveLocale(Locale? locale) async {}
 }
 
+class _FakeArtifactRepository implements DocumentArtifactRepository {
+  @override
+  Future<List<DocumentArtifact>> getAll() async => const [];
+
+  @override
+  Future<DocumentArtifact> importFile({
+    required String caseId,
+    required DocumentImportSource source,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> getOriginalPath(String artifactId) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> delete(String artifactId) async {}
+}
+
 Widget _app({Locale? savedLocale}) {
   return ProviderScope(
     overrides: [
       localeRepositoryProvider.overrideWithValue(
         _FakeLocaleRepository(savedLocale),
+      ),
+      documentArtifactRepositoryProvider.overrideWithValue(
+        _FakeArtifactRepository(),
       ),
     ],
     child: const LandIntelligenceApp(),
