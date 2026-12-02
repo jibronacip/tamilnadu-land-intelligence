@@ -1,4 +1,4 @@
-import '../../../../data/demo_data.dart';
+import '../../../data/demo_data.dart';
 import '../domain/document_repository.dart';
 
 class DemoDocumentRepository implements DocumentRepository {
