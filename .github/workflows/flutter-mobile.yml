@@ -61,6 +61,24 @@ jobs:
           cache: true
       - name: Generate iOS runner
         run: flutter create --platforms=ios .
+      - name: Set iOS deployment target for PDF renderer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          podfile = Path("ios/Podfile")
+          if podfile.exists():
+              content = podfile.read_text()
+              content = re.sub(r"platform :ios, ['\"]\d+(?:\.\d+)*['\"]", "platform :ios, '15.0'", content)
+              podfile.write_text(content)
+
+          project = Path("ios/Runner.xcodeproj/project.pbxproj")
+          if project.exists():
+              content = project.read_text()
+              content = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;", "IPHONEOS_DEPLOYMENT_TARGET = 15.0;", content)
+              project.write_text(content)
+          PY
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
