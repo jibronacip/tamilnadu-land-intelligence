@@ -465,40 +465,82 @@ class DocumentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final needs = document.status == EvidenceStatus.needsReview;
     final tint = needs ? AppColors.amberSoft : AppColors.mint;
     final color = needs ? const Color(0xFFAD741C) : AppColors.forest;
     final icon = document.kind == 'SURVEY'
         ? Icons.map_outlined
         : Icons.description_outlined;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(children: [
-        Container(
-            width: 42,
-            height: 46,
-            decoration: BoxDecoration(
-                color: tint, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 20)),
-        const SizedBox(width: 12),
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_documentTitle(AppLocalizations.of(context), document.title),
-              style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: AppColors.ink)),
-          const SizedBox(height: 4),
-          Text(_documentSubtitle(AppLocalizations.of(context), document.subtitle),
-              style:
-                  const TextStyle(fontSize: 10, color: AppColors.muted)),
-        ])),
-        const SizedBox(width: 8),
-        StatusPill(
-            label: _documentStatus(AppLocalizations.of(context), document.statusLabel),
-            tone: needs ? StatusTone.warning : StatusTone.success),
-      ]),
+    final iconTile = Container(
+      width: 42,
+      height: 46,
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: color, size: 20),
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _documentTitle(l10n, document.title),
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: AppColors.ink,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          _documentSubtitle(l10n, document.subtitle),
+          style: const TextStyle(fontSize: 10, color: AppColors.muted),
+        ),
+      ],
+    );
+    final status = StatusPill(
+      label: _documentStatus(l10n, document.statusLabel),
+      tone: needs ? StatusTone.warning : StatusTone.success,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 360;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        iconTile,
+                        const SizedBox(width: 12),
+                        Expanded(child: details),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 54, top: 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: status,
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    iconTile,
+                    const SizedBox(width: 12),
+                    Expanded(child: details),
+                    const SizedBox(width: 8),
+                    status,
+                  ],
+                ),
+        );
+      },
     );
   }
 }
