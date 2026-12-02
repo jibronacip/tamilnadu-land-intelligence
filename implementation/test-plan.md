@@ -82,3 +82,18 @@ Release-blocking checks:
 - No unauthorised scraping, CAPTCHA bypass or credential reuse.
 - Every graph edge exports its source provenance and reviewer history.
 - Tenant isolation blocks cross-case graph access.
+
+
+## Legal and administrative decision engine tests
+
+See [Decision Engine Synthetic Casebook](../research/decision-engine-synthetic-casebook.md) for 40 synthetic cases.
+
+Release-blocking checks:
+- Statutory patta appeal, revision, RTI first appeal and grievance petition are not conflated.
+- Deadline is not calculated without verified current rule, order type and communication/receipt date.
+- CLA webpage and Rules reproduction conflict is surfaced rather than silently resolved.
+- Contested succession/co-heir issue triggers legal review and Rule 4(4) safeguard.
+- A legal-heir/relationship certificate is not treated as title or share determination.
+- Civil title dispute is not decided by revenue mutation workflow.
+- User approval is required before any filing or external submission.
+- No title score, safe-to-buy label, or automatic fraud/forgery finding.
