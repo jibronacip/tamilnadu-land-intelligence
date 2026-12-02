@@ -71,3 +71,7 @@ See [Natham Land: Special Research and Investigation Module](natham-land-special
 
 - [Buyer Due Diligence Before Advance or Sale Agreement](../workflows/buyer-due-diligence.md): title-chain reconstruction, EC scope, mortgages/CERSAI, litigation and attachment, POA, undivided shares, access, assigned land, planning checks and payment gates.
 - [Buyer Due-Diligence Casebook](../research/buyer-due-diligence-casebook.md): reported authorities kept separate from 50 synthetic test cases.
+
+
+- [Government Land, Poramboke, Waterbodies and Assigned Land](../workflows/government-land-waterbody-assigned-land.md): classification dimensions, historic records, waterbody and communal land, assignment conditions, eviction notices and Natham precedent cautions.
+- [Government Land and Waterbody Casebook](../research/government-land-waterbody-casebook.md): reported judgments, source gaps and 50 synthetic evaluation cases.
