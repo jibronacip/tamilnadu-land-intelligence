@@ -1,14 +1,40 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamilnadu_land_intelligence/app/app.dart';
 import 'package:tamilnadu_land_intelligence/app/app_router.dart';
+import 'package:tamilnadu_land_intelligence/features/settings/data/locale_repository.dart';
+import 'package:tamilnadu_land_intelligence/features/settings/presentation/locale_providers.dart';
+
+class _FakeLocaleRepository implements LocaleRepository {
+  _FakeLocaleRepository(this.savedLocale);
+
+  final Locale? savedLocale;
+
+  @override
+  Future<Locale?> loadLocale() async => savedLocale;
+
+  @override
+  Future<void> saveLocale(Locale? locale) async {}
+}
+
+Widget _app({Locale? savedLocale}) {
+  return ProviderScope(
+    overrides: [
+      localeRepositoryProvider.overrideWithValue(
+        _FakeLocaleRepository(savedLocale),
+      ),
+    ],
+    child: const LandIntelligenceApp(),
+  );
+}
 
 void main() {
   testWidgets('overview loads with synthetic case details', (tester) async {
     appRouter.go('/overview');
-    await tester.pumpWidget(
-      const ProviderScope(child: LandIntelligenceApp()),
-    );
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
 
     expect(find.text('Good morning.'), findsOneWidget);
     expect(find.text('Greenfield residence'), findsOneWidget);
@@ -18,9 +44,7 @@ void main() {
 
   testWidgets('bottom navigation opens evidence review', (tester) async {
     appRouter.go('/overview');
-    await tester.pumpWidget(
-      const ProviderScope(child: LandIntelligenceApp()),
-    );
+    await tester.pumpWidget(_app());
 
     await tester.tap(find.text('Evidence').last);
     await tester.pumpAndSettle();
@@ -32,13 +56,22 @@ void main() {
   testWidgets('direct document route opens the document workspace',
       (tester) async {
     appRouter.go('/documents');
-    await tester.pumpWidget(
-      const ProviderScope(child: LandIntelligenceApp()),
-    );
+    await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
     expect(find.text('Documents'), findsOneWidget);
     expect(find.text('Uploaded records'), findsOneWidget);
     expect(find.text('Encumbrance Certificate'), findsOneWidget);
+  });
+
+  testWidgets('saved Tamil locale localizes primary navigation',
+      (tester) async {
+    appRouter.go('/overview');
+    await tester.pumpWidget(_app(savedLocale: const Locale('ta')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('கண்ணோட்டம்'), findsOneWidget);
+    expect(find.text('ஆதாரங்கள்'), findsOneWidget);
+    expect(find.text('மாதிரி தரவு'), findsOneWidget);
   });
 }
