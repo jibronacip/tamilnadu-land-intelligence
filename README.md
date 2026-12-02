@@ -6,7 +6,7 @@ The platform helps citizens understand land records, compare property documents,
 
 ## Project status
 
-Early product-definition stage. This repository contains the product vision, requirements, domain map, legal research framework, workflows, scenarios, and provisional architecture. Technical choices remain open to validation through an MVP.
+Early product-definition and domain-research stage. The repository contains the product vision, master prompt, requirements, domain taxonomy, official-source register, scenario templates, workflows, architecture, security controls, and MVP plan. Technical choices remain provisional until validated through an end-to-end MVP.
 
 ## Core principles
 
@@ -22,6 +22,7 @@ Early product-definition stage. This repository contains the product vision, req
 - Property document understanding and structured extraction.
 - Ownership and transaction history review.
 - Patta, Chitta, Adangal, A-Register, TSLR, FMB, survey, and subdivision concepts.
+- Integrated Land Record and Patta Transfer History service awareness, subject to live portal verification.
 - Encumbrance Certificate (EC) interpretation and limitations.
 - Extent, boundary, survey-number, name, and classification mismatch analysis.
 - Inheritance, partition, settlement, gift, release, rectification, and purchase scenarios.
@@ -30,16 +31,29 @@ Early product-definition stage. This repository contains the product vision, req
 
 ## Repository map
 
-- `MASTER_PRODUCT_PROMPT.md`: reusable end-to-end product-design prompt.
-- `PROJECT_VISION.md`: users, problem, principles, and product boundaries.
-- `product/`: requirements, personas, and roadmap.
-- `domain/`: Tamil Nadu land-record and document knowledge map.
-- `legal/`: legal research framework and source-verification rules.
-- `workflows/`: document review and citizen investigation flows.
-- `scenarios/`: real-world scenario catalogue and scenario template.
-- `architecture/`: provisional system, data, and AI architecture.
-- `research/`: official-source research plan and validation log.
-- `implementation/`: MVP delivery plan, testing, and security checklist.
+| Path | Purpose |
+|---|---|
+| `PROJECT_VISION.md` | Users, problem, principles, and product boundaries |
+| `MASTER_PRODUCT_PROMPT.md` | Reusable end-to-end product-design prompt |
+| `product/` | Requirements, personas, and roadmap |
+| `domain/` | Land-record types, glossary, and authority map |
+| `legal/` | Legal research framework and source-verification rules |
+| `research/` | Official-source register and verification cautions |
+| `scenarios/` | Scenario catalogue, template, and real-world examples |
+| `workflows/` | Citizen investigation, document review, and patta-transfer guidance |
+| `architecture/` | System, data, AI, API, and decision records |
+| `implementation/` | MVP plan, test plan, and security checklist |
+| `CONTRIBUTING.md` | Contribution and data-handling rules |
+| `.gitignore` | Excludes local data, secrets, and build artefacts |
+
+## Important research findings
+
+- Tamil Nadu's March 2026 government announcement describes an Integrated Land Record (ILR) combining Record of Rights text, FMB/maps, and Chitta information.
+- The same announcement describes Patta Transfer History for online transfers from 2016 onwards for private lands.
+- The e-Sevai service catalogue lists separate services for full-field patta transfer, joint patta transfer, and subdivision.
+- Historical CLA guidance contains references to older GOs and appeal/timeline instructions. The project explicitly avoids treating those historical details as current until checked against later orders and current rules.
+
+See `research/official-source-register.md` for source links and limitations.
 
 ## Legal and safety boundary
 
@@ -47,8 +61,8 @@ This platform provides general information and document-organisation support. It
 
 ## Provisional technology direction
 
-Flutter, Node.js/Express, PostgreSQL, object storage, OCR, and retrieval-augmented AI with source citations. These choices are provisional and should be validated with a thin end-to-end MVP.
+Flutter, Node.js/Express, PostgreSQL, private object storage, OCR, and retrieval-augmented AI with source citations. These choices are provisional and should be validated with a thin end-to-end MVP.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Never add real personal property documents or secrets to this repository.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic or anonymised examples only. Never add real personal property documents or secrets to this repository.
