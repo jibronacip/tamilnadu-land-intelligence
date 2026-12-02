@@ -80,7 +80,9 @@ The viewer architecture and acceptance criteria are defined before adding a nati
 - [Document Viewer Acceptance Test Matrix](../../research/document-viewer-acceptance-test-matrix.md)
 - [ADR 0003: Document Rendering and Native File Import](../../architecture/decisions/0003-document-rendering-and-import.md)
 
+The document domain now defines immutable original artifacts, derivatives, page geometry, OCR field provenance and append-only review events. Unit tests cover source-coordinate bounds, quarter-turn rotation and the separation of OCR text from user corrections.
+
 The current PDF candidate is pdfrx 3.2.0, subject to Android/iOS CI and device validation. It requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. The native file picker candidate is Flutter's file_selector 1.1.0. The application will copy selected files into app-private storage and preserve originals as immutable artifacts.
 
-No production document import or viewer is claimed yet. The next implementation slice adds the domain models, repository boundary, native import adapter and viewer screen, followed by platform builds and synthetic document tests.
+No production document import or viewer is claimed yet. Next: add the native import adapter, managed local storage, PDF/image viewer screen and evidence-overlay interaction, followed by platform builds and synthetic document tests.
 
