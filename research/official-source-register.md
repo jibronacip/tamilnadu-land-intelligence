@@ -223,3 +223,23 @@ For every source:
   - Describes rural/urban digitisation, Natham records, Collabland FMS and correlation statements. District-specific status can change.
 - Madurai District Survey record custodians: https://madurai.nic.in/survey/
   - Lists distinct custodians for pre-UDR FMB, Old Settlement Register, RSR, original Town Survey records, UDR records, A-Register, Chitta, village maps, FMB, TSLR and Natham records. Verify current custody locally.
+
+
+## Tamil OCR, Unicode and document processing sources
+
+- Tesseract OCR documentation and trained-data comparison: https://tesseract-ocr.github.io/tessdoc/ and https://tesseract-ocr.github.io/tessdoc/Data-Files.html
+  - Documents official model families including Tamil. tessdata_best trades speed for higher accuracy on its evaluation data; tessdata_fast is faster. These are not Tamil land-record benchmark results.
+- Tesseract Tamil best model: https://github.com/tesseract-ocr/tessdata_best
+  - Official Tamil traineddata asset. Record model revision/hash when benchmarking.
+- PaddleOCR PP-OCRv5 multilingual recognition documentation: https://www.paddleocr.ai/main/en/version3.x/algorithm/PP-OCRv5/PP-OCRv5_multi_languages.html
+  - Lists a Tamil-English model. Vendor-reported model metrics must not be represented as land-record accuracy.
+- Google Cloud Vision OCR language support: https://docs.cloud.google.com/vision/docs/languages
+  - Lists Tamil as a supported language. Check current terms, retention, location and service configuration before sending user documents.
+- Azure AI Vision language support: https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/language-support
+  - Lists printed and handwritten OCR languages separately. The published handwritten list does not include Tamil; recheck current model version before any selection.
+- Unicode Consortium, Tamil Language and Script FAQ: https://www.unicode.org/faq/tamil.html
+  - Explains Tamil Unicode encoding and platform support. Unicode normalisation must not destroy source evidence.
+- Government of Tamil Nadu, IT Department Letter No.8212/e-Gov.I/2017 dated 11 July 2017: https://it.tn.gov.in/sites/default/files/2018-09/IT_e_8212_2017_Lr_0_0.pdf
+  - States Unicode was declared the standard for Tamil encoding and directs departments to use Tamil Unicode rather than proprietary fonts. Legacy documents still require preservation and careful conversion.
+- AI4Bharat project organisation: https://github.com/AI4Bharat
+  - Research ecosystem reference only. No production OCR capability is asserted here without a specific model card, supported-language statement and license review.
