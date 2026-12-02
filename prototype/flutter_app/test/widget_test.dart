@@ -1,9 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tamilnadu_land_intelligence/main.dart';
+import 'package:tamilnadu_land_intelligence/app/app_router.dart';
+import 'package:tamilnadu_land_intelligence/app/app.dart';
 
 void main() {
   testWidgets('overview loads with synthetic case details', (tester) async {
-    await tester.pumpWidget(const LandIntelligenceApp());
+    appRouter.go('/overview');
+    await tester.pumpWidget(
+      const ProviderScope(child: LandIntelligenceApp()),
+    );
 
     expect(find.text('Good morning.'), findsOneWidget);
     expect(find.text('Greenfield residence'), findsOneWidget);
@@ -12,12 +17,27 @@ void main() {
   });
 
   testWidgets('bottom navigation opens evidence review', (tester) async {
-    await tester.pumpWidget(const LandIntelligenceApp());
+    appRouter.go('/overview');
+    await tester.pumpWidget(
+      const ProviderScope(child: LandIntelligenceApp()),
+    );
 
     await tester.tap(find.text('Evidence').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Extent comparison'), findsOneWidget);
     expect(find.text('Needs your attention'), findsOneWidget);
+  });
+
+  testWidgets('direct document route opens the document workspace',
+      (tester) async {
+    appRouter.go('/documents');
+    await tester.pumpWidget(
+      const ProviderScope(child: LandIntelligenceApp()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Documents'), findsOneWidget);
+    expect(find.text('Uploaded records'), findsOneWidget);
   });
 }
