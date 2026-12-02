@@ -97,12 +97,12 @@ class PageRenderPlanner {
     if (pixelScale < 1) {
       finalScale = finalScale < baseScale * math.sqrt(pixelScale)
           ? finalScale
-          : baseScale * _sqrt(pixelScale);
+          : baseScale * math.sqrt(pixelScale);
     }
     if (memoryScale < 1) {
       finalScale = finalScale < baseScale * math.sqrt(memoryScale)
           ? finalScale
-          : baseScale * _sqrt(memoryScale);
+          : baseScale * math.sqrt(memoryScale);
     }
 
     final outputWidth = (page.width * finalScale)
@@ -133,7 +133,7 @@ class PageRenderPlanner {
     );
   }
 
-}}
+}
 
 class PageRenderPlanningFailure implements Exception {
   const PageRenderPlanningFailure(this.code);
