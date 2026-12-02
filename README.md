@@ -85,3 +85,12 @@ For the Chengalpattu pilot, district-published resources include online land ser
 - [Legal and Administrative Decision Engine](architecture/legal-administrative-decision-engine.md): classifies issues, evidence states, route proposals, escalation and legal-safety boundaries.
 - [Citizen Decision Routing Workflow](workflows/citizen-decision-routing.md): converts citizen goals into evidence checklists and next actions.
 - [Decision Engine Synthetic Casebook](research/decision-engine-synthetic-casebook.md): 40 synthetic tests covering mutation, inheritance, survey, buyer checks, government land, RTI, appeals and court matters.
+
+
+## Citizen-facing MVP specification
+
+- [Citizen-Facing MVP Journeys](product/citizen-journeys.md): four citizen journeys, screen sequence, accessibility and success measures.
+- [Document Review Dashboard Specification](product/document-review-dashboard-spec.md): evidence states, provenance, discrepancy rules, export and privacy controls.
+- [First MVP Scope and Release Gates](product/mvp-scope-and-release-gates.md): one end-to-end prototype, exclusions and go/no-go criteria.
+
+The first prototype focuses on Patta/Chitta or ILR, FMB or applicable survey map, and deed. It extracts and compares evidence with page-level provenance, then proposes next steps. It does not issue title clearance.
