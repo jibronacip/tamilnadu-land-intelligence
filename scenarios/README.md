@@ -67,3 +67,7 @@ See [Natham Land: Special Research and Investigation Module](natham-land-special
 
 ## Post-inheritance administration
 - [Inheritance to Patta Mutation](../workflows/inheritance-to-patta-mutation.md): full-field versus joint patta, objections, notices, missing heirs, minor interests, subdivision and civil-court referral.
+
+
+- [Buyer Due Diligence Before Advance or Sale Agreement](../workflows/buyer-due-diligence.md): title-chain reconstruction, EC scope, mortgages/CERSAI, litigation and attachment, POA, undivided shares, access, assigned land, planning checks and payment gates.
+- [Buyer Due-Diligence Casebook](../research/buyer-due-diligence-casebook.md): reported authorities kept separate from 50 synthetic test cases.
