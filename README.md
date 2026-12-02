@@ -94,3 +94,15 @@ For the Chengalpattu pilot, district-published resources include online land ser
 - [First MVP Scope and Release Gates](product/mvp-scope-and-release-gates.md): one end-to-end prototype, exclusions and go/no-go criteria.
 
 The first prototype focuses on Patta/Chitta or ILR, FMB or applicable survey map, and deed. It extracts and compares evidence with page-level provenance, then proposes next steps. It does not issue title clearance.
+
+
+## Modern visual and spatial direction
+
+The interface will use a modern, accessible Flutter design system from the first screens. Advanced visual features will be added progressively, not forced into the first MVP.
+
+- [Visual Experience Principles](product/visual-experience-principles.md): visual language, reusable components and progressive capability levels.
+- [Rendering and Spatial Architecture](architecture/rendering-and-spatial-architecture.md): renderer-independent architecture for shaders, animation, maps and optional 3D.
+- [Visual Foundation Plan](implementation/visual-foundation-plan.md): phased delivery and cost discipline.
+- [ADR-005: Progressive Visualisation](architecture/adr-005-progressive-visualisation.md): architectural decision and guardrails.
+
+The initial release will be polished 2D. MapLibre and 2.5D are later options. A dedicated 3D engine requires a separate proof-of-concept, device testing and a clear user need. All core tasks must remain usable without 3D.
