@@ -1,8 +1,8 @@
 import 'dart:convert';
-
-import 'package:convert/convert.dart';
 import 'dart:io';
 import 'dart:math';
+
+import 'package:convert/convert.dart';
 
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
@@ -149,11 +149,6 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
   }
 
   static DocumentMediaType? detectMediaType(List<int> bytes) {
-    bool startsWith(List<int> signature) =>
-        bytes.length >= signature.length &&
-        List.generate(signature.length, (i) => bytes[i])
-            .every((value) => value == signature[bytes.indexOf(value)]);
-
     if (bytes.length >= 5 &&
         String.fromCharCodes(bytes.take(5)) == '%PDF-') {
       return DocumentMediaType.pdf;
