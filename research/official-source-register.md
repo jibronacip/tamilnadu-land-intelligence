@@ -273,3 +273,27 @@ For every source:
   - Reports that patta-transfer applications are processed through e-Sevai and should not be filed as ordinary grievance petitions. Secondary report; authenticate the underlying official advisory before making a hard rule.
 - Tamil Nadu online land-record QR/signature practice, reported 12 April 2023: https://www.newindianexpress.com/states/tamil-nadu/2023/Apr/12/now-online-land-records-dont-require-attestation-by-government-officials-in-tn-2565059.html
   - Secondary report describing digitally signed QR-coded online A-Register/Patta and stated applicability where the online system was fully implemented. Obtain and scope the underlying government order/circular before relying on it.
+
+
+## Cross-system integration and land evidence graph sources
+
+- Tamil Nadu Government Land Management System (TNGLMS / GLMS): https://tnglms.in/
+  - Portal describes phased land information system and first-phase data exchange scope with Tamil Nilam, CollabLand, STAR, Property Tax Information System and Court Case Monitoring System (CCMS). It also describes government-land inventory, analytics and external data sharing. A published scope is not proof every connector is live or every parcel is covered.
+- NIC Tamil Nadu, land records system/API overview, 6 June 2025: https://informatics.nic.in/news/1550
+  - Describes Tamil Nilam textual records, CollabLand spatial records and TNGIS georeferencing using data from both through API services. The report says the Director of Survey and Settlement described Tamil Nilam as the state's authoritative land-record data source. This does not make revenue records conclusive civil title.
+- NIC, Land Records Computerization in Tamil Nadu, January 2025: https://cdnbbsr.s3waas.gov.in/s3b5f1e8fb36cd7fbeb7988e8639ac79e9/uploads/2025/01/2025010931.pdf
+  - Describes web-enabled CollabLand integration with Tamil Nilam, spatial/textual mutation workflows and citizen access to ownership details with cadastral maps.
+- Tamil Nadu Registration Department / TNREGINET: https://tnreginet.gov.in/portal/
+  - Public registration and EC services. STAR is named as an exchange system in TNGLMS documentation. Do not assume public STAR APIs or direct integration rights.
+- Commissionerate of Municipal Administration, TN Urban ePay: https://tnurbanepay.tn.gov.in/LandingPage.aspx
+  - Supports property assessment search, assessment history, tax calculation, payment and grievances. Tax records are not title evidence.
+- TN Urban ePay property search: https://tnurbanepay.tn.gov.in/PT_PropertySearch.aspx
+  - Search fields include current/old assessment number, ward, owner name, street and door number. Ward delimitation may change assessment numbers.
+- eCourts District Case Status: https://services.ecourts.gov.in/ecourtindia_v6/casestatus/
+  - Search by party name, case number and other metadata; party-name search instructions require at least three characters and registration year. Search results need property-schedule and procedural review before parcel linkage.
+- Madras High Court eCourts services: https://hcservices.ecourts.gov.in/ecourtindiaHC/index_highcourt.php?dist_cd=1&stateNm=Tamil+Nadu&state_cd=10
+  - Provides case status and orders/judgments search routes.
+- Department of Land Resources, DILRMP scheme and Land Stack direction: https://www.dolr.gov.in/offerings/schemes-and-services/details/dilrmp-UTMwMTMtQWa
+  - Describes DILRMP 3.0 and the planned interoperable Land Stack across textual, spatial, registration, survey and court datasets. National programme direction is not proof of a specific Tamil Nadu connector's live availability.
+- PIB, Year-End Review 2025, 1 January 2026: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210412&lang=1&reg=3
+  - Reports Land Stack pilot launched in Tamil Nadu and Chandigarh on 31 December 2025. Pilot status must not be represented as statewide operational integration.
