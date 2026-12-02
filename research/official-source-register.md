@@ -112,3 +112,26 @@ For every source:
   - A Mohammedan-law case illustrating why personal-law frameworks and lifetime transfer issues must not be collapsed into Hindu succession rules.
 - Madras High Court, Rajamani v. District Revenue Officer, W.P.(MD)No.25974 of 2025, 16 June 2026: https://indiankanoon.org/doc/146852095/
   - Case-specific illustration of a contested legal-heir certificate and the distinction between relationship recording and substantive rights.
+
+
+## Inheritance to patta mutation and case law
+
+- Tamil Nadu Patta Pass Book Act, 1983, section 10: https://indiacode.ecourtsindia.com/tamil-nadu-patta-pass-book-act-1983/section/10/
+  - Covers modification following death, transfer of interest or subsequent change. Requires prescribed procedure, reasonable opportunity to concerned parties and a reasoned order. Verify full Act and amendments.
+- Tamil Nadu Patta Pass Book Rules, 1987, Rule 4(4):
+  - Reproduced in the Madras High Court judgments below. It directs parties to obtain a civil-court ruling where an ownership dispute is pending or succession/personal-law issues arise and interested parties do not agree in writing. Obtain official current Rules and amendments before implementation.
+- Tamil Nadu e-Sevai service catalogue: https://tnesevai.tn.gov.in/citizen/EsevaiServiceList.html
+  - Has listed REV-501 Full Field Patta Transfer, REV-502 Joint Patta Transfer and REV-503 Subdivision. Confirm current availability, documents, charges, eligibility and workflow.
+- Commissionerate of Land Administration, Patta Transfer: https://cla.tn.gov.in/patta_transfer.html
+  - Explains online transfer introduced under G.O.Ms.No.303 dated 27 December 2016 and contains older appeal/timeline instructions. Verify subsequent orders before presenting deadlines or appeal hierarchy.
+- Madras High Court, Tamilarasan v. Revenue Authorities, W.P.(MD)No.18751 of 2024, 19 March 2025: https://indiankanoon.org/doc/95532763/
+  - Sole patta after intestate death; sisters disputed alleged consent / relinquishment; section 10 and hearing.
+- Madras High Court, A. Adhinarayanane v. District Collector, W.A.No.337 of 2025, 7 October 2025: https://indiankanoon.org/doc/149644910/
+  - Rule 4(4) and pending civil litigation.
+- Madras High Court, Ramesh v. M. Chithra, W.A.No.3019 of 2026, 13 October 2026: https://indiankanoon.org/doc/175018547/
+  - Pending restoration after suit dismissal; disputed ownership; Rule 4(4); patta does not confer title.
+- Madras High Court, R. Natarajan v. District Revenue Officer, W.A.(MD)No.1662 of 2023, 26 September 2023: https://indiankanoon.org/doc/159462651/
+  - Revenue authority's limited mutation role where title is disputed.
+- Madras High Court, Mrs. S. Govindammal v. District Collector of Villupuram, W.P.No.33495 of 2024, 11 November 2024: https://indiankanoon.org/doc/166036812/
+  - Competing patta entries, orders, objections and appeals.
+- Research dataset: `research/patta-mutation-casebook.md` separates five reported judgments from forty synthetic product test cases. Synthetic cases must never be cited as real events or statistics.
