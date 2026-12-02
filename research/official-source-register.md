@@ -171,3 +171,37 @@ For every source:
   - Access to Patta/Chitta, A-Register, FMB, TSLR and verification services. Confirm current service and parcel coverage.
 - Tamil Nadu Registration Department: https://tnreginet.gov.in/portal/
   - EC and certified-copy services. Preserve exact SRO, identifiers, names and search period.
+
+
+## Government land, poramboke, waterbodies and assigned land
+
+- Tamil Nadu Land Encroachment Act, 1905, India Code-hosted reproduction: https://www.indiacode.nic.in/bitstream/123456789/20461/1/1905tn3.pdf
+  - Hosted PDF warns it is a PRS reproduction and may not include all subsequent amendments. Do not hard-code current notice/appeal provisions from this copy alone. Obtain current Tamil Nadu Gazette / government text.
+- Commissionerate of Land Administration, Land Transfer: https://cla.tn.gov.in/land_transfer.html
+  - Describes RSO 23/23-A, objectionable categories including watercourse, mayanam and pathai, grazing-ground safeguards and G.O.Ms.No.241 dated 16 May 2020. Verify current orders, delegations and parcel-specific authority.
+- Madras High Court, L. Krishnan v. State of Tamil Nadu, W.P.No.20186 of 2000, 27 June 2005: https://indiankanoon.org/doc/610045/
+  - Protection and restoration of waterbodies and watercourse poramboke.
+- Supreme Court, Jagpal Singh v. State of Punjab, Civil Appeal No.1132 of 2011, 28 January 2011: https://indiankanoon.org/doc/1692607/
+  - Village common land and public-utility land protection; long occupation and construction do not normally justify regularisation, subject to narrow exceptions and notice/hearing.
+- Madras High Court Full Bench, T.K. Shanmugam v. State of Tamil Nadu, W.P.No.1294 of 2009, 30 October 2015: https://indiankanoon.org/doc/72630158/
+  - Discusses RSO 15(5), RSO 15(38)(ii), tank-bed and watercourse poramboke assignment restrictions. Verify current RSO and GOs.
+- Supreme Court, Salem Municipality v. P. Kumar, (2019) 13 SCC 307: https://indiankanoon.org/doc/116741849/
+  - Section 14-A of Tamil Nadu Estates (Abolition and Conversion into Ryotwari) Act, 1948, and protected tank land.
+- Madras High Court, M. Senthilkumar v. District Collector, W.P.(MD)No.25309 of 2023 and batch, 28 August 2025, 2025:MHC:2103: https://www.caseon.in/uploads/cases/pdf/m-senthilkumar-vs-the-district-collector.pdf
+  - Historical Vaigai River Government Poramboke records, section 14-A, cancellation of patta and later mutations.
+- Madras High Court Full Bench, Nallasivam v. District Collector, W.P.(MD)No.19720 of 2017 and connected matters, 6 March 2026: https://indiankanoon.org/doc/144948700/
+  - 2:1 majority answered that occupied Grama Natham does not vest in Government for the referred question and the Land Encroachment Act cannot be invoked; one judge dissented. Preserve the split and subsequent treatment.
+- Madras High Court, Bakkiyalakshmi v. State of Tamil Nadu, W.P.Nos.33356 and 33364 of 2026, 18 August 2026: https://indiankanoon.org/doc/93016234/
+  - G.O.(Ms.)No.97 dated 21 February 2025 discussed in a Mudichur/Tambaram Vandi Pathai regularisation claim. The court rejected relief on the facts including public-purpose classification and mixed commercial use.
+- Madras High Court, Balaji batch, W.P.No.45705 of 2026 and connected matters, 12 November 2026, 2026:MHC:4588: https://indiankanoon.org/doc/47305561/
+  - Section 7 notices, Grama Natham, RSO 21/26 and assignment proof; the single-judge order discusses the split Nallasivam decision and earlier Full Bench authorities. Precedent hierarchy needs senior legal review.
+- Madras High Court, Government of Tamil Nadu v. Pavala Malliga, Rev.Aplc.(MD)No.164 of 2026, 18 November 2026, 2026:MHC:4625: https://www.legalrepublic.in/high-courts/madras-hc/state-of-tamil-nadu-v-pavala-malliga-madras-hc-madurai-eri-poramboke-review/judgment.pdf
+  - Waterbody classification and assignment; secondary-host PDF. Obtain official MHC copy.
+- Supreme Court, S. Gururaj v. Additional Chief Secretary / Commissioner of Land Administration, Civil Appeal Nos.13629-13631 of 2026, 16 October 2026, 2026 INSC 1146, non-reportable: https://onecourt.in/sc/judgments/s-gururaj-v-additional-chief-secretary-2026-insc-1146/
+  - Earliest records described Government Poramboke / Kanakkan Kuttai; later patta and planning permissions did not override section 14-A. Court directed a case-specific alternative site to flat purchasers before demolition.
+- Tamil Nadu Land Reforms Department letter F1/965/2012 dated 2 February 2012: https://www.landreforms.tn.gov.in/GOs/Dept_lr_LR_02022012.pdf
+  - Refers to a 20-year transfer restriction for a specified class of surplus lands assigned to landless agricultural labourers. Not a universal assigned-land rule.
+- G.O.(Ms.)No.97, Revenue and Disaster Management Department, 21 February 2025:
+  - Referred to in Madras High Court W.P.Nos.33356 and 33364 of 2026. Authenticated full GO and annexures not obtained in this research pass. Do not encode scheme eligibility or exclusions until official copy is checked.
+- G.O.Ms.No.1267, Revenue Department, 29 December 1997, and G.O.Ms.No.186, Revenue Department, 29 April 2003:
+  - Referenced in judgments concerning watercourse and waterbody protection. Obtain authentic copies and check amendments/current effect.
