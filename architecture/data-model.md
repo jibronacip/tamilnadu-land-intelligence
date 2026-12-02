@@ -47,3 +47,34 @@ Rules:
 - Keep EC, Patta Transfer History and registered deed events in separate registries.
 - Keep A-Register columns distinct; do not collapse remarks into title/classification.
 - Treat missing, not digitised, not requested, unavailable and no-result as separate states.
+
+
+## Cross-system evidence graph extensions
+
+See [Cross-System Land Evidence Graph](cross-system-evidence-graph.md).
+
+Add versioned entities:
+- ParcelConcept: internal candidate parcel concept; never an official identifier.
+- ParcelIdentifier: system-specific identifier with jurisdiction and valid-time range.
+- AdministrativeUnit: district, taluk, revenue village, town, ward, block, SRO and ULB.
+- SourceRecord: immutable portal response, certified copy, scanned record or physical inspection record.
+- Assertion: one source-specific fact with raw value, typed value, authority, temporal scope and provenance.
+- PartyMention: exact party name and role in a document; not a canonical person by default.
+- TransactionEvent: typed registered deed event, kept separate from revenue mutation event.
+- CourtMatter: case metadata, property schedule, orders and procedural events.
+- TaxAssessment: ULB assessment, assessment number history, address and payment events.
+- PlanningRecord: zoning, layout/building approval, conditions and effective dates.
+- VerificationEvent: QR resolution, signature validation, certified copy issue, portal verification or physical inspection.
+- RelationshipAssertion: provenance-bearing edge between graph nodes.
+
+Every edge stores source_record_ids, match_method, valid_time, observed_time, confidence, reviewer state, reason, contradiction IDs and supersession history.
+
+Rules:
+- A survey number is not globally unique without its village/town and survey system.
+- Deed, EC, patta mutation and current revenue entry are different record/event types.
+- ULB tax assessment and planning permission never create a title edge.
+- A court party-name hit is not a parcel litigation match until the property schedule and identifiers are reviewed.
+- Store valid_time, observed_time and recorded_time separately.
+- Preserve contradictions; never overwrite one system's assertion with another.
+- Connector status must distinguish documented, announced, pilot, operationally verified, inaccessible and unknown.
+- No private endpoint reverse engineering, CAPTCHA bypass, credential reuse or unauthorised scraping.
