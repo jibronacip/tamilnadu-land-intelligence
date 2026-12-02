@@ -731,3 +731,7 @@ class ActionDetail extends StatelessWidget {
       );
 }
 
+void showWorkspaceNotice(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message)));
+}
