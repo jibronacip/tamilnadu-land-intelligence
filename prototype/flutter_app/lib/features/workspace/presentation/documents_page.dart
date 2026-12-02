@@ -38,7 +38,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     } on DocumentImportFailure catch (error) {
       if (!mounted) return;
       final message = switch (error.code) {
-        'file_too_large' || 'file_size_changed' => l10n.documentTooLarge,
+        'file_too_large' => l10n.documentTooLarge,
         'unsupported_or_invalid_file' => l10n.unsupportedDocument,
         _ => l10n.documentImportFailed,
       };
