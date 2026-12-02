@@ -74,3 +74,15 @@ For every source:
   - Lists distinct record custodians for pre-UDR FMB, Old Settlement Register, RSR, original Town Survey records, UDR records, A-Register, Chitta, village maps, FMB, TSLR and Natham records. Page last updated 12 July 2018; use as an example of record separation and verify current custody locally.
 - TNPSC Survey Department Test, May 2025 answer key: https://tnpsc.gov.in/static_pdf/anskeys/Deptl/May2025/013.pdf
   - Identifies the Correlation Statement as the register showing current field numbers and subdivisions corresponding to old field numbers. Terminology support only; the actual official correlation record remains the evidence.
+
+
+## Textual versus spatial record reconciliation
+
+- CAG, Report No. 3 of 2022, Performance Audit on Land Records Management in Tamil Nadu, paragraphs 2.2.1, 2.3.1-2.3.7 and Appendices 2.11-2.17: https://cag.gov.in/uploads/download_audit_report/2021/CAG%27s-Report--PA-on-Land-Records-Management-063c51a696eecd1.76924482.pdf
+  - Audit period 2016-21. Reports historical sampled differences between manual and computerised A-Registers, missing FMS entries, extent mismatches, incorrect survey/subdivision identifiers, adjacency errors and update delays. These are not current statewide rates.
+- India Code, Tamil Nadu Survey and Boundaries Act, 1923 scan: https://www.indiacode.nic.in/bitstream/123456789/15675/1/the_tamilnadu_survey_and_boundaries_act.pdf
+  - The hosted scan states it is modified up to 1 November 1974. It contains sections 9-14 and an amendment note to section 12. Verify all later amendments, rules, notifications, current delegation and service-of-notice facts before explaining appeals or deadlines.
+- Chengalpattu District Survey & Land Records: https://chengalpattu.nic.in/departments/survey-land-records/
+  - District-specific description of A-Register, Chitta/Adangal, Natham and urban record digitisation, FMS upload and survey modernisation. Page last updated 14 December 2020; do not treat as current statewide status.
+- Chengalpattu District e-Services Land: https://chengalpattu.nic.in/service/e-services-anytime-anywhere-land/
+  - Lists access to Patta, FMB, Chitta, TSLR, A-Register and verification services. Verify current portal availability for the exact parcel.
