@@ -23,6 +23,7 @@ jobs:
   android:
     name: Android analyze, test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: prototype/flutter_app
@@ -38,7 +39,7 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
-        run: dart format lib test
+        run: dart format --output=none --set-exit-if-changed lib test
       - name: Static analysis
         run: flutter analyze
       - name: Widget tests
@@ -49,6 +50,7 @@ jobs:
   ios:
     name: iOS analyze, test and build
     runs-on: macos-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: prototype/flutter_app
@@ -82,7 +84,7 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
-        run: dart format lib test
+        run: dart format --output=none --set-exit-if-changed lib test
       - name: Static analysis
         run: flutter analyze
       - name: Widget tests
