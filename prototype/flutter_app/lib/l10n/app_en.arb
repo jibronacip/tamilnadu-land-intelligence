@@ -117,5 +117,6 @@
   "reviewed": "Reviewed",
   "checkExtent": "Check extent",
   "addDocumentStatus": "Add document",
-  "documentsUploadNotice": "Document upload will be available in a later release."
+  "documentsUploadNotice": "Document upload will be available in a later release.",
+  "encumbranceCertificate": "Encumbrance Certificate"
 }
