@@ -168,6 +168,29 @@ void main() {
     );
   });
 
+  test('rejects non-finite OCR confidence', () async {
+    final invalidConfidence = OcrTextRegion(
+      id: 'invalid-confidence',
+      rawTextExact: '112/3A',
+      polygon: _polygon(),
+      confidence: double.nan,
+    );
+    final processor = OcrPageProcessor(
+      engine: _FakeOcrEngine(_result(regions: [invalidConfidence])),
+    );
+
+    await expectLater(
+      processor.process(input),
+      throwsA(
+        isA<OcrPageProcessingFailure>().having(
+          (failure) => failure.code,
+          'code',
+          'invalid_region_confidence',
+        ),
+      ),
+    );
+  });
+
   test('rejects OCR polygons outside normalized source page', () async {
     final outside = OcrTextRegion(
       id: 'outside',
