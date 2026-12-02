@@ -153,3 +153,18 @@ A feature is done only when:
 - Ensure temporary import files are cleaned after cancellation, failure, app termination and successful transfer to managed storage.
 - The selected PDF engine must pass Android and iOS CI builds and the same synthetic fixture suite before release.
 
+
+
+## Local document import implementation
+
+The Flutter prototype uses file_selector 1.1.0 and path_provider 2.1.5:
+- The user initiates every file selection through the native document picker.
+- Selected content is copied to application-support storage. Do not rely on temporary picker paths.
+- The first import limit is 50 MB per file.
+- PDF, JPEG, PNG and WebP signatures are checked before the artifact enters the document index.
+- SHA-256 is calculated while streaming bytes to a temporary file. The temporary file is renamed only after the stream completes and the signature is accepted.
+- Metadata is written through a temporary index and backup recovery path.
+- Original filenames are metadata only. Internal storage paths use opaque generated IDs and a detected media-type extension.
+- Path resolution must validate artifact IDs and expected relative paths before opening a file.
+- The local import state is not proof of authenticity and does not replace malware scanning or server-side validation.
+- Local app-private storage is not application-level encryption. A production release needs a reviewed encryption/key-management and device-compromise threat model.
