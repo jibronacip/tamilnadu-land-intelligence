@@ -118,5 +118,16 @@
   "checkExtent": "Check extent",
   "addDocumentStatus": "Add document",
   "documentsUploadNotice": "Document upload will be available in a later release.",
-  "encumbranceCertificate": "Encumbrance Certificate"
+  "encumbranceCertificate": "Encumbrance Certificate",
+  "importDocument": "Import document",
+  "importingDocument": "Importing…",
+  "documentImported": "Document imported into this device.",
+  "importedDocuments": "Imported documents",
+  "noImportedDocuments": "No documents imported yet.",
+  "openDocument": "Open document",
+  "documentImportFailed": "The document could not be imported.",
+  "documentTooLarge": "This file exceeds the 50 MB import limit.",
+  "unsupportedDocument": "Choose a PDF, JPEG, PNG or WebP file.",
+  "documentViewerTitle": "Document viewer",
+  "documentUnavailable": "This document is unavailable."
 }
