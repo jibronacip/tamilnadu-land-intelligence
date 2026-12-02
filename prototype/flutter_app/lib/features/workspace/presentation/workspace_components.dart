@@ -132,15 +132,19 @@ class PropertyHero extends StatelessWidget {
                                   color: Color(0xFFB9D2C8), fontSize: 12))),
                     ]),
                     const SizedBox(height: 23),
-                    const Wrap(spacing: 28, runSpacing: 15, children: [
+                    Wrap(spacing: 28, runSpacing: 15, children: [
                       HeroDatum(
-                          label: 'SURVEY NUMBER',
-                          value: DemoData.surveyNumber),
+                        label: AppLocalizations.of(context).surveyNumber,
+                        value: DemoData.surveyNumber,
+                      ),
                       HeroDatum(
-                          label: 'PATTA REFERENCE',
-                          value: DemoData.pattaNumber),
+                        label: AppLocalizations.of(context).pattaReference,
+                        value: DemoData.pattaNumber,
+                      ),
                       HeroDatum(
-                          label: 'RECORDED EXTENT', value: DemoData.extent),
+                        label: AppLocalizations.of(context).recordedExtent,
+                        value: DemoData.extent,
+                      ),
                     ]),
                   ]);
               if (compact) {
