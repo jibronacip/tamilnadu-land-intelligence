@@ -4,7 +4,7 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The domain now includes provenance-aware OCR contracts and a bounded page-render planner. No production OCR engine, backend, authentication, cloud upload, map provider or 3D renderer is connected.
+Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The domain now includes provenance-aware OCR contracts, a bounded PDF page renderer and private page-derivative storage. No production OCR engine, backend, authentication, cloud upload, map provider or 3D renderer is connected.
 
 ## Screens included
 
@@ -52,7 +52,7 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
 - Imported files are copied to app-private application-support storage. The import flow checks the file signature, enforces a 50 MB limit and records a SHA-256 digest. This is local integrity metadata, not authenticity verification.
-- Original bytes are kept separate from previews and OCR derivatives. OCR result contracts preserve exact text, engine provenance and source-page polygons. A render planner caps output to 4096 pixels per edge, 8 million pixels and 32 MB of raw RGBA working memory. No native page-render pipeline, production OCR extraction, source-field overlay, cloud upload, or government submission is implemented yet.
+- Original bytes are kept separate from previews and OCR derivatives. OCR result contracts preserve exact text, engine provenance and source-page polygons. A render planner caps output to 4096 pixels per edge, 8 million pixels and 32 MB of raw RGBA working memory. The PDF page-render pipeline creates unrotated PNG derivatives with source-page provenance and SHA-256 integrity checks. Image-source rendering, production OCR extraction, source-field overlays, cloud upload and government submission are not implemented yet.
 - The current environment did not have the Flutter/Dart SDK available for local execution. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and Android/iOS builds. Device-level Tamil font and accessibility validation remains outstanding.
 
 ## Next implementation slices
@@ -86,5 +86,10 @@ The document domain defines immutable original artifacts, derivatives, page geom
 
 The PDF renderer is pdfrx 3.2.0 and the native file picker is file_selector 1.1.0. pdfrx requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. CI sets the iOS deployment target to 15.0. The application copies selected files into app-private storage and preserves originals as immutable artifacts.
 
-The local import adapter, app-private storage, PDF/image viewer screen and viewer navigation controls are implemented. Their platform builds remain unverified. Next: implement the native bounded page-render pipeline, persist page derivatives, integrate and benchmark Tamil OCR engines, then add evidence overlays only after coordinate mapping tests pass.
+The local import adapter, app-private storage, PDF/image viewer screen and viewer navigation controls are implemented. Their platform builds remain unverified. The PDF page-render pipeline and private derivative repository are implemented. Next: add bounded image-source rendering, run PDF rotation fixtures on Android/iOS, integrate and benchmark Tamil OCR engines, then add evidence overlays only after coordinate mapping tests pass.
 
+
+
+## PDF page rendering slice
+
+See [Page Rendering Pipeline](../../architecture/page-rendering-pipeline.md). The current service renders one PDF page at a time through pdfrx, records intrinsic rotation separately and requests an unrotated render for the canonical OCR coordinate frame. Rendered PNG derivatives are stored separately from originals with source metadata and SHA-256 checks. This slice has not yet passed CI or physical-device validation. JPEG/PNG/WebP page rendering and OCR integration remain pending.
