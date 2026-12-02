@@ -20,7 +20,7 @@ UI prototype only. It uses synthetic sample data and local in-memory navigation.
 - App bootstrap and router in `lib/app/`.\n- Adaptive navigation shell and workspace screens in `lib/features/workspace/presentation/`.\n- `main.dart` contains only the Flutter/Riverpod bootstrap.
 - Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.\n- `go_router` stateful indexed shell keeps each primary destination's navigation branch independent.
 - State management and dependency wiring: Riverpod 3.5.0 (foundation selected; feature providers are introduced during refactoring).
-- Routing: go_router 18.1.5 (foundation selected; route migration follows in the next slice).
+- Routing: go_router 18.1.5 with four stateful navigation branches.
 
 ## Run locally
 
