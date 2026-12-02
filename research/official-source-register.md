@@ -243,3 +243,33 @@ For every source:
   - States Unicode was declared the standard for Tamil encoding and directs departments to use Tamil Unicode rather than proprietary fonts. Legacy documents still require preservation and careful conversion.
 - AI4Bharat project organisation: https://github.com/AI4Bharat
   - Research ecosystem reference only. No production OCR capability is asserted here without a specific model card, supported-language statement and license review.
+
+
+## Citizen access, verification and record custody sources
+
+- Tamil Nadu NIC, Additional Land Records Services launch, 4 March 2026: https://tn.nic.in/event/additional-land-records-services-launch-by-honourable-minister-for-revenue-and-disaster-management-tamil-nadu/
+  - Announces Integrated Land Record (textual RoR, FMB/maps and Chitta) and Patta Transfer History for online transfers from 2016 onwards for private lands. Does not establish complete historic coverage or title certification.
+- Chengalpattu District, Survey & Land Records: https://chengalpattu.nic.in/departments/survey-land-records/
+  - Last updated 6 August 2026. Reports district digitisation and online-management status for A-Register, Chitta/Adangal, Natham and urban records, FMS uploads and village-map mosaicing in progress. District-level status is not a parcel-level completeness guarantee.
+- Chengalpattu District, e-Services Land: https://chengalpattu.nic.in/service/e-services-anytime-anywhere-land/
+  - Lists Patta/FMB/Chitta/TSLR, A-Register, Patta verification and Poramboke verification routes.
+- Chengalpattu District, Survey Correlation Statement of Urban Land Records: https://chengalpattu.nic.in/survey-correlation-statement-of-urban-land-records/
+  - Publishes ward-wise correlation PDFs, including Tambaram Wards A-I and Pallavaram Wards A-C and F-H. Preserve ward, version, source date and page references.
+- Chengalpattu District, Contact Directory: https://chengalpattu.nic.in/contact-directory/
+  - Lists Tambaram Tahsildar, Tambaram RDO and district officers. Verify directory before use; jurisdiction depends on exact parcel.
+- Madurai District, Survey and record custody table: https://madurai.nic.in/survey/
+  - Publishes record-specific custodians for pre-UDR FMB, OSR, RSR, original Town Survey records, original UDR records, Natham records, TSLR and maps. This is a Madurai example, not a statewide custody rule.
+- Tamil Nadu Archives, Citizen Services: https://www.tamilnaduarchives.tn.gov.in/WEB/EN/PAGE/ABOUT/CITIZEN
+  - Describes copies of Government Orders, Old Settlement Registers, FMB sketches, Inam Fair Registers and other records through its public services/RTI route.
+- Tamil Nadu e-Sevai, Service List: https://www.tnesevai.tn.gov.in/citizen/EsevaiServiceList.html
+  - Lists REV-501 Full Field Patta Transfer, REV-502 Joint Patta Transfer, REV-503 Subdivision, REV-701 Grievance Day Petition, REV-702 A-Register extract and REV-703 Chitta extract. Published fees are time-sensitive and must be rechecked.
+- Tamil Nadu Registration Department / TNREGINET: https://tnreginet.gov.in/portal/
+  - Official portal entry for EC, registration search and certified-copy services. Exact workflow, fees and coverage must be checked live.
+- Commissionerate of Land Administration, Patta Transfer: https://cla.tn.gov.in/patta_transfer.html
+  - Describes transfer-of-registry process and references RSO 31.8(A), while also noting withdrawal of second-revision powers by G.O.(Ms.)No.409 dated 2 July 2008. Do not hard-code a universal appeal ladder from this page.
+- Commissionerate of Land Administration, functions: https://cla.tn.gov.in/clap/
+  - Describes CLA functions in government-land administration, patta-transfer monitoring and specified appellate roles.
+- Tamil Nadu Government public advisory on patta-transfer route, reported 25 July 2026: https://www.dtnext.in/amp/story/news/tamilnadu/tn-govt-seek-patta-transfers-via-e-sevai-centres-only
+  - Reports that patta-transfer applications are processed through e-Sevai and should not be filed as ordinary grievance petitions. Secondary report; authenticate the underlying official advisory before making a hard rule.
+- Tamil Nadu online land-record QR/signature practice, reported 12 April 2023: https://www.newindianexpress.com/states/tamil-nadu/2023/Apr/12/now-online-land-records-dont-require-attestation-by-government-officials-in-tn-2565059.html
+  - Secondary report describing digitally signed QR-coded online A-Register/Patta and stated applicability where the online system was fully implemented. Obtain and scope the underlying government order/circular before relying on it.
