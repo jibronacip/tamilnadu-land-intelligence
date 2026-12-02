@@ -120,3 +120,33 @@ Case deletion must traverse originals, page renders, OCR, extracted fields, embe
 - Mask identity numbers in previews and exports.
 - Avoid canonical person identity resolution in MVP. Keep document-specific party mentions.
 - Do not send uploaded records to model training by default.
+
+## Document viewer and evidence overlays
+
+The mobile viewer uses a document artifact graph. Keep the original bytes, derivatives, extracted values and human review events separate.
+
+- DocumentArtifact: immutable source file, opaque ID, exact filename, detected media type, byte length, SHA-256, source kind, private storage key, receipt time, integrity state and lifecycle state.
+- DocumentDerivative: thumbnail, rendered page, OCR layer or preview. Every derivative references its parent artifact, generator/version, digest and coordinate-frame version.
+- DocumentPage: 1-based page number, source dimensions, unit, intrinsic rotation and render state.
+- ExtractedField: raw text, parsed candidate, optional search-normalised value, page, normalised bounding box, OCR/model versions, confidence and review state.
+- FieldReviewEvent: append-only confirmation, correction, rejection or unreadable event. Never overwrite the original OCR result.
+- EvidenceOverlay: non-destructive display overlay linked to an ExtractedField. Coordinates remain in the unrotated source page frame.
+
+### Coordinate contract
+
+- Domain page numbers are 1-based.
+- Bounding boxes use normalized left/top/width/height fractions in the range [0,1].
+- The origin is the top-left of the unrotated canonical page frame.
+- PDF source dimensions use PDF page-space units; image source dimensions use pixels.
+- Viewer rotation, fit, zoom and pan are display transforms. They never rewrite stored source coordinates.
+- If source coordinates are missing or unreliable, do not draw a highlight.
+
+### Integrity and lifecycle
+
+- Compute SHA-256 while streaming a user-selected file into app-managed private storage.
+- Validate file signatures and parser results. Do not trust filename extensions or declared MIME types.
+- Store page renders and OCR derivatives separately from original bytes.
+- Delete derivatives with the parent artifact according to the published retention policy.
+- Keep document content and personal details out of logs, analytics and audit metadata.
+- Never store document bytes or OCR content in shared_preferences.
+
