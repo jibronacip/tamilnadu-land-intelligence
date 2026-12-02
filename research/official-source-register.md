@@ -86,3 +86,29 @@ For every source:
   - District-specific description of A-Register, Chitta/Adangal, Natham and urban record digitisation, FMS upload and survey modernisation. Page last updated 14 December 2020; do not treat as current statewide status.
 - Chengalpattu District e-Services Land: https://chengalpattu.nic.in/service/e-services-anytime-anywhere-land/
   - Lists access to Patta, FMB, Chitta, TSLR, A-Register and verification services. Verify current portal availability for the exact parcel.
+
+
+## Inheritance, legal-heir certificates and partition
+
+- India Code, Hindu Succession Act, 1956: https://www.indiacode.nic.in/bitstream/123456789/1713/1/AAA1956suc___30.pdf
+  - Relevant provisions include sections 2, 6, 8-10, 14-16, 19, 22 and 30. Confirm applicability, amendments, property character and family chronology before calculating shares.
+- Supreme Court, Vineeta Sharma v. Rakesh Sharma, 11 August 2020: https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year%3D2020/english/2020_10_135_237_EN.pdf
+  - Section 6 HSA coparcenary rights of daughters and treatment of partitions before 20 December 2004.
+- Madras High Court Full Bench, P. Venkatachalam v. Tahsildar and connected matters, W.P.Nos.25247 of 2021 etc., 17 June 2022: https://www.livelaw.in/pdf_upload/p-venkatachalam-v-tahsildar-423070.pdf
+  - Legal heir certificates issued by Tahsildars are relationship certificates for administrative purposes; they do not determine substantive succession rights under personal law.
+- Tamil Nadu G.O.(Ms.) No.478, Revenue & Disaster Management Department, 29 September 2022, and G.O.(Ms.) No.110, 13 March 2024:
+  - Reproductions and judicial references located, but authenticated government-hosted copies were not located in the research pass. Obtain signed official copies and check later amendments before encoding eligibility, appeal routes or certificate wording.
+- Tamil Nadu e-Sevai service list: https://www.tnesevai.tn.gov.in/citizen/ServiceList.html
+  - Lists Legal Heir Certificate service. Verify live requirements and government instructions.
+- India Code, Indian Succession Act, 1925: https://www.indiacode.nic.in/bitstream/123456789/2385/1/192539.pdf
+  - Relevant to testamentary succession and specified intestate succession contexts. Confirm applicability and current amendments.
+- India Code, Registration Act, 1908: https://www.indiacode.nic.in/bitstream/123456789/13236/1/the_registration_act%2C_1908.pdf
+  - Section 17 covers specified instruments affecting immovable property. Apply based on the instrument's substance and current law.
+- India Code, Transfer of Property Act, 1882: https://www.indiacode.nic.in/bitstream/123456789/14037/1/transfer_of_property_act8_%281%29.pdf
+  - Section 44 concerns transfer by one co-owner. Read its dwelling-house proviso and the facts of the transaction.
+- India Code, Hindu Minority and Guardianship Act, 1956: https://www.indiacode.nic.in/bitstream/123456789/1713/1/AAA1956suc___30.pdf
+  - Source correction required: use the authenticated Act text for sections 8 and 12 before implementation; do not rely on the Hindu Succession Act PDF link for this separate Act.
+- Supreme Court, Mansoor Saheb (Dead) v. Salima (D) by LRs, Civil Appeal Nos.4211 and 4213 of 2009, 19 December 2024: https://api.sci.gov.in/supremecourt/2006/12193/12193_2006_9_1506_58088_Judgement_19-Dec-2024.pdf
+  - A Mohammedan-law case illustrating why personal-law frameworks and lifetime transfer issues must not be collapsed into Hindu succession rules.
+- Madras High Court, Rajamani v. District Revenue Officer, W.P.(MD)No.25974 of 2025, 16 June 2026: https://indiankanoon.org/doc/146852095/
+  - Case-specific illustration of a contested legal-heir certificate and the distinction between relationship recording and substantive rights.
