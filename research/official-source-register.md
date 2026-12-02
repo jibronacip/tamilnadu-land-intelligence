@@ -297,3 +297,23 @@ For every source:
   - Describes DILRMP 3.0 and the planned interoperable Land Stack across textual, spatial, registration, survey and court datasets. National programme direction is not proof of a specific Tamil Nadu connector's live availability.
 - PIB, Year-End Review 2025, 1 January 2026: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210412&lang=1&reg=3
   - Reports Land Stack pilot launched in Tamil Nadu and Chandigarh on 31 December 2025. Pilot status must not be represented as statewide operational integration.
+
+
+## Legal and administrative decision engine sources
+
+- Tamil Nadu Patta Pass Book Act, 1983, official India Code scan: https://www.indiacode.nic.in/bitstream/123456789/16934/1/4_of_1986.pdf
+  - Official scan of Act 4 of 1986. Preserve the original Act text and check amendments/notifications before legal implementation.
+- Section 10, modification of entries: https://indiacode.ecourtsindia.com/tamil-nadu-patta-pass-book-act-1983/section/10/
+  - Requires application for modification after transfer/change, prescribed procedure, reasonable opportunity, reasoned order and communication.
+- Section 12, appeal: https://indiacode.ecourtsindia.com/tamil-nadu-patta-pass-book-act-1983/section/12/
+  - Appeal to prescribed authority within prescribed period. Exact forum/period depends on Rules and applicable orders.
+- Section 13, revision: https://indiacode.ecourtsindia.com/tamil-nadu-patta-pass-book-act-1983/section/13/
+  - Revision by authorised Revenue Department officer not below DRO rank, subject to jurisdiction and hearing safeguards.
+- Tamil Nadu Patta Pass Book Rules, 1987 reproduction: https://indiankanoon.org/doc/104657456/
+  - Host notes original publication unavailable; use as research lead, not sole legal authority.
+- Rules 14 and 15 reproduction: https://indiankanoon.org/doc/167633218/
+  - Reproduces 30-day appeal and 90-day revision periods. Authenticate current official Rules and amendments before encoding.
+- Commissionerate of Land Administration, Patta Transfer: https://cla.tn.gov.in/patta_transfer.html
+  - Describes RSO 31.8(A) appeal/revision route and withdrawal of second-revision powers to CLA by G.O.(Ms.)No.409 dated 2 July 2008. Its summary must be reconciled with authenticated Rules/notifications before deadline or forum advice.
+- Supreme Court official document discussing Tamil Nadu Patta Pass Book Rules Rule 4(4), civil title limits and referral where succession/ownership is contested: https://api.sci.gov.in/supremecourt/2017/1305/1305_2017_8_102_20263_Order_06-Feb-2020.pdf
+  - Use the operative order and case context; do not generalise beyond its holding.
