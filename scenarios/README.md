@@ -58,3 +58,5 @@ Every scenario must include intake questions, document checklist, extraction sch
 
 
 See [Natham Land: Special Research and Investigation Module](natham-land-special-case.md) for a focused, source-linked treatment of Natham records.
+
+- [Old Survey Number to Current Survey / TSLR Correlation](survey-number-correlation.md): one-to-many and many-to-one mapping, PART/PT handling, historical register gaps, and spatial verification.
