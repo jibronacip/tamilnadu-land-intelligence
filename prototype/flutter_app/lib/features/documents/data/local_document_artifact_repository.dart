@@ -212,12 +212,22 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
   ) async {
     final index = File('${root.path}/document-index.json');
     final temporary = File('${root.path}/document-index.tmp');
+    final backup = File('${root.path}/document-index.bak');
     await temporary.writeAsString(
       jsonEncode(artifacts.map((item) => item.toJson()).toList()),
       flush: true,
     );
-    if (await index.exists()) await index.delete();
-    await temporary.rename(index.path);
+    if (await backup.exists()) await backup.delete();
+    if (await index.exists()) await index.rename(backup.path);
+    try {
+      await temporary.rename(index.path);
+      if (await backup.exists()) await backup.delete();
+    } catch (_) {
+      if (await backup.exists() && !await index.exists()) {
+        await backup.rename(index.path);
+      }
+      rethrow;
+    }
   }
 
   static String _newId() {
