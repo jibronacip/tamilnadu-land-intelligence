@@ -71,3 +71,16 @@ The state-management and routing decision is recorded in [ADR 0001](../../archit
 See [Android and iOS engineering standards](../../architecture/mobile-engineering-standards.md). These define platform parity, security, document handling, offline behaviour, accessibility, localisation, performance and release gates.
 
 A GitHub Actions workflow formats Dart source, then runs analysis, widget tests and platform builds: [Flutter mobile quality](../../.github/workflows/flutter-mobile.yml).
+
+## Document viewer foundation
+
+The viewer architecture and acceptance criteria are defined before adding a native PDF dependency:
+
+- [Document Viewer and Evidence Overlay Architecture](../../architecture/document-viewer-and-evidence-overlay.md)
+- [Document Viewer Acceptance Test Matrix](../../research/document-viewer-acceptance-test-matrix.md)
+- [ADR 0003: Document Rendering and Native File Import](../../architecture/decisions/0003-document-rendering-and-import.md)
+
+The current PDF candidate is pdfrx 3.2.0, subject to Android/iOS CI and device validation. It requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. The native file picker candidate is Flutter's file_selector 1.1.0. The application will copy selected files into app-private storage and preserve originals as immutable artifacts.
+
+No production document import or viewer is claimed yet. The next implementation slice adds the domain models, repository boundary, native import adapter and viewer screen, followed by platform builds and synthetic document tests.
+
