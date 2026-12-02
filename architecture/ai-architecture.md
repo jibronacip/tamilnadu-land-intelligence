@@ -61,3 +61,17 @@ Build a benchmark of anonymised cases with expected facts, source citations, acc
 Keep OCR confidence, extraction confidence and legal confidence separate. Model confidence must never become title confidence. Human correction creates a new version and audit event; it must not erase original OCR output.
 
 Synthetic benchmark: [Synthetic Tamil Nadu Land-Record Document Test Corpus](../research/synthetic-land-record-document-corpus.md).
+
+
+## Tamil document intelligence controls
+
+See [Tamil Document Intelligence Architecture](tamil-document-intelligence.md) and [Tamil OCR Benchmark and Test Corpus](../research/tamil-ocr-benchmark-and-test-corpus.md).
+
+- Preserve immutable source bytes, page renders, raw OCR and corrected values as separate versions.
+- Use region-level OCR and layout/table segmentation; plain text output is insufficient for column-sensitive land records.
+- Benchmark Tesseract Tamil best/fast, PaddleOCR Tamil-English and an approved cloud OCR on the same frozen synthetic corpus. Vendor scores are not comparable across different datasets.
+- Treat printed Tamil, bilingual print, handwritten Tamil and legacy-font documents as separate classes.
+- Store exact survey identifiers and extent strings. Never autocorrect critical digits or silently convert units.
+- Do not merge people based only on name similarity or transliteration.
+- OCR, QR decoding and visual inspection do not establish document authenticity or title. Cryptographic and official portal verification are separate evidence workflows.
+- Critical fields require human confirmation before parcel matching or user-facing conclusions.
