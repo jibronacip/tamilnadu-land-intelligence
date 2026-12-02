@@ -106,8 +106,8 @@ For every source:
   - Section 17 covers specified instruments affecting immovable property. Apply based on the instrument's substance and current law.
 - India Code, Transfer of Property Act, 1882: https://www.indiacode.nic.in/bitstream/123456789/14037/1/transfer_of_property_act8_%281%29.pdf
   - Section 44 concerns transfer by one co-owner. Read its dwelling-house proviso and the facts of the transaction.
-- India Code, Hindu Minority and Guardianship Act, 1956: https://www.indiacode.nic.in/bitstream/123456789/1713/1/AAA1956suc___30.pdf
-  - Source correction required: use the authenticated Act text for sections 8 and 12 before implementation; do not rely on the Hindu Succession Act PDF link for this separate Act.
+- India Code, Hindu Minority and Guardianship Act, 1956: https://www.indiacode.nic.in/bitstream/123456789/1649/1/195632.pdf
+  - Sections 8 and 12 are relevant to a Hindu minor's immovable property and undivided joint-family interest. Read both with the Guardians and Wards Act and current law.
 - Supreme Court, Mansoor Saheb (Dead) v. Salima (D) by LRs, Civil Appeal Nos.4211 and 4213 of 2009, 19 December 2024: https://api.sci.gov.in/supremecourt/2006/12193/12193_2006_9_1506_58088_Judgement_19-Dec-2024.pdf
   - A Mohammedan-law case illustrating why personal-law frameworks and lifetime transfer issues must not be collapsed into Hindu succession rules.
 - Madras High Court, Rajamani v. District Revenue Officer, W.P.(MD)No.25974 of 2025, 16 June 2026: https://indiankanoon.org/doc/146852095/
