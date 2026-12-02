@@ -116,3 +116,10 @@ The first synthetic-data application workspace is available in [prototype/flutte
 ## Mobile engineering standards
 
 The Flutter client targets Android and iOS as equal first-class platforms. See [mobile engineering standards](architecture/mobile-engineering-standards.md) and the [Android/iOS CI workflow](.github/workflows/flutter-mobile.yml). Native runner projects are generated from the Flutter package; production readiness is gated on CI builds and real-device verification.
+
+
+### Mobile document viewer foundation
+
+- [Document Viewer and Evidence Overlay Architecture](architecture/document-viewer-and-evidence-overlay.md): immutable originals, derivatives, page coordinates, review provenance and security boundaries.
+- [Document Viewer Acceptance Test Matrix](research/document-viewer-acceptance-test-matrix.md): synthetic cross-platform import, rendering, geometry and failure cases.
+- [ADR 0003: Document Rendering and Native File Import](architecture/decisions/0003-document-rendering-and-import.md): pdfrx and native file-selector decision, pending CI/device validation.
