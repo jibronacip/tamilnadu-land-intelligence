@@ -11,7 +11,7 @@ Flutter supports cross-platform compilation while retaining platform-specific em
 - Flutter package: prototype/flutter_app/.
 - Synthetic-data UI shell, theme tokens, four navigation destinations and navigation tests are present.
 - App bootstrap is wrapped in Riverpod ProviderScope. go_router uses a stateful indexed shell for the four primary destinations.
-- Workspace navigation and screens are extracted from main.dart into a feature presentation folder.
+- Workspace navigation and each primary screen are separated into presentation files. Shared components are isolated from page composition.\n- Documents are loaded through a domain repository interface and Riverpod FutureProvider. The current adapter is synthetic and replaceable; no network or persistent storage is connected.
 - Android/ and ios/ runner projects are not committed yet.
 - The package has not yet been built or executed with the Flutter SDK.
 - Do not describe this as an installable Android/iOS application until runner projects, CI builds and device checks pass.
