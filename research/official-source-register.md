@@ -1,31 +1,47 @@
 # Official Source Register
 
-Maintain a verified list of authoritative sources before building legal Q&A. Do not treat this starter file as a completed research review.
+Last research pass: 2026-12-02. This is a starting register, not a complete legal review. Verify live links, amendments, service availability, jurisdiction, and current instructions before relying on any process.
 
-## Sources to identify and verify
-- Tamil Nadu Registration Department: registration services, EC, certified-copy information, fees, and current circulars.
-- Tamil Nadu e-Services / revenue administration: patta, chitta, A-Register, application status, and related services.
-- Tamil Nadu Survey and Settlement Department: survey, FMB, subdivision, and resurvey guidance.
-- Tamil Nadu government portal and e-Gazette: Acts, amendments, Rules, Government Orders, and notifications.
-- India Code: central legislation and official consolidated texts.
-- Supreme Court of India and Madras High Court: judgments and orders, verified against official case records.
-- RTI Online / relevant public authority pages: applicable filing and appeal procedures.
+## Tamil Nadu land-record services
 
-## Research record template
-| Field | Value |
-|---|---|
-| Source title | |
-| Issuing authority | |
-| Official URL | |
-| Source type | Act / Rule / GO / Circular / Service page / Judgment |
-| Relevant section or paragraph | |
-| Published or effective date | |
-| Date checked | |
-| Geographic and legal scope | |
-| Exact proposition supported | |
-| Amendment/status check | |
-| Reviewer | |
-| Verification status | Not checked / In review / Verified / Superseded |
+| Source | Official link | What it supports | Research cautions |
+|---|---|---|---|
+| Tamil Nadu e-Services land portal | https://eservices.tn.gov.in/ | Access to land-record services, including Patta/Chitta, A-Register, FMB, TSLR and verification functions | Check current service menu, land category, district coverage, digital signature and record date |
+| Tamil Nilam citizen portal | https://tamilnilam.tn.gov.in/citizen | Patta transfer history and related citizen services | Government announcement in March 2026 described online private-land transfer history from 2016 onwards; do not assume all historical changes are included |
+| Integrated Land Record (ILR) | https://eservices.tn.gov.in/ | Government announcement describes a digitised record combining Record of Rights text, FMB/maps and Chitta information | Verify exact live availability, included fields, coverage, date and whether a downloadable ILR is available for the parcel |
+| Tamil Nadu e-Sevai citizen portal | https://www.tnesevai.tn.gov.in/citizen/ | Citizen service catalogue and online applications | Service codes, fees and workflow can change; verify at time of use |
+| e-Sevai service list | https://tnesevai.tn.gov.in/citizen/EsevaiServiceList.html | Published list includes REV-501 Full Field Patta Transfer, REV-502 Joint Patta Transfer, REV-503 Subdivision, REV-701 Grievance Day Petition, REV-702 A-Register extract, REV-703 Chitta extract | Treat listed service names as a catalogue, not proof of eligibility, fee, or timeline |
+| Commissionerate of Land Administration | https://cla.tn.gov.in/ | Revenue administration material, patta transfer guidance, government land and encroachment topics | Some pages refer to historical GOs and instructions; check supersession and current delegation before presenting deadlines or appeals |
+| Tamil Nadu Commissionerate of Revenue Administration | https://www.cra.tn.gov.in/ | Revenue administration and official service information | Confirm the responsible local authority and current process |
 
-## Freshness
-Recheck service instructions, fee schedules, forms, office responsibilities, and deadlines before each release. Preserve historical versions where changes affect prior guidance.
+## Official announcements and documents
+
+- Tamil Nadu NIC event announcement, 4 March 2026, launch of Integrated Land Record and Patta Transfer History: https://tn.nic.in/event/additional-land-records-services-launch-by-honourable-minister-for-revenue-and-disaster-management-tamil-nadu/
+- India Code, Tamil Nadu Patta Pass Book Act, 1983: https://www.indiacode.nic.in/handle/123456789/16934
+- India Code, Tamil Nadu Survey and Boundaries Act, 1923 PDF: https://www.indiacode.nic.in/bitstream/123456789/15675/1/the_tamilnadu_survey_and_boundaries_act.pdf
+- Tamil Nadu CLA patta transfer guidance: https://cla.tn.gov.in/patta_transfer.html
+- Tamil Nadu CLA department letters and instructions: https://cla.tn.gov.in/department_letter.html
+
+## Source verification notes
+
+### ILR and Patta Transfer History
+A Tamil Nadu NIC announcement dated 4 March 2026 says ILR combines Record of Rights (textual), FMB/maps and Chitta. The same announcement describes Patta Transfer History for online transfers from 2016 onwards for private lands. This is a source statement about the announced service. The product must still inspect the current portal and confirm coverage and fields for each parcel.
+
+### Patta transfer timelines and appeals
+The CLA patta transfer page refers to G.O. (Perm) No.210 dated 8 July 2011, later online-system instructions under G.O.Ms.No.303 dated 27 December 2016, and older appeal/revision text. The same page notes a later withdrawal of certain second-revision powers. Because this page mixes historical instructions and later changes, do not hard-code the 15/30 day disposal periods or a particular appeal ladder as current law without verifying the latest applicable GOs, rules, and authority powers.
+
+### Patta Pass Book Act
+India Code provides an official scanned Act source. Read the official scan and amendments; do not rely only on OCR or third-party section summaries. Record the exact provision and current status before making a legal claim.
+
+### Survey and Boundaries Act
+The India Code PDF search result indicates the available text is modified up to 1 November 1974. It is useful as a historical official text but is not sufficient by itself to establish the complete current law. Research amendments and later notifications separately.
+
+## Research workflow
+For every source:
+1. Open the live official source.
+2. Record title, authority, URL, publication/effective date and date accessed.
+3. Save a versioned copy or official PDF reference where permitted.
+4. Check amendments, supersession, and territorial scope.
+5. Extract exact section/paragraph and surrounding context.
+6. Have a qualified reviewer validate high-impact legal/process interpretations.
+7. Add tests to ensure the assistant cites the correct version and communicates uncertainty.
