@@ -51,8 +51,10 @@ The initial stack is recorded in [ADR 0001](decisions/0001-flutter-state-and-rou
 - Use Flutter's generated localisation source under `lib/l10n/`; do not import the removed synthetic `flutter_gen` package.
 - Follow the system locale until the user selects an app language. Persist only the language code as a non-sensitive preference.
 - Use locale-aware date and number formatting. Preserve official identifiers, survey numbers, patta numbers, document reference strings and source text exactly as recorded. Do not localize or reformat legal identifiers.
-- Test Tamil glyph shaping, mixed Tamil/English strings, long text, text scaling, screen readers and narrow Android/iOS layouts before release.
-- Do not treat the current shell translation as complete app localisation. Every feature screen, validation message, notification and exported document needs reviewed translations.
+- The overview, documents, evidence and action-plan screens now use the Tamil/English catalogs, including shared document labels, status labels, guidance and disclaimers. This does not yet cover future validation messages, notifications or exported documents.
+- The app currently uses native platform font fallback. Do not hard-code a Latin-only font family. Bundle a licensed Tamil font only if device testing shows inconsistent glyph coverage or shaping.
+- CI widget coverage checks a narrow 320 logical-pixel layout at 1.8 text scale. This is an automated regression check, not a substitute for Android/iOS device validation.
+- Before release, test Tamil glyph shaping, mixed Tamil/English strings, long text, screen readers, Dynamic Type and Android/iOS system font scaling on real devices.
 
 ## Platform policy
 - Generate and maintain Android and iOS runner projects from the same Flutter package.
