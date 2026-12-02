@@ -139,3 +139,27 @@ The Salem District Survey and Land Records page, last updated 19 September 2025,
 - Salem District, Survey and Land Records page, last updated 19 September 2025. https://salem.nic.in/departments/survey-and-land-records/
 - Commissionerate of Land Administration. https://cla.tn.gov.in/
 - Authentic copy and current status of G.O.Ms.No.221, Revenue & Disaster Management Department, Survey & Settlement Wing, dated 4 May 2023. Official source still to be located and checked.
+
+
+## 2023 nomenclature order: verification and judicial-conflict guardrail
+
+Research status: The text of G.O.Ms.No.221 dated 04.05.2023 was located in a May 2023 issue of the Tamil Nadu Revenue Department Officers Association journal. This is a reproduced copy hosted by the association, not an authenticated government-hosted order. A separate third-party legal repository also reproduces the order. No official government-hosted copy was located in this research pass.
+
+The reproduced abstract describes the order as streamlining different Natham classification nomenclature before computerisation of Natham land records across the State, except Chennai City. Its stated purpose is to reflect private and Government ownership more accurately in Natham records. Do not infer the detailed classification table from the abstract alone.
+
+A significant legal caution surfaced in Madras High Court Second Appeal No.928 of 2013, N. Venugopal (Died) v. State of Tamil Nadu, judgment dated 25 June 2025. The judgment records counsel's reliance on G.O.Ms.No.221 and discusses the distinction between Natham/Grama Natham and public-use or Government poramboke descriptions. The judgment contains strong observations about the limits of treating Natham as Government poramboke. This is a case-specific judicial decision and must not be converted into a universal rule for every Natham parcel. The judgment itself also recounts contested evidence, historical records, possession claims and public-use facts.
+
+Implementation consequences:
+
+1. Treat the GO as an unverified legal source until an authenticated copy is obtained from the Government or competent department.
+2. Do not infer that a change in nomenclature alone creates, extinguishes, or conclusively proves private title.
+3. Do not collapse Grama Natham, Natham manai, vacant Natham, Natham poramboke and public-use land into one category.
+4. When a user cites the GO, collect the exact classification entry, record type, date, village, survey/subdivision, remarks and any underlying patta/assignment/settlement order.
+5. If the record labels a parcel as poramboke while a person asserts long-standing private occupation or holds earlier records, flag a material legal conflict. Recommend review of the complete record chain by a Tamil Nadu property advocate and the competent revenue authority.
+6. If public-use facts appear, such as a road, burial ground, school, water channel or communal facility, separately verify the public-use record and ground situation. Do not treat a private patta or possession statement as automatically resolving the issue.
+7. Store the judgment as a judicial reference with court, case number, date, paragraph references and case-specific facts. Do not present counsel submissions as the Court's holding.
+
+Research references:
+- Reproduced G.O.Ms.No.221 text in Tamil Nadu Revenue Department Officers Association journal, May 2023, pages 23 onward: https://www.tnroa.org.in/admin/upload/Sanga%20Kural%20May%202023.pdf
+- Madras High Court, N. Venugopal (Died) v. State of Tamil Nadu, S.A.No.928 of 2013, judgment dated 25.06.2025. The searchable copy reproduces the court document: https://indiankanoon.org/doc/111569187/
+- Official authenticated copy of G.O.Ms.No.221: not located as of this research pass. Obtain from the Revenue & Disaster Management Department / Survey and Settlement Wing or through an official records request before encoding its operative table.
