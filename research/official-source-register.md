@@ -62,3 +62,15 @@ For every source:
 - G.O.Ms.No.221, Revenue & Disaster Management Department, Survey & Settlement Wing, dated 4 May 2023, concerning Natham classification nomenclature:
   - A reproduced copy appears in non-government sources. The authentic official Government Order and any later amendment/supersession must be located before product rules are based on it.
   - Do not rely on a third-party reproduction as the final legal source.
+
+
+## Survey-number lineage and urban correlation
+
+- Chengalpattu District Administration, Survey Correlation Statement of Urban Land Records: https://chengalpattu.nic.in/survey-correlation-statement-of-urban-land-records/
+  - Official district page lists ward-wise urban correlation statements for Chengalpattu, Pallavaram and Tambaram. For a parcel, inspect the exact ward PDF and matching row/page. This does not establish coverage for every rural village or every parcel.
+- CAG, Report No. 3 of 2022, Performance Audit on Land Records Management in Tamil Nadu, paragraph 2.2.2 and Appendices 2.2-2.3: https://saiindia.gov.in/uploads/download_audit_report/2021/Report-No.-3-of-2022--Government-of-Tamil-Nadu-068b150ce6f1520.63784397.pdf
+  - Audit period 2016-21. In sampled taluks, 5,06,518 of 23,24,618 records (22 per cent) lacked an old-survey-number reference in the relevant database field. The report also describes gaps caused by clubbing of survey numbers and splitting of villages, plus subdivision notation issues. These are historical audit findings, not current statewide rates.
+- Madurai District Administration, Survey and Settlement Records custodians: https://madurai.nic.in/survey/
+  - Lists distinct record custodians for pre-UDR FMB, Old Settlement Register, RSR, original Town Survey records, UDR records, A-Register, Chitta, village maps, FMB, TSLR and Natham records. Page last updated 12 July 2018; use as an example of record separation and verify current custody locally.
+- TNPSC Survey Department Test, May 2025 answer key: https://tnpsc.gov.in/static_pdf/anskeys/Deptl/May2025/013.pdf
+  - Identifies the Correlation Statement as the register showing current field numbers and subdivisions corresponding to old field numbers. Terminology support only; the actual official correlation record remains the evidence.
