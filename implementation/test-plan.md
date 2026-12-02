@@ -97,3 +97,26 @@ Release-blocking checks:
 - Civil title dispute is not decided by revenue mutation workflow.
 - User approval is required before any filing or external submission.
 - No title score, safe-to-buy label, or automatic fraud/forgery finding.
+
+
+## Citizen-facing MVP journey and dashboard tests
+
+See [Citizen-Facing MVP Journeys](../product/citizen-journeys.md), [Document Review Dashboard Specification](../product/document-review-dashboard-spec.md) and [First MVP Scope and Release Gates](../product/mvp-scope-and-release-gates.md).
+
+- User can create a case without knowing every parcel identifier.
+- Partial document upload is allowed and gaps are visible.
+- Every critical extraction opens the correct page and bounding box.
+- Raw OCR is immutable after user correction.
+- User confirmation is explicit and attributable.
+- Survey number comparisons include village/town context.
+- Tamil names are not merged by fuzzy similarity alone.
+- Extent comparisons retain original units and raw strings.
+- Deed execution, registration, issue, retrieval and mutation dates remain distinct.
+- ILR / Patta Transfer History coverage limits are shown.
+- Failed, unavailable and no-result source checks are distinct.
+- Action plan identifies prerequisites and source freshness.
+- Export masks personal identifiers by default.
+- Case deletion covers source files and derived artefacts.
+- Screen-reader, text scaling, contrast and keyboard/touch accessibility checks pass.
+- User comprehension test confirms that extraction is not mistaken for official verification.
+- No title score, safe-to-buy label or automated fraud verdict appears.
