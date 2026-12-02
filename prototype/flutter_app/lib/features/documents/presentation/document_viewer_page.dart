@@ -39,7 +39,10 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
           ),
         ),
         actions: [
-          if (artifactAsync.valueOrNull?.mediaType != DocumentMediaType.pdf)
+          if (artifactAsync.whenOrNull(
+                data: (artifact) => artifact?.mediaType,
+              ) !=
+              DocumentMediaType.pdf)
             IconButton(
               tooltip: l10n.rotateImage,
               onPressed: () => setState(
