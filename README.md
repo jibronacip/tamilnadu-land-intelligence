@@ -111,3 +111,8 @@ The initial release will be polished 2D. MapLibre and 2.5D are later options. A 
 ## Flutter UI prototype
 
 The first synthetic-data application workspace is available in [prototype/flutter_app](prototype/flutter_app/README.md). It includes a responsive case overview, document inventory, evidence comparison and action-plan screens. It is a UI-only prototype; upload, OCR, backend and map integrations are not connected.
+
+
+## Mobile engineering standards
+
+The Flutter client targets Android and iOS as equal first-class platforms. See [mobile engineering standards](architecture/mobile-engineering-standards.md) and the [Android/iOS CI workflow](.github/workflows/flutter-mobile.yml). Native runner projects are generated from the Flutter package; production readiness is gated on CI builds and real-device verification.
