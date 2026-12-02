@@ -19,7 +19,8 @@ UI prototype only. It uses synthetic sample data and local in-memory navigation.
 - Synthetic content in `lib/data/demo_data.dart`.
 - Screen shell and reusable UI components in `lib/main.dart`.
 - Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.
-- State management and dependency wiring: Riverpod 3.5.0 (foundation selected; feature providers are introduced during refactoring).\n- Routing: go_router 18.1.5 (foundation selected; route migration follows in the next slice).
+- State management and dependency wiring: Riverpod 3.5.0 (foundation selected; feature providers are introduced during refactoring).
+- Routing: go_router 18.1.5 (foundation selected; route migration follows in the next slice).
 
 ## Run locally
 
@@ -46,12 +47,14 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 
 ## Next implementation slices
 
-1. Extract widgets from `main.dart` into feature folders.
+1. Refactor the shell into feature folders and introduce Riverpod/go_router.
 2. Add Tamil/English localisation and a validated Tamil font strategy.
 3. Add real document upload with private storage and audit events.
 4. Build a document canvas with page/region provenance.
 5. Add map adapter only after an approved source and parcel geometry workflow exists.
 6. Keep any 3D scene optional and behind a replaceable renderer interface.
+
+The state-management and routing decision is recorded in [ADR 0001](../../architecture/decisions/0001-flutter-state-and-routing.md).
 
 
 ## Mobile engineering standard
