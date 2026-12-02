@@ -135,3 +135,39 @@ For every source:
 - Madras High Court, Mrs. S. Govindammal v. District Collector of Villupuram, W.P.No.33495 of 2024, 11 November 2024: https://indiankanoon.org/doc/166036812/
   - Competing patta entries, orders, objections and appeals.
 - Research dataset: `research/patta-mutation-casebook.md` separates five reported judgments from forty synthetic product test cases. Synthetic cases must never be cited as real events or statistics.
+
+
+## Buyer due diligence, registration, EC, mortgages and access
+
+- India Code, Transfer of Property Act, 1882: https://www.indiacode.nic.in/bitstream/123456789/14037/1/transfer_of_property_act8_%281%29.pdf
+  - Sections 44, 52, 53A and 54 are relevant to co-owner transfers, lis pendens, part performance and sale/contract for sale. Confirm current amendments and apply only after reading full provision.
+- India Code, Registration Act, 1908: https://www.indiacode.nic.in/bitstream/123456789/13236/1/the_registration_act%2C_1908.pdf
+  - Sections 17 and 49 concern compulsory registration and effect of non-registration. Registration of a document is not a state guarantee of the transferor's title.
+- Supreme Court, Suraj Lamp & Industries (P) Ltd. v. State of Haryana, SLP(C) No.13917 of 2009, decided 11 October 2011, reported (2012) 1 SCC 656: https://indiankanoon.org/docfragment/1565619/?formInput=sale+of+immovable+property++++++doctypes%3Asupremecourt
+  - SA/GPA/Will transactions are not substitutes for a registered conveyance. Distinguish an invalid GPA sale from a genuine agency appointment used to execute a proper conveyance.
+- Supreme Court, Civil Appeal No.1565 of 2025, judgment dated 4 February 2025: https://api.sci.gov.in/supremecourt/2019/12918/12918_2019_13_4_59092_Judgement_04-Feb-2025.pdf
+  - Reiterates that agreement/GPA documents do not themselves convey ownership. Read full judgment and factual context.
+- Karnataka High Court, M. Ramakrishna Reddy v. Sub-Registrar, Rajajinagar, 5 April 1999: https://indiankanoon.org/doc/1402647/
+  - EC is an index-based extract of registered instruments for the search period and is not a title document. Use for explanation of EC mechanics, not as Tamil Nadu procedural law.
+- Madras High Court, T. Venkatarathnam v. G. Gopal, 12 July 2022: https://indiankanoon.org/doc/21089030/
+  - EC does not create or affect title; contradictory EC outputs require examination of underlying records and search scope.
+- Madras High Court, N. Palanisamy v. Inspector General of Registration, 30 September 2022: https://indiankanoon.org/doc/166399838/
+  - Discusses Tamil Nadu Registration Rules Rule 55-A introduced by G.O.(Ms.) No.129 dated 5 September 2022. Verify present rule, amendments and subsequent court decisions before describing registrar duties.
+- Madras High Court, Ammasi Kutti v. S. Manoharan, W.A.No.1989 of 2019, 30 April 2021: https://indiankanoon.org/doc/87491295/
+  - Discusses prior original deed and alternative evidence where originals are unavailable. Registration checks do not amount to conclusive title adjudication.
+- Supreme Court, judgment dated 12 January 2026 on TPA section 52: https://api.sci.gov.in/supremecourt/2025/44153/44153_2025_4_1501_67358_Judgement_12-Jan-2026.pdf
+  - Explains lis pendens and its conditions. Check exact suit, parties, property, institution and transfer dates.
+- RBI Master Directions on Central Registry/CERSAI: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13121
+  - Describes public search availability and filing categories for security interests. Check the particular mortgage/security type and applicable filing requirements.
+- DPIIT, Best Practices, CERSAI section: https://www.dpiit.gov.in/static/uploads/2025/08/9946bc6b7561edd581e3d49fcde772ef.pdf
+  - Describes CERSAI public access and equitable mortgage information. Secondary official explanatory source; RBI/SARFAESI/Gazette materials govern.
+- India Code, Indian Easements Act, 1882: https://www.indiacode.nic.in/bitstream/123456789/2349/1/A1882-05.pdf
+  - Sections 13 and 15 address necessity/quasi-easements and prescription. Do not infer legal access from a visible track or neighbour's verbal permission.
+- Tamil Nadu Land Reforms Department letter F1/965/2012 dated 2 February 2012: https://www.landreforms.tn.gov.in/GOs/Dept_lr_LR_02022012.pdf
+  - Describes a 20-year transfer restriction for a specified class of surplus lands assigned to landless agricultural labourers. Do not generalise to every assigned land/patta; inspect original assignment order and governing law.
+- Tamil Nadu Commissionerate of Land Administration, Land Transfer: https://cla.tn.gov.in/land_transfer.html
+  - Describes government land transfer and objectionable categories including watercourses, burial grounds and pathways. Verify parcel classification and competent authority.
+- Tamil Nadu e-Services land portal: https://eservices.tn.gov.in/
+  - Access to Patta/Chitta, A-Register, FMB, TSLR and verification services. Confirm current service and parcel coverage.
+- Tamil Nadu Registration Department: https://tnreginet.gov.in/portal/
+  - EC and certified-copy services. Preserve exact SRO, identifiers, names and search period.
