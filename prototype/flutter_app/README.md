@@ -4,12 +4,13 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-UI prototype only. It uses synthetic sample data and go_router navigation. No backend, authentication, document upload, OCR, map provider or 3D renderer is connected.
+Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. No backend, authentication, cloud upload, OCR, map provider or 3D renderer is connected.
 
 ## Screens included
 
 - Overview: property case summary, evidence metrics, documents, review flags and next actions.
-- Documents: uploaded document inventory and upload entry point placeholder.
+- Documents: synthetic record inventory, native PDF/image import and locally stored document list.
+- Document viewer: PDF rendering with pdfrx; image zoom, pan and view rotation.
 - Evidence: illustrative cross-document extent comparison and limitations.
 - Action plan: sequenced user and professional review steps.
 
@@ -47,10 +48,11 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 
 ## Important notes
 
-- The sample case, survey reference, patta reference, dates and extents are invented demonstration values. Do not use them for a real property.
+- The sample case, survey reference, patta reference, dates and extents are invented demonstration values. Imported files remain local to the app sandbox and are not uploaded to a server.
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
-- Buttons marked as planned are placeholders. No file is uploaded or submitted.
+- Imported files are copied to app-private application-support storage. The import flow checks the file signature, enforces a 50 MB limit and records a SHA-256 digest. This is local integrity metadata, not authenticity verification.
+- Original bytes are kept separate from previews and OCR derivatives. No OCR extraction, source-field overlay, cloud upload, or government submission is implemented yet.
 - The current environment did not have the Flutter/Dart SDK available for local execution. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and Android/iOS builds. Device-level Tamil font and accessibility validation remains outstanding.
 
 ## Next implementation slices
@@ -58,8 +60,8 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 1. Split the shared workspace components into focused component files.
 2. Add API-backed repositories, secure persistence and explicit offline behaviour.
 3. Validate Tamil typography and long-text layouts on real Android and iOS devices. The app currently relies on native platform font fallback rather than bundling an unverified font.
-4. Add real document upload with private storage and audit events.
-5. Build a document canvas with page/region provenance.
+4. Add OCR processing and source-field overlays with review history.
+5. Add encrypted, authenticated cloud sync and audit events only after privacy and threat-model review.
 6. Add map adapter only after an approved source and parcel geometry workflow exists.
 7. Keep any 3D scene optional and behind a replaceable renderer interface.
 
@@ -82,7 +84,7 @@ The viewer architecture and acceptance criteria are defined before adding a nati
 
 The document domain now defines immutable original artifacts, derivatives, page geometry, OCR field provenance and append-only review events. Unit tests cover source-coordinate bounds, quarter-turn rotation and the separation of OCR text from user corrections.
 
-The current PDF candidate is pdfrx 3.2.0, subject to Android/iOS CI and device validation. It requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. The native file picker candidate is Flutter's file_selector 1.1.0. The application will copy selected files into app-private storage and preserve originals as immutable artifacts.
+The PDF renderer is pdfrx 3.2.0 and the native file picker is file_selector 1.1.0. pdfrx requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. CI sets the iOS deployment target to 15.0. The application copies selected files into app-private storage and preserves originals as immutable artifacts.
 
 No production document import or viewer is claimed yet. Next: add the native import adapter, managed local storage, PDF/image viewer screen and evidence-overlay interaction, followed by platform builds and synthetic document tests.
 
