@@ -1,0 +1,28 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Local data and uploads
+uploads/
+documents/
+sample-private-data/
+*.sqlite
+*.db
+*.dump
+*.sql
+
+# Runtime and build output
+node_modules/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+dist/
+coverage/
+.cache/
+.DS_Store
