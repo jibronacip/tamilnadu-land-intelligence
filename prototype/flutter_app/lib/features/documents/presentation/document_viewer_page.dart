@@ -43,9 +43,11 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
         ),
         actions: [
           if (artifactAsync.whenOrNull(
-                data: (artifact) => artifact?.mediaType,
-              ) !=
-              DocumentMediaType.pdf)
+                data: (artifact) =>
+                    artifact != null &&
+                    artifact.mediaType != DocumentMediaType.pdf,
+              ) ==
+              true)
             IconButton(
               tooltip: l10n.rotateImage,
               onPressed: () => setState(
@@ -193,7 +195,7 @@ class _PdfViewerPanel extends StatelessWidget {
                                 if (matrix != null) controller.goTo(matrix);
                               }
                             : null,
-                        icon: const Icon(Icons.width_normal),
+                        icon: const Icon(Icons.aspect_ratio),
                       ),
                       IconButton(
                         tooltip: l10n.fitPage,
