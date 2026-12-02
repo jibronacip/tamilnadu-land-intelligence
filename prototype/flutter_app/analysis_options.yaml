@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.50 currently re-exports these APIs with deprecation notices.
+    # Keep the existing stable widget API until the app-wide migration is planned.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    # Shared design-system widgets are public but remain internal to this app.
+    use_key_in_widget_constructors: false
