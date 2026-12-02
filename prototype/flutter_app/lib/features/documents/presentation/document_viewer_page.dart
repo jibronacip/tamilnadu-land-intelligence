@@ -90,19 +90,23 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
               }
               return ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: Center(
-                  child: InteractiveViewer(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => InteractiveViewer(
                     minScale: 0.5,
                     maxScale: 8,
-                    child: RotatedBox(
-                      quarterTurns: _quarterTurns,
-                      child: Image.file(
-                        File(path),
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) =>
-                            _ViewerMessage(
-                          icon: Icons.broken_image_outlined,
-                          message: l10n.imageDisplayFailed,
+                    child: SizedBox(
+                      width: constraints.maxWidth,
+                      height: constraints.maxHeight,
+                      child: RotatedBox(
+                        quarterTurns: _quarterTurns,
+                        child: Image.file(
+                          File(path),
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) =>
+                              _ViewerMessage(
+                            icon: Icons.broken_image_outlined,
+                            message: l10n.imageDisplayFailed,
+                          ),
                         ),
                       ),
                     ),
@@ -151,8 +155,10 @@ class _PdfViewerPanel extends StatelessWidget {
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 2,
+                    runSpacing: 0,
                     children: [
                       IconButton(
                         tooltip: l10n.previousPage,
