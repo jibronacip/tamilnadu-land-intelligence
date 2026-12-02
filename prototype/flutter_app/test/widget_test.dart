@@ -39,5 +39,6 @@ void main() {
 
     expect(find.text('Documents'), findsOneWidget);
     expect(find.text('Uploaded records'), findsOneWidget);
+    expect(find.text('Encumbrance Certificate'), findsOneWidget);
   });
 }
