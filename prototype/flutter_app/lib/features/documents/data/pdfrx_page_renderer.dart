@@ -97,6 +97,9 @@ class PdfPageRenderer {
         if (pngBytes.isEmpty) {
           throw const PdfPageRenderFailure('empty_render_output');
         }
+        if (pngBytes.length > 64 * 1024 * 1024) {
+          throw const PdfPageRenderFailure('encoded_derivative_too_large');
+        }
         return PdfPageRenderResult(
           artifactId: artifact.id,
           pageNumber: pageNumber,
