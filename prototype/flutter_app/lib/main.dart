@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:pdfrx/pdfrx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import 'app/app.dart';
 
