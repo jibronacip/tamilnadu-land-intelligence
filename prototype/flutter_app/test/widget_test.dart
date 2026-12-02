@@ -87,6 +87,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Documents'), findsOneWidget);
+    expect(find.text('Imported documents'), findsOneWidget);
+    expect(find.text('No documents imported yet.'), findsOneWidget);
     expect(find.text('Uploaded records'), findsOneWidget);
     expect(find.text('Encumbrance Certificate'), findsOneWidget);
   });
