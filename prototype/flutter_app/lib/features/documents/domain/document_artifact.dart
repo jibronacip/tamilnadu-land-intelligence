@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 enum DocumentMediaType { pdf, jpeg, png, webp }
 
 enum DocumentPageUnit { pdfPoint, imagePixel }
