@@ -45,3 +45,20 @@ For every source:
 5. Extract exact section/paragraph and surrounding context.
 6. Have a qualified reviewer validate high-impact legal/process interpretations.
 7. Add tests to ensure the assistant cites the correct version and communicates uncertainty.
+
+
+## Natham-specific sources and cautions
+
+- CAG, Report No. 3 of 2022, Performance Audit on Land Records Management in Tamil Nadu: https://saiindia.gov.in/uploads/download_audit_report/2021/Report-No.-3-of-2022--Government-of-Tamil-Nadu-068b150ce6f1520.63784397.pdf
+  - The audit covered 2016-21. Paragraph 2.4 and Appendices 2.18-2.20 discuss Natham digitisation and sampled database deficiencies, including missing ownership entries, redundant patta numbers, and missing owner/relative names.
+  - Treat these as historical audit observations, not a current parcel-level diagnosis. The audit also identifies older survey-number, A-Register, Chitta, and FMS data-quality issues. This supports a product rule: preserve source records and flag discrepancies instead of treating digitised output as infallible.
+
+- Salem District Survey and Land Records: https://salem.nic.in/departments/survey-and-land-records/
+  - Page last updated 19 September 2025. It states Natham A-Register and Natham Chitta computerisation/online process was in progress in Salem. This is district-specific and time-bound; do not generalise statewide.
+
+- Tamil Nadu NIC, Additional Land Records Services Launch, 4 March 2026: https://tn.nic.in/event/additional-land-records-services-launch-by-honourable-minister-for-revenue-and-disaster-management-tamil-nadu/
+  - Describes ILR contents and Patta Transfer History coverage. The announcement does not establish universal Natham record coverage. Confirm the live service for each land category and parcel.
+
+- G.O.Ms.No.221, Revenue & Disaster Management Department, Survey & Settlement Wing, dated 4 May 2023, concerning Natham classification nomenclature:
+  - A reproduced copy appears in non-government sources. The authentic official Government Order and any later amendment/supersession must be located before product rules are based on it.
+  - Do not rely on a third-party reproduction as the final legal source.
