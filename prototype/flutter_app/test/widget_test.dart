@@ -76,4 +76,22 @@ void main() {
     expect(find.text('ஆதாரங்கள்'), findsOneWidget);
     expect(find.text('மாதிரி தரவு'), findsOneWidget);
   });
+  testWidgets('Tamil workspace handles narrow width and large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.platformDispatcher.textScaleFactorTestValue = 1.8;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(
+      tester.view.platformDispatcher.clearTextScaleFactorTestValue,
+    );
+
+    appRouter.go('/documents');
+    await tester.pumpWidget(_app(savedLocale: const Locale('ta')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ஆவணங்கள்'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 }
