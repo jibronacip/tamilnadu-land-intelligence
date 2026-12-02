@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import 'workspace_components.dart';
 
@@ -7,58 +8,74 @@ class EvidencePage extends StatelessWidget {
   const EvidencePage({super.key});
 
   @override
-  Widget build(BuildContext context) => PageScroll(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const PageIntro(
-              eyebrow: 'RECORD COMPARISON',
-              title: 'Evidence review',
-              subtitle:
-                  'Compare what each source records. Keep differences visible.'),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PageScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PageIntro(
+            eyebrow: l10n.recordComparison,
+            title: l10n.evidenceReview,
+            subtitle: l10n.evidenceReviewSubtitle,
+          ),
           const SizedBox(height: 22),
           const EvidenceMetrics(),
           const SizedBox(height: 20),
           Panel(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                const PanelHeader(
-                    title: 'Extent comparison', trailing: 'NEEDS REVIEW'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PanelHeader(
+                  title: l10n.extentComparison,
+                  trailing: l10n.needsReview,
+                ),
                 const SizedBox(height: 17),
-                const ComparisonLine(
-                    source: 'Registered deed',
-                    value: '1,200 sq. ft.',
-                    status: 'Extracted',
-                    tone: StatusTone.success),
+                ComparisonLine(
+                  source: l10n.registeredDeed,
+                  value: '1,200 sq. ft.',
+                  status: l10n.extracted,
+                  tone: StatusTone.success,
+                ),
                 const Divider(height: 22),
-                const ComparisonLine(
-                    source: 'FMB sketch',
-                    value: 'Extent field needs confirmation',
-                    status: 'Review',
-                    tone: StatusTone.warning),
+                ComparisonLine(
+                  source: l10n.fmbSketch,
+                  value: l10n.extentNeedsConfirmation,
+                  status: l10n.needsReview,
+                  tone: StatusTone.warning,
+                ),
                 const Divider(height: 22),
-                const ComparisonLine(
-                    source: 'Patta / Chitta',
-                    value: 'Not compared in this sample',
-                    status: 'Pending',
-                    tone: StatusTone.neutral),
+                ComparisonLine(
+                  source: l10n.pattaChitta,
+                  value: l10n.notCompared,
+                  status: l10n.pending,
+                  tone: StatusTone.neutral,
+                ),
                 const SizedBox(height: 15),
                 Container(
-                    padding: const EdgeInsets.all(13),
-                    decoration: BoxDecoration(
-                        color: AppColors.amberSoft,
-                        borderRadius: BorderRadius.circular(13)),
-                    child: const Text(
-                        'The platform has not established whether these values refer to the same parcel or whether a subdivision or later event explains the difference.',
-                        style: TextStyle(
-                            fontSize: 11,
-                            height: 1.5,
-                            color: Color(0xFF79531B)))),
-              ])),
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: AppColors.amberSoft,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Text(
+                    l10n.comparisonCaution,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      height: 1.5,
+                      color: Color(0xFF79531B),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           const IssuesPanel(),
           const SizedBox(height: 18),
           const Disclaimer(),
-        ]),
-      );
+        ],
+      ),
+    );
+  }
 }
-
