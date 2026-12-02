@@ -18,6 +18,11 @@ final importedDocumentsProvider = FutureProvider<List<DocumentArtifact>>(
   (ref) => ref.watch(documentArtifactRepositoryProvider).getAll(),
 );
 
+final documentOriginalPathProvider = FutureProvider.family<String, String>(
+  (ref, artifactId) =>
+      ref.watch(documentArtifactRepositoryProvider).getOriginalPath(artifactId),
+);
+
 final documentArtifactProvider =
     FutureProvider.family<DocumentArtifact?, String>((ref, artifactId) async {
   final artifacts =
