@@ -14,7 +14,7 @@ class SharedPreferencesLocaleRepository implements LocaleRepository {
   Future<Locale?> loadLocale() async {
     final languageCode = await _preferences.getString(_localeKey);
     if (languageCode == 'en' || languageCode == 'ta') {
-      return Locale(languageCode);
+      return Locale(languageCode!);
     }
     return null;
   }
