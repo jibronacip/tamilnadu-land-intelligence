@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'document_artifact.dart';
 
 /// Conservative defaults for on-device OCR page preparation.
@@ -93,18 +95,24 @@ class PageRenderPlanner {
     var finalScale = baseScale;
     if (dimensionScale < 1) finalScale *= dimensionScale;
     if (pixelScale < 1) {
-      finalScale = finalScale < baseScale * _sqrt(pixelScale)
+      finalScale = finalScale < baseScale * math.sqrt(pixelScale)
           ? finalScale
           : baseScale * _sqrt(pixelScale);
     }
     if (memoryScale < 1) {
-      finalScale = finalScale < baseScale * _sqrt(memoryScale)
+      finalScale = finalScale < baseScale * math.sqrt(memoryScale)
           ? finalScale
           : baseScale * _sqrt(memoryScale);
     }
 
-    final outputWidth = (page.width * finalScale).round().clamp(1, limits.maxDimensionPixels);
-    final outputHeight = (page.height * finalScale).round().clamp(1, limits.maxDimensionPixels);
+    final outputWidth = (page.width * finalScale)
+        .round()
+        .clamp(1, limits.maxDimensionPixels)
+        .toInt();
+    final outputHeight = (page.height * finalScale)
+        .round()
+        .clamp(1, limits.maxDimensionPixels)
+        .toInt();
 
     if (outputWidth * outputHeight > limits.maxPixels ||
         outputWidth * outputHeight * 4 > limits.maxRawRgbaBytes) {
@@ -125,17 +133,7 @@ class PageRenderPlanner {
     );
   }
 
-  double _sqrt(double value) {
-    if (!value.isFinite || value <= 0) {
-      throw const PageRenderPlanningFailure('invalid_render_budget');
-    }
-    var x = value < 1 ? 1.0 : value;
-    for (var i = 0; i < 24; i++) {
-      x = (x + value / x) / 2;
-    }
-    return x;
-  }
-}
+}}
 
 class PageRenderPlanningFailure implements Exception {
   const PageRenderPlanningFailure(this.code);
