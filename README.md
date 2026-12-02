@@ -106,3 +106,8 @@ The interface will use a modern, accessible Flutter design system from the first
 - [ADR-005: Progressive Visualisation](architecture/adr-005-progressive-visualisation.md): architectural decision and guardrails.
 
 The initial release will be polished 2D. MapLibre and 2.5D are later options. A dedicated 3D engine requires a separate proof-of-concept, device testing and a clear user need. All core tasks must remain usable without 3D.
+
+
+## Flutter UI prototype
+
+The first synthetic-data application workspace is available in [prototype/flutter_app](prototype/flutter_app/README.md). It includes a responsive case overview, document inventory, evidence comparison and action-plan screens. It is a UI-only prototype; upload, OCR, backend and map integrations are not connected.
