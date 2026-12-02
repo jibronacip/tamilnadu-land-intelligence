@@ -134,5 +134,11 @@
   "originalFileUnavailable": "அசல் கோப்பு கிடைக்கவில்லை.",
   "imageDisplayFailed": "இந்தப் படத்தைக் காட்ட முடியவில்லை.",
   "rotateImage": "படத்தைச் சுழற்றவும்",
-  "documentLabel": "ஆவணம்"
+  "documentLabel": "ஆவணம்",
+  "previousPage": "முந்தைய பக்கம்",
+  "nextPage": "அடுத்த பக்கம்",
+  "zoomIn": "பெரிதாக்கவும்",
+  "zoomOut": "சிறிதாக்கவும்",
+  "fitWidth": "அகலத்திற்கு பொருத்தவும்",
+  "fitPage": "முழுப் பக்கத்திற்குப் பொருத்தவும்"
 }
