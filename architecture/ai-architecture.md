@@ -75,3 +75,15 @@ See [Tamil Document Intelligence Architecture](tamil-document-intelligence.md) a
 - Do not merge people based only on name similarity or transliteration.
 - OCR, QR decoding and visual inspection do not establish document authenticity or title. Cryptographic and official portal verification are separate evidence workflows.
 - Critical fields require human confirmation before parcel matching or user-facing conclusions.
+
+
+## Legal and administrative decision routing
+
+See [Legal and Administrative Decision Engine](legal-administrative-decision-engine.md) and [Citizen Decision Routing Workflow](../workflows/citizen-decision-routing.md).
+
+- Classify user intent, parcel readiness, evidence state and issue type separately.
+- Route evidence-gathering before legal escalation wherever safe.
+- Keep statutory appeal, revision, grievance, RTI appeal and civil appeal distinct.
+- Do not hard-code patta appeal deadlines while authenticated Rules, RSO and CLA guidance require reconciliation.
+- Never output title scores, ownership verdicts or automatic fraud findings.
+- Require user review before any filing; professional review is mandatory for contested title, succession, litigation, government-land and urgent limitation issues.
