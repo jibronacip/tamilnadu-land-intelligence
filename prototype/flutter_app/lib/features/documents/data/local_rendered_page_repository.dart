@@ -163,7 +163,8 @@ class LocalRenderedPageRepository implements RenderedPageRepository {
         final file = File('${root.path}/${derivative.relativeStoragePath}');
         if (await file.exists() &&
             await file.length() == derivative.byteLength) {
-          return file.path;
+          final digest = sha256.convert(await file.readAsBytes()).toString();
+          if (digest == derivative.sha256) return file.path;
         }
       } on FormatException {
         continue;
