@@ -92,11 +92,19 @@ class PageRenderPlanner {
     final baseScale = isPdf ? limits.targetPdfDpi / 72.0 : 1.0;
     final baseWidth = page.width * baseScale;
     final baseHeight = page.height * baseScale;
+    final basePixels = baseWidth * baseHeight;
+    if (!baseWidth.isFinite ||
+        !baseHeight.isFinite ||
+        !basePixels.isFinite ||
+        baseWidth <= 0 ||
+        baseHeight <= 0) {
+      throw const PageRenderPlanningFailure('invalid_source_dimensions');
+    }
     final maxDimension = baseWidth > baseHeight ? baseWidth : baseHeight;
     final dimensionScale = limits.maxDimensionPixels / maxDimension;
-    final pixelScale = limits.maxPixels / (baseWidth * baseHeight);
+    final pixelScale = limits.maxPixels / basePixels;
     final memoryPixelLimit = limits.maxRawRgbaBytes / 4.0;
-    final memoryScale = memoryPixelLimit / (baseWidth * baseHeight);
+    final memoryScale = memoryPixelLimit / basePixels;
 
     var finalScale = baseScale;
     if (dimensionScale < 1) finalScale *= dimensionScale;
