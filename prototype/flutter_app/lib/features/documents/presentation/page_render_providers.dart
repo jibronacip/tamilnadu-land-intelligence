@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/local_rendered_page_repository.dart';
 import '../data/pdfrx_page_renderer.dart';
+import '../domain/document_artifact.dart';
+import '../domain/document_import_repository.dart';
 import '../domain/rendered_page_derivative.dart';
 import '../domain/rendered_page_repository.dart';
 import 'document_import_providers.dart';
@@ -31,15 +33,20 @@ class RenderPdfPageService {
 
   final PdfPageRenderer renderer;
   final RenderedPageRepository renderedPageRepository;
-  final dynamic documentRepository;
+  final DocumentArtifactRepository documentRepository;
 
   Future<RenderedPageDerivative> renderAndStore({
     required String artifactId,
     required int pageNumber,
   }) async {
-    final artifact = await documentRepository.getAll().then(
-          (items) => items.where((item) => item.id == artifactId).firstOrNull,
-        );
+    final artifacts = await documentRepository.getAll();
+    DocumentArtifact? artifact;
+    for (final item in artifacts) {
+      if (item.id == artifactId) {
+        artifact = item;
+        break;
+      }
+    }
     if (artifact == null) {
       throw const PdfPageRenderFailure('document_not_found');
     }
