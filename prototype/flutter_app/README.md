@@ -17,8 +17,8 @@ UI prototype only. It uses synthetic sample data and local in-memory navigation.
 
 - Central tokens and theme in `lib/theme/app_theme.dart`.
 - Synthetic content in `lib/data/demo_data.dart`.
-- Screen shell and reusable UI components in `lib/main.dart`.
-- Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.
+- App bootstrap and router in `lib/app/`.\n- Adaptive navigation shell and workspace screens in `lib/features/workspace/presentation/`.\n- `main.dart` contains only the Flutter/Riverpod bootstrap.
+- Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.\n- `go_router` stateful indexed shell keeps each primary destination's navigation branch independent.
 - State management and dependency wiring: Riverpod 3.5.0 (foundation selected; feature providers are introduced during refactoring).
 - Routing: go_router 18.1.5 (foundation selected; route migration follows in the next slice).
 
@@ -47,7 +47,7 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 
 ## Next implementation slices
 
-1. Refactor the shell into feature folders and introduce Riverpod/go_router.
+1. Split the workspace presentation into smaller feature-owned screens and shared components.\n2. Add repository-backed Riverpod providers and explicit loading/error states.
 2. Add Tamil/English localisation and a validated Tamil font strategy.
 3. Add real document upload with private storage and audit events.
 4. Build a document canvas with page/region provenance.
