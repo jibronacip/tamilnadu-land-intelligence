@@ -1,0 +1,52 @@
+# Real-World Scenario Catalogue
+
+Use the scenario template in this directory for each case. The catalogue must include ordinary cases, exceptions, and adverse outcomes. Never turn a scenario pattern into a legal conclusion.
+
+## Ownership and transaction
+- Buying the whole property or a portion.
+- Seller's name differs across deed, patta, and identity records.
+- Parent deed unavailable or chain has gaps.
+- Inheritance with one or more heirs, missing heir, minor heir, or disputed will.
+- Joint ownership, partition, release, gift, settlement, or rectification.
+- Multiple sale deeds or overlapping schedules.
+- Agreement for sale without registered conveyance.
+- Mortgage, attachment, pending litigation, or unexpected EC entry.
+
+## Patta and revenue records
+- Patta transfer after registration.
+- Joint patta requested or disputed.
+- Patta remains in deceased person's name.
+- Application rejected or pending.
+- Patta extent or survey number differs from deed.
+- Name spelling or initials differ.
+- Patta exists in another person's name.
+- Subdivision required or incorrectly recorded.
+- Older records unavailable or inconsistent.
+
+## Survey, boundary, and access
+- FMB and ground measurements appear different.
+- Boundary stones missing or displaced.
+- Old survey number maps to a new number.
+- Subdivision or extent mismatch.
+- Neighbour encroachment allegation.
+- Pathway or access-road dispute.
+- Possible overlap with government land, waterbody, or public pathway.
+
+## EC and registration
+- EC shows no entries for a period.
+- Recent transaction not reflected.
+- Unexpected mortgage, attachment, or instrument.
+- Parent owner and seller differ.
+- Registration details or schedule appear inconsistent.
+- Search period, village, survey number, or name spelling may be incomplete.
+
+## Administration and legal escalation
+- RTI request unanswered or incomplete.
+- First Appeal and further escalation.
+- Survey or patta petition delayed.
+- Complaint to Tahsildar, RDO, DRO, Collector, or other authority, after jurisdiction is verified.
+- Civil court versus revenue authority route.
+- Suspected forged document or fraudulent registration. Preserve evidence and refer to an advocate and competent authorities; do not make an AI fraud finding.
+
+## Scenario completion criteria
+Every scenario must include intake questions, document checklist, extraction schema, cross-check logic, plausible explanations, official sources to verify, action steps, risk warnings, and escalation criteria.
