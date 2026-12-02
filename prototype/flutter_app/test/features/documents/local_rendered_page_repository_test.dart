@@ -57,6 +57,23 @@ void main() {
     expect(listed.single.id, derivative.id);
   });
 
+  test('refuses a derivative whose stored bytes no longer match its digest', () async {
+    final derivative = await save();
+    final path = await repository.getPath(derivative.id);
+    await File(path).writeAsBytes([..._png, 9]);
+
+    await expectLater(
+      repository.getPath(derivative.id),
+      throwsA(
+        isA<RenderedPageStorageFailure>().having(
+          (failure) => failure.code,
+          'code',
+          'derivative_not_found',
+        ),
+      ),
+    );
+  });
+
   test('does not expose derivatives for a different artifact', () async {
     await save();
 
