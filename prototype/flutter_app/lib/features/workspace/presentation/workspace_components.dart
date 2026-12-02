@@ -31,7 +31,13 @@ class PageIntro extends StatelessWidget {
   final String subtitle;
 
   @override
-  Widget build(BuildContext context) => Wrap(
+  Widget build(BuildContext context) {
+    final isTamil = Localizations.localeOf(context).languageCode == 'ta';
+    final titleStyle = Theme.of(context).textTheme.headlineLarge?.copyWith(
+          letterSpacing: isTamil ? 0 : -1.1,
+          height: isTamil ? 1.3 : 1.12,
+        );
+    return Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         runSpacing: 12,
@@ -39,12 +45,12 @@ class PageIntro extends StatelessWidget {
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(eyebrow,
                 style: const TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 1.5,
+                    fontSize: isTamil ? 11 : 10,
+                    letterSpacing: isTamil ? 0 : 1.5,
                     fontWeight: FontWeight.w900,
                     color: AppColors.forest)),
             const SizedBox(height: 8),
-            Text(title, style: Theme.of(context).textTheme.headlineLarge),
+            Text(title, style: titleStyle),
             const SizedBox(height: 6),
             Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
           ]),
@@ -63,6 +69,7 @@ class PageIntro extends StatelessWidget {
           ),
         ],
       );
+  }
 }
 
 
@@ -169,14 +176,16 @@ class HeroDatum extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final isTamil = Localizations.localeOf(context).languageCode == 'ta';
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
-              style: const TextStyle(
-                  color: Color(0xFFB9D2C8),
-                  fontSize: 8,
-                  letterSpacing: 1.1,
+              style: TextStyle(
+                  color: const Color(0xFFB9D2C8),
+                  fontSize: isTamil ? 10 : 8,
+                  letterSpacing: isTamil ? 0 : 1.1,
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 5),
           Text(value,
@@ -186,6 +195,7 @@ class HeroDatum extends StatelessWidget {
                   fontWeight: FontWeight.w700)),
         ],
       );
+  }
 }
 
 class LocatorVisual extends StatelessWidget {
