@@ -61,6 +61,12 @@ class PageRenderPlanner {
   final PageRenderLimits limits;
 
   PageRenderPlan plan(DocumentArtifact artifact, DocumentPage page) {
+    if (limits.targetPdfDpi <= 0 ||
+        limits.maxDimensionPixels <= 0 ||
+        limits.maxPixels <= 0 ||
+        limits.maxRawRgbaBytes < 4) {
+      throw const PageRenderPlanningFailure('invalid_render_limits');
+    }
     if (artifact.id != page.artifactId) {
       throw const PageRenderPlanningFailure('source_artifact_mismatch');
     }
@@ -132,7 +138,6 @@ class PageRenderPlanner {
       targetDpi: isPdf ? limits.targetPdfDpi : null,
     );
   }
-
 }
 
 class PageRenderPlanningFailure implements Exception {
