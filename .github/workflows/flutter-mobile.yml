@@ -1,0 +1,67 @@
+name: Flutter mobile quality
+
+on:
+  pull_request:
+    paths:
+      - "prototype/flutter_app/**"
+      - ".github/workflows/flutter-mobile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "prototype/flutter_app/**"
+      - ".github/workflows/flutter-mobile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android analyze, test and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype/flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android runner
+        run: flutter create --platforms=android .
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Format check
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Static analysis
+        run: flutter analyze
+      - name: Widget tests
+        run: flutter test
+      - name: Android debug build
+        run: flutter build apk --debug
+
+  ios:
+    name: iOS analyze, test and build
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: prototype/flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate iOS runner
+        run: flutter create --platforms=ios .
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Format check
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Static analysis
+        run: flutter analyze
+      - name: Widget tests
+        run: flutter test
+      - name: iOS simulator build
+        run: flutter build ios --simulator --no-codesign
