@@ -245,3 +245,26 @@ The viewer is not ready for release until:
 - Source overlays remain aligned through zoom, pan, fit changes and all quarter-turn rotations.
 - Privacy review confirms no sensitive content appears in logs or analytics.
 - License and native dependency review is complete.
+
+
+## 12. Implementation status
+
+Implemented in the Flutter prototype:
+- Native single-file selection through file_selector.
+- App-private local copy under the application-support directory.
+- Streaming SHA-256 calculation and a 50 MB import limit.
+- Signature detection for PDF, JPEG, PNG and WebP. PDF header search covers the first 1,024 bytes.
+- Opaque random artifact IDs and a recoverable JSON metadata index.
+- Original-file lookup and deletion.
+- PDF display through pdfrx 3.2.0.
+- Image display with pinch zoom, pan and non-destructive quarter-turn view rotation.
+- Android and iOS use the same Flutter import and viewer path.
+
+Not implemented yet:
+- OCR engine, page-level OCR derivatives or extraction pipeline.
+- Evidence-field overlays and source-region navigation.
+- PDF password prompt and encrypted-document support.
+- Local application-level encryption, authenticated cloud sync, server malware scanning or remote audit.
+- Physical Android/iOS device validation.
+
+The import integrity state means the app copied the selected bytes, checked the supported file signature and recorded a digest. It does not establish document authenticity, official origin, legal validity or ownership.
