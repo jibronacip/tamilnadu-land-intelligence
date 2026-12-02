@@ -20,9 +20,9 @@ UI prototype only. It uses synthetic sample data and go_router navigation. No ba
 - App bootstrap and router in `lib/app/`.
 - Workspace screens are split into separate files under `lib/features/workspace/presentation/`.
 - Document data is accessed through a repository interface and Riverpod `FutureProvider`; the current adapter serves synthetic fixtures only.
-- Tamil and English message catalogs use Flutter ARB generation. The workspace navigation and shell disclaimer are localized.
+- Tamil and English message catalogs use Flutter ARB generation. The overview, documents, evidence review and action-plan screens use Tamil/English messages. Shared evidence components, document labels, status labels and disclaimers are localized.
 - The selected language is stored with `SharedPreferencesAsync`. This preference store is only for non-sensitive settings, never credentials or property documents.
-- The app follows the device language when no explicit language preference exists. Users can switch languages from the top bar.
+- The app follows the device language when no explicit language preference exists. Users can switch languages from the top bar. Narrow layouts reduce navigation labels and secondary top-bar controls to protect space for Tamil text.
 - Adaptive navigation shell and workspace screens in `lib/features/workspace/presentation/`.
 - `main.dart` contains only the Flutter/Riverpod bootstrap.
 - Adaptive navigation: side navigation on wide layouts and bottom navigation on narrow layouts.
@@ -51,13 +51,13 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
 - Buttons marked as planned are placeholders. No file is uploaded or submitted.
-- The current environment did not have the Flutter/Dart SDK available, so the source has not been executed or device-tested directly here. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and platform builds.
+- The current environment did not have the Flutter/Dart SDK available for local execution. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and Android/iOS builds. Device-level Tamil font and accessibility validation remains outstanding.
 
 ## Next implementation slices
 
 1. Split the shared workspace components into focused component files.
 2. Add API-backed repositories, secure persistence and explicit offline behaviour.
-3. Extend Tamil/English localisation across every feature screen, then validate Tamil typography and long-text layouts.
+3. Validate Tamil typography and long-text layouts on real Android and iOS devices. The app currently relies on native platform font fallback rather than bundling an unverified font.
 4. Add real document upload with private storage and audit events.
 5. Build a document canvas with page/region provenance.
 6. Add map adapter only after an approved source and parcel geometry workflow exists.
