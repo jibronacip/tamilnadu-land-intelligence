@@ -51,13 +51,13 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
       ),
       body: artifactAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const _ViewerMessage(
+        error: (_, __) => _ViewerMessage(
           icon: Icons.error_outline,
           message: l10n.documentLoadFailed,
         ),
         data: (artifact) {
           if (artifact == null) {
-            return const _ViewerMessage(
+            return _ViewerMessage(
               icon: Icons.description_outlined,
               message: l10n.documentUnavailable,
             );
@@ -68,7 +68,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
                 .getOriginalPath(artifact.id),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return const _ViewerMessage(
+                return _ViewerMessage(
                   icon: Icons.error_outline,
                   message: l10n.originalFileUnavailable,
                 );
@@ -92,7 +92,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
                         file,
                         fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) =>
-                            const _ViewerMessage(
+                            _ViewerMessage(
                           icon: Icons.broken_image_outlined,
                           message: l10n.imageDisplayFailed,
                         ),
