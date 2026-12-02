@@ -134,3 +134,22 @@ A feature is done only when:
 - Integration coverage exists for critical user journeys.
 - Sensitive data handling and audit events are reviewed.
 - It does not imply title certification, legal determination or official record verification.
+
+## Document import and viewer standards
+
+- Use the native Android/iOS document picker. Do not request broad storage or media-library permission for ordinary PDF/image import.
+- Treat picker cancellation as a normal outcome.
+- Do not assume a provider URI or temporary path remains available after the picker session. Copy the selected file into app-managed private storage before asynchronous processing.
+- Stream large files to disk. Avoid unbounded in-memory reads.
+- Validate magic bytes, parser output, size, page count and decoded image dimensions. File extension and declared MIME type are untrusted hints.
+- Preserve original bytes immutably. Viewer rotation, OCR, correction and highlights must not modify the source.
+- Store rendered pages, thumbnails, OCR text and field extractions as separate derivatives with parent IDs, digests and generator versions.
+- Store source-field coordinates in a canonical unrotated page coordinate frame. Apply zoom, pan, fit and rotation only at display time.
+- If page mapping is unavailable or unreliable, do not draw an approximate highlight.
+- Keep raw OCR text, parsed values, user corrections and user-confirmed values distinct.
+- Do not log document names, page text, survey identifiers, owner names, addresses or file contents.
+- Do not automatically open embedded PDF attachments or external links.
+- Test malformed, corrupt, encrypted, oversized and decompression-heavy documents.
+- Ensure temporary import files are cleaned after cancellation, failure, app termination and successful transfer to managed storage.
+- The selected PDF engine must pass Android and iOS CI builds and the same synthetic fixture suite before release.
+
