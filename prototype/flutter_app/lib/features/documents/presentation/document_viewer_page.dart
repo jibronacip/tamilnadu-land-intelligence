@@ -81,7 +81,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
               }
               final file = File(snapshot.data!);
               if (artifact.mediaType == DocumentMediaType.pdf) {
-                return PdfViewer.file(file);
+                return PdfViewer.file(file.path);
               }
               return ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
