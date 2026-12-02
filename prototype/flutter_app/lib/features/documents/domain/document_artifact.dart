@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 enum DocumentMediaType { pdf, jpeg, png, webp }
 
 enum DocumentPageUnit { pdfPoint, imagePixel }
@@ -67,6 +69,36 @@ class DocumentArtifact {
   final DateTime importedAt;
   final DocumentIntegrityState integrityState;
   final DocumentLifecycleState lifecycleState;
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'caseId': caseId,
+        'originalFileName': originalFileName,
+        'mediaType': mediaType.name,
+        'byteLength': byteLength,
+        'sha256': sha256,
+        'relativeStoragePath': relativeStoragePath,
+        'importedAt': importedAt.toIso8601String(),
+        'integrityState': integrityState.name,
+        'lifecycleState': lifecycleState.name,
+      };
+
+  factory DocumentArtifact.fromJson(Map<String, dynamic> json) {
+    return DocumentArtifact(
+      id: json['id'] as String,
+      caseId: json['caseId'] as String,
+      originalFileName: json['originalFileName'] as String,
+      mediaType: DocumentMediaType.values.byName(json['mediaType'] as String),
+      byteLength: json['byteLength'] as int,
+      sha256: json['sha256'] as String,
+      relativeStoragePath: json['relativeStoragePath'] as String,
+      importedAt: DateTime.parse(json['importedAt'] as String),
+      integrityState: DocumentIntegrityState.values
+          .byName(json['integrityState'] as String),
+      lifecycleState: DocumentLifecycleState.values
+          .byName(json['lifecycleState'] as String),
+    );
+  }
 }
 
 /// A generated representation. It never replaces the original artifact.
