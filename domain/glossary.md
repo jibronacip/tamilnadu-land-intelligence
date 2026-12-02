@@ -14,7 +14,7 @@ Keep Tamil terms in the data model. Translations are explanatory labels, not rep
 | SRO | Sub-Registrar Office | Map by jurisdiction and transaction record |
 | Nanjai | Tamil land classification term commonly associated with wet land | Never infer current legal classification without the relevant record |
 | Punjai | Tamil land classification term commonly associated with dry land | Preserve source term and official classification |
-| Natham | Settlement/inhabited-area context in Tamil Nadu records | Ask whether natham-specific records/process apply |
+| Natham | Separate dwelling-site settlement and record context in Tamil Nadu; the exact classification and record set depend on settlement history and locality | Route to Natham-specific intake; distinguish Natham A-Register, Natham Chitta/Adangal, settlement/patta orders, and urban correlation records |
 | Poramboke | Government/public-use classification term used in revenue records | Do not equate label alone with final legal status; verify record and applicable law |
 | Survey number | Parcel identifier in a survey record | Store as text, not integer |
 | Subdivision | A parcel subdivision identifier | Store as structured text and preserve source formatting |
