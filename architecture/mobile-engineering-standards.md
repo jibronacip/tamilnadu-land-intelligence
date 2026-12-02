@@ -11,7 +11,8 @@ Flutter supports cross-platform compilation while retaining platform-specific em
 - Flutter package: prototype/flutter_app/.
 - Synthetic-data UI shell, theme tokens, four navigation destinations and navigation tests are present.
 - App bootstrap is wrapped in Riverpod ProviderScope. go_router uses a stateful indexed shell for the four primary destinations.
-- Workspace navigation and each primary screen are separated into presentation files. Shared components are isolated from page composition.\n- Documents are loaded through a domain repository interface and Riverpod FutureProvider. The current adapter is synthetic and replaceable; no network or persistent storage is connected.
+- Workspace navigation and each primary screen are separated into presentation files. Shared components are isolated from page composition.
+- English and Tamil ARB catalogs are configured with Flutter gen-l10n. The workspace shell is localized, and the user language preference is persisted through SharedPreferencesAsync.\n- Documents are loaded through a domain repository interface and Riverpod FutureProvider. The current adapter is synthetic and replaceable; no network or persistent storage is connected.
 - Android/ and ios/ runner projects are not committed yet.
 - The package has not yet been built or executed with the Flutter SDK.
 - Do not describe this as an installable Android/iOS application until runner projects, CI builds and device checks pass.
@@ -42,7 +43,16 @@ integration_test/
 
 Keep UI widgets thin. Screens must not call HTTP directly or contain legal decision rules. Put business rules in testable domain services. Use repository interfaces to isolate API, local persistence, file storage, map providers and future rendering engines.
 
-The initial stack is recorded in [ADR 0001](decisions/0001-flutter-state-and-routing.md): Riverpod for app-level state/dependency wiring, go_router for declarative routing, and local widget state for ephemeral presentation interactions. Current baseline: Flutter 3.50.1 stable, Dart 3.14.0, flutter_riverpod 3.5.0 and go_router 18.1.5. Keep direct dependency versions pinned and commit the generated pubspec.lock. Review package changelogs and platform support before upgrades.
+The initial stack is recorded in [ADR 0001](decisions/0001-flutter-state-and-routing.md): Riverpod for app-level state/dependency wiring, go_router for declarative routing, and local widget state for ephemeral presentation interactions. Current baseline: Flutter 3.50.1 stable, Dart 3.14.0, flutter_riverpod 3.5.0, go_router 18.1.5 and shared_preferences 2.5.6. Keep direct dependency versions pinned and commit the generated pubspec.lock. Review package changelogs and platform support before upgrades.
+
+## Localisation policy
+- English (`en`) and Tamil (`ta`) are supported from the first mobile release.
+- Keep user-facing copy in ARB catalogs. Do not add new hard-coded UI strings to feature widgets.
+- Use Flutter's generated localisation source under `lib/l10n/`; do not import the removed synthetic `flutter_gen` package.
+- Follow the system locale until the user selects an app language. Persist only the language code as a non-sensitive preference.
+- Use locale-aware date and number formatting. Preserve official identifiers, survey numbers, patta numbers, document reference strings and source text exactly as recorded. Do not localize or reformat legal identifiers.
+- Test Tamil glyph shaping, mixed Tamil/English strings, long text, text scaling, screen readers and narrow Android/iOS layouts before release.
+- Do not treat the current shell translation as complete app localisation. Every feature screen, validation message, notification and exported document needs reviewed translations.
 
 ## Platform policy
 - Generate and maintain Android and iOS runner projects from the same Flutter package.
