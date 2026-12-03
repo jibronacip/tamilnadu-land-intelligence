@@ -12,7 +12,11 @@ async function claimNextJob(pool) {
        FROM app.document_processing_outbox outbox
        JOIN app.document_versions version ON version.id = outbox.document_version_id
        WHERE outbox.event_type = 'scan_document'
-         AND outbox.status IN ('pending', 'failed')
+         AND (
+           outbox.status IN ('pending', 'failed')
+           OR (outbox.status = 'processing' AND
+               (outbox.locked_at IS NULL OR outbox.locked_at < now() - interval '10 minutes'))
+         )
          AND outbox.available_at <= now()
          AND outbox.attempt_count < $1
          AND version.lifecycle_status = 'quarantined'
@@ -27,12 +31,15 @@ async function claimNextJob(pool) {
     }
 
     const job = selected.rows[0];
-    await client.query(
+    const claimed = await client.query(
       `UPDATE app.document_processing_outbox
-       SET status = 'processing', attempt_count = attempt_count + 1, locked_at = now()
-       WHERE id = $1`,
+       SET status = 'processing', attempt_count = attempt_count + 1,
+           locked_at = now(), lease_token = gen_random_uuid()
+       WHERE id = $1
+       RETURNING lease_token`,
       [job.id]
     );
+    const leaseToken = claimed.rows[0].lease_token;
     await client.query(
       `UPDATE app.document_versions
        SET malware_scan_status = 'pending'
@@ -40,7 +47,7 @@ async function claimNextJob(pool) {
       [job.document_version_id]
     );
     await client.query("COMMIT");
-    return { ...job, attempt_count: job.attempt_count + 1 };
+    return { ...job, attempt_count: job.attempt_count + 1, lease_token: leaseToken };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
@@ -54,10 +61,10 @@ async function recordScanResult(pool, job, status) {
   try {
     await client.query("BEGIN");
     const current = await client.query(
-      "SELECT status FROM app.document_processing_outbox WHERE id = $1 FOR UPDATE",
+      "SELECT status, lease_token FROM app.document_processing_outbox WHERE id = $1 FOR UPDATE",
       [job.id]
     );
-    if (!current.rowCount || current.rows[0].status !== "processing") {
+    if (!current.rowCount || current.rows[0].status !== "processing" || current.rows[0].lease_token !== job.lease_token) {
       await client.query("ROLLBACK");
       return;
     }
@@ -72,9 +79,10 @@ async function recordScanResult(pool, job, status) {
     );
     await client.query(
       `UPDATE app.document_processing_outbox
-       SET status = 'completed', locked_at = NULL, completed_at = now(), last_error_code = NULL
-       WHERE id = $1`,
-      [job.id]
+       SET status = 'completed', locked_at = NULL, lease_token = NULL,
+           completed_at = now(), last_error_code = NULL
+       WHERE id = $1 AND lease_token = $2`,
+      [job.id, job.lease_token]
     );
     await client.query(
       `INSERT INTO app.audit_events
@@ -101,6 +109,14 @@ async function recordScanFailure(pool, job, error) {
 
   try {
     await client.query("BEGIN");
+    const current = await client.query(
+      "SELECT status, lease_token FROM app.document_processing_outbox WHERE id = $1 FOR UPDATE",
+      [job.id]
+    );
+    if (!current.rowCount || current.rows[0].status !== "processing" || current.rows[0].lease_token !== job.lease_token) {
+      await client.query("ROLLBACK");
+      return;
+    }
     await client.query(
       `UPDATE app.document_versions
        SET malware_scan_status = 'error', lifecycle_status = 'quarantined'
@@ -109,10 +125,10 @@ async function recordScanFailure(pool, job, error) {
     );
     await client.query(
       `UPDATE app.document_processing_outbox
-       SET status = 'failed', locked_at = NULL, last_error_code = $2,
+       SET status = 'failed', locked_at = NULL, lease_token = NULL, last_error_code = $2,
            available_at = now() + ($3 * interval '1 second')
-       WHERE id = $1 AND status = 'processing'`,
-      [job.id, errorCode, delaySeconds]
+       WHERE id = $1 AND status = 'processing' AND lease_token = $4`,
+      [job.id, errorCode, delaySeconds, job.lease_token]
     );
     await client.query(
       `INSERT INTO app.audit_events
