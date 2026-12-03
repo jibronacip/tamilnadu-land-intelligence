@@ -17,7 +17,6 @@ sample-private-data/
 *.sqlite
 *.db
 *.dump
-*.sql
 
 # Runtime and build output
 node_modules/
