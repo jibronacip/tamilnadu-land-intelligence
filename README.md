@@ -6,7 +6,7 @@ The platform helps citizens understand land records, compare property documents,
 
 ## Project status
 
-Early product-definition and domain-research stage. The repository contains the product vision, master prompt, requirements, domain taxonomy, official-source register, scenario templates, workflows, architecture, security controls, and MVP plan. Technical choices remain provisional until validated through an end-to-end MVP.
+Early product-definition and domain-research stage. The repository contains the product vision, master prompt, requirements, domain taxonomy, official-source register, scenario templates, workflows, architecture, security controls, MVP plan, a Flutter UI prototype and an initial Node.js/PostgreSQL backend foundation. Core citizen workflows are not yet connected end to end.
 
 ## Core principles
 
@@ -42,7 +42,7 @@ Early product-definition and domain-research stage. The repository contains the 
 | `scenarios/` | Scenario catalogue, template, and real-world examples |
 | `workflows/` | Citizen investigation, document review, and patta-transfer guidance |
 | `architecture/` | System, data, AI, API, and decision records |
-| `implementation/` | MVP plan, test plan, and security checklist |
+| `implementation/` | MVP plan, test plan, and security checklist |\n| `backend/` | Node.js API foundation, PostgreSQL migrations and backend tests |\n| `compose.yaml` | Local PostgreSQL development service |
 | `CONTRIBUTING.md` | Contribution and data-handling rules |
 | `.gitignore` | Excludes local data, secrets, and build artefacts |
 
