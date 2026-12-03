@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:tamilnadu_land_intelligence/features/documents/data/image_page_renderer.dart';
@@ -26,6 +27,7 @@ void main() {
   });
 
   DocumentArtifact artifact({
+    required List<int> bytes,
     DocumentMediaType mediaType = DocumentMediaType.png,
   }) =>
       DocumentArtifact(
@@ -33,8 +35,8 @@ void main() {
         caseId: 'synthetic-case',
         originalFileName: 'synthetic-source.png',
         mediaType: mediaType,
-        byteLength: 1024,
-        sha256: 'b' * 64,
+        byteLength: bytes.length,
+        sha256: sha256.convert(bytes).toString(),
         relativeStoragePath: 'documents/${'a' * 32}/original.png',
         importedAt: DateTime.utc(2026, 12, 3),
         integrityState: DocumentIntegrityState.verified,
@@ -53,7 +55,7 @@ void main() {
     final originalBytes = await sourceFile.readAsBytes();
 
     final result = await renderer.render(
-      artifact: artifact(),
+      artifact: artifact(bytes: originalBytes),
       originalPath: sourceFile.path,
     );
 
@@ -73,7 +75,10 @@ void main() {
 
     await expectLater(
       renderer.render(
-        artifact: artifact(mediaType: DocumentMediaType.pdf),
+        artifact: artifact(
+          bytes: await sourceFile.readAsBytes(),
+          mediaType: DocumentMediaType.pdf,
+        ),
         originalPath: sourceFile.path,
       ),
       throwsA(
@@ -111,7 +116,7 @@ void main() {
     final renderer = ImagePageRenderer();
     await expectLater(
       renderer.render(
-        artifact: artifact(),
+        artifact: artifact(bytes: await corrupt.readAsBytes()),
         originalPath: corrupt.path,
       ),
       throwsA(isA<ImagePageRenderFailure>()),
