@@ -11,6 +11,7 @@ import { createParcelRouter } from "./routes/parcels.js";
 import { createIdentifierCorrelationRouter } from "./routes/identifier-correlations.js";
 import { createDocumentRouter } from "./routes/documents.js";
 import { createDocumentDownloadRouter } from "./routes/document-downloads.js";
+import { createDocumentDeletionRouter } from "./routes/document-deletions.js";
 
 export function createApp({ config, pool, logger, storage = null, authenticate = createOidcAuthentication({ config, pool }) }) {
   const app = express();
@@ -66,6 +67,7 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
   }));
 
   app.use("/api/v1/cases/:caseId/documents", authenticate, createDocumentDownloadRouter({ pool, storage }));
+  app.use("/api/v1/cases/:caseId/documents", authenticate, createDocumentDeletionRouter({ pool }));
   app.use("/api/v1/cases/:caseId/documents", authenticate, createDocumentRouter({ pool, storage }));
   app.use("/api/v1/cases/:caseId/identifier-correlations", authenticate, createIdentifierCorrelationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
