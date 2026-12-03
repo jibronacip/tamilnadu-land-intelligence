@@ -4,24 +4,45 @@ import pino from "pino";
 import request from "supertest";
 import { createApp } from "../src/app.js";
 
-const config = {
-  corsOrigins: ["http://localhost:3000"],
-  oidc: null
-};
+const config = { corsOrigins: ["http://localhost:3000"], oidc: null };
 const logger = pino({ level: "silent" });
+const principal = {
+  userId: "6b8c18c0-7b9e-4c1b-8f14-9d67a4d8a8a1",
+  preferredLanguage: "en"
+};
+const authenticate = (req, _res, next) => {
+  req.auth = principal;
+  next();
+};
 
 function appWith(pool) {
-  return createApp({ config, pool, logger });
+  return createApp({ config, pool, logger, authenticate });
 }
 
-test("case routes are unavailable when OIDC is not configured", async () => {
-  const response = await request(appWith({ query: async () => ({ rows: [] }) }))
-    .get("/api/v1/cases");
-  assert.equal(response.status, 503);
-  assert.equal(response.body.error.code, "AUTHENTICATION_NOT_CONFIGURED");
+test("case listing is scoped to the authenticated user's memberships", async () => {
+  let query;
+  const pool = {
+    query: async (...args) => {
+      query = args;
+      return { rows: [{ id: "case-id", title: "My land", role: "owner" }] };
+    }
+  };
+  const response = await request(appWith(pool)).get("/api/v1/cases");
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data[0].title, "My land");
+  assert.equal(query[1][0], principal.userId);
+  assert.match(query[0], /cm\.user_id = \$1/);
 });
 
-test("case creation rejects unknown fields before opening a database transaction", async () => {
+test("case detail returns not found when the user is not a member", async () => {
+  const pool = { query: async () => ({ rows: [], rowCount: 0 }) };
+  const response = await request(appWith(pool))
+    .get("/api/v1/cases/6b8c18c0-7b9e-4c1b-8f14-9d67a4d8a8a1");
+  assert.equal(response.status, 404);
+  assert.equal(response.body.error.code, "NOT_FOUND");
+});
+
+test("case creation validates input before opening a database transaction", async () => {
   const pool = {
     connect: async () => {
       throw new Error("Database must not be reached for invalid input");
@@ -29,12 +50,51 @@ test("case creation rejects unknown fields before opening a database transaction
   };
   const response = await request(appWith(pool))
     .post("/api/v1/cases")
-    .send({ title: "My land", isAdmin: true });
-  assert.equal(response.status, 503);
+    .send({ title: "My land", unexpected: true });
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error.code, "VALIDATION_ERROR");
 });
 
-test("case listing requires authentication", async () => {
-  const response = await request(appWith({ query: async () => ({ rows: [] }) }))
-    .get("/api/v1/cases");
+test("case creation commits case, owner membership and audit event atomically", async () => {
+  const statements = [];
+  const client = {
+    query: async (sql, values = []) => {
+      statements.push({ sql, values });
+      if (sql.includes("INSERT INTO app.cases")) {
+        return { rows: [{
+          id: "case-123",
+          title: "Gingee land",
+          goalCode: null,
+          goalDescription: null,
+          preferredLanguage: "ta",
+          status: "active",
+          createdAt: "2026-12-03T00:00:00Z",
+          updatedAt: "2026-12-03T00:00:00Z"
+        }] };
+      }
+      return { rows: [], rowCount: 1 };
+    },
+    release: () => {}
+  };
+  const pool = { connect: async () => client };
+  const response = await request(appWith(pool))
+    .post("/api/v1/cases")
+    .send({ title: "Gingee land", preferredLanguage: "ta" });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.data.role, "owner");
+  assert.deepEqual(statements.map((entry) => entry.sql.trim().split(/\s+/)[0]), [
+    "BEGIN", "INSERT", "INSERT", "INSERT", "COMMIT"
+  ]);
+  assert.equal(statements[2].values[1], principal.userId);
+});
+
+test("case routes fail closed when OIDC is not configured", async () => {
+  const response = await request(createApp({
+    config,
+    pool: { query: async () => ({ rows: [] }) },
+    logger
+  })).get("/api/v1/cases");
   assert.equal(response.status, 503);
+  assert.equal(response.body.error.code, "AUTHENTICATION_NOT_CONFIGURED");
 });
