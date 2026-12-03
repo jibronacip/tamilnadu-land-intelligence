@@ -5,8 +5,10 @@ import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import pinoHttp from "pino-http";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { createOidcAuthentication } from "./auth/oidc.js";
+import { createCaseRouter } from "./routes/cases.js";
 
-export function createApp({ config, pool, logger }) {
+export function createApp({ config, pool, logger, authenticate = createOidcAuthentication({ config, pool }) }) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -58,6 +60,8 @@ export function createApp({ config, pool, logger }) {
     standardHeaders: "draft-8",
     legacyHeaders: false
   }));
+
+  app.use("/api/v1/cases", authenticate, createCaseRouter({ pool }));
 
   app.get("/api/v1", (_request, response) => {
     response.status(200).json({
