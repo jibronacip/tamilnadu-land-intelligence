@@ -32,3 +32,19 @@ test("private filesystem storage rejects traversal and absolute keys", async () 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("exclusive object creation never deletes an existing object on key collision", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "tli-storage-"));
+  try {
+    const storage = createLocalPrivateStorage({ root });
+    const original = Buffer.from("original object");
+    await storage.putStream("quarantine/collision", Readable.from(original));
+    await assert.rejects(
+      storage.putStream("quarantine/collision", Readable.from(Buffer.from("replacement"))),
+      /EEXIST/
+    );
+    assert.deepEqual(await readFile(path.join(root, "quarantine/collision")), original);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
