@@ -8,7 +8,7 @@ async function claimNextJob(pool) {
     await client.query("BEGIN");
     const selected = await client.query(
       `SELECT job.id, job.case_id, job.document_version_id, job.private_storage_key,
-              job.derivative_storage_keys, job.attempt_count, version.document_id
+              job.derivative_storage_keys, job.attempt_count, job.requested_by, version.document_id
        FROM app.document_deletion_jobs job
        JOIN app.document_versions version ON version.id = job.document_version_id
        WHERE (
@@ -123,9 +123,9 @@ async function completeDeletion(pool, job) {
     );
     await client.query(
       `INSERT INTO app.audit_events
-         (case_id, requested_by, action_code, target_type, target_id, safe_metadata)
+         (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
        VALUES ($1,$2,'document.deleted','document_version',$3,$4::jsonb)`,
-      [job.case_id, null, job.document_version_id,
+      [job.case_id, job.requested_by, job.document_version_id,
         JSON.stringify({ sourceObjectRemoved: true, derivativeCount: job.derivative_storage_keys.length })]
     );
     await client.query(
