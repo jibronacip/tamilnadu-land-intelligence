@@ -1,6 +1,6 @@
 # Backend Foundation
 
-Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints, plus a development-only private filesystem upload adapter. A real identity provider is not selected or configured. Malware scanning, production object storage, OCR workers and cloud deployment are not implemented.
+Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints, private streamed uploads, S3-compatible storage adapter, authorized clean-document downloads and ClamAV scan worker. No identity provider or production object-storage account is selected or configured. Real S3 and ClamAV integrations, deletion lifecycle, OCR workers and cloud deployment remain unverified.
 
 ## Prerequisites
 
@@ -64,8 +64,9 @@ The backend validates its configuration at startup. See `.env.example` for the f
 - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: PostgreSQL connection.
 - `DB_SSL`: enable TLS with certificate verification. Do not disable TLS for a remote production database.
 - `CORS_ORIGINS`: comma-separated browser origins allowed by the API.
-- `DOCUMENT_STORAGE_PROVIDER`: `disabled` or `local`. The local adapter is development-only. Production startup rejects local storage.
+- `DOCUMENT_STORAGE_PROVIDER`: `disabled`, `local` or `s3`. Local is development-only. Production rejects local storage.
 - `DOCUMENT_STORAGE_ROOT`: private local filesystem root. Keep it outside public/static directories and outside source control.
+- `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`: explicit S3-compatible endpoint and credentials. Production endpoints must use HTTPS. Store credentials in a secret manager, not source control. The bucket must have public access blocked and encryption at rest enabled.
 - `DOCUMENT_SCANNER_PROVIDER`: `disabled` or `clamav`. Keep it disabled until a trusted ClamAV daemon is reachable.
 - `CLAMAV_HOST`, `CLAMAV_PORT`: trusted ClamAV daemon TCP endpoint. Configure its stream limit to at least 50 MiB.
 - `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.
@@ -92,9 +93,10 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 - `POST /api/v1/cases/:caseId/parcels/:parcelId/identifiers` appends an identifier. `POST /api/v1/cases/:caseId/parcels/:parcelId/identifiers/:identifierId/reviews` appends a human confirmation, correction, rejection or unreadable event. Corrections never overwrite the original identifier.
 - `GET /api/v1/cases/:caseId/identifier-correlations` lists evidence relationships. `POST /api/v1/cases/:caseId/identifier-correlations` proposes a relationship between two identifiers in the same case. `POST /api/v1/cases/:caseId/identifier-correlations/:correlationId/reviews` records an accepted, rejected or needs-more-evidence decision. Only owner/editor roles propose links; owner/editor/reviewer roles review them. Acceptance requires an official reference or source document.
 - `POST /api/v1/cases/:caseId/documents` reserves a 30-minute idempotent upload session. `PUT /api/v1/cases/:caseId/documents/:uploadId/content` streams raw bytes as `application/octet-stream`. `GET /api/v1/cases/:caseId/documents` lists metadata for case members.
-- Uploads accept PDF, JPEG and PNG only, enforce 50 MiB using streamed bytes, validate signatures and SHA-256, and write to a private quarantine location. Successful receipt creates a pending scan outbox event. No download route exists, and pending files are never served.
-- `npm run worker:documents` starts the document scan worker. It requires `DOCUMENT_SCANNER_PROVIDER=clamav` and a configured private storage adapter. The worker claims outbox jobs with `SKIP LOCKED` and unique lease tokens, recovers claims left processing for over 10 minutes, streams quarantined files to ClamAV, marks clean files available, rejects infected files, and retries scanner failures with bounded backoff. The worker currently supports the local filesystem adapter only.
-- The local filesystem adapter is for development only. A production S3-compatible adapter and malware-scanning worker are not implemented. Do not send real property documents to this service.
+- `GET /api/v1/cases/:caseId/documents/:documentVersionId/content` streams a document only when the caller is a case member and the version is both malware-clean and available. Downloads use attachment disposition, no-store caching and metadata-only audit events.
+- Uploads accept PDF, JPEG and PNG only, enforce 50 MiB using streamed bytes, validate signatures and SHA-256, and write to a private quarantine location. Successful receipt creates a pending scan outbox event. Quarantined, pending, rejected and failed-scan documents are never downloadable.
+- `DOCUMENT_STORAGE_PROVIDER=s3` enables the S3-compatible adapter for upload, scan and download. The adapter uses streaming multipart upload and does not create public URLs. Configure a private bucket, public-access blocking, encryption at rest, HTTPS, least-privilege credentials and lifecycle/backup policies before use. No real provider account has been connected or tested.
+- `npm run worker:documents` starts the document scan worker. It requires `DOCUMENT_SCANNER_PROVIDER=clamav` and a configured private storage adapter. The worker claims outbox jobs with `SKIP LOCKED` and unique lease tokens, recovers claims left processing for over 10 minutes, streams quarantined files to ClamAV, marks clean files available, rejects infected files, and retries scanner failures with bounded backoff. Both local and S3-compatible adapters are wired into the worker. A real ClamAV daemon has not been connected.
 - The health endpoints are operational checks, not proof of application-level readiness for a production launch.
 - Database connectivity uses a bounded connection pool and query timeout.
 - HTTP security headers, JSON body limits, CORS allow-listing, basic rate limiting and redacted request logging are enabled.
@@ -130,7 +132,7 @@ Key rules:
 
 1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
 2. Add source-document attachment and richer provenance for identifier review and correlation records.
-3. Add a production private object-storage adapter and deletion/orphan cleanup lifecycle. The ClamAV scan worker is implemented for the local adapter, but still needs integration and operational hardening.
+3. Complete deletion and orphan-object cleanup lifecycle, then run integration tests against a real private S3-compatible bucket and ClamAV daemon.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
 6. Connect the Flutter client only after identity, authorization, storage and deletion controls pass review.
