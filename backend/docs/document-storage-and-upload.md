@@ -1,0 +1,111 @@
+# Private Document Storage and Upload Design
+
+Status: design decision for the next backend implementation slice. This document does not claim that upload or object storage is implemented.
+
+## Goals
+
+- Keep original property documents private and immutable.
+- Accept only supported document formats within the existing 50 MiB limit.
+- Verify file signatures, actual byte count and SHA-256. Never trust the filename or client MIME type.
+- Keep every new upload quarantined until malware scanning succeeds.
+- Authorize every operation against the case membership and role.
+- Keep object keys, bucket names and storage URLs out of API responses and logs.
+- Support local development and production object storage through one provider-neutral interface.
+- Preserve enough metadata to explain where a document came from and which case it belongs to.
+
+## Storage decision
+
+Use an S3-compatible object-storage contract behind an application-owned adapter. Do not bind the domain model to AWS, MinIO or another vendor.
+
+- Production bucket/container must be private, encrypted at rest and configured with public access blocked.
+- Local development may use a private S3-compatible service in Docker after the adapter and integration tests exist.
+- Store only opaque random object keys in PostgreSQL. Never derive keys from a person's name, survey number, patta number, original filename or other personal data.
+- Keep originals in a quarantine namespace. Keep page renders and other derivatives in a separate namespace with separate lifecycle rules.
+- Do not issue public object URLs. Downloads must pass through an authenticated, case-authorized API or a short-lived URL issued only after authorization.
+- Never log signed URLs, authorization headers, document contents or OCR text.
+
+The adapter contract should expose streaming put, head/stat, streaming get, copy/promote, and delete operations. It must return provider-neutral metadata and must not expose SDK response objects to route handlers.
+
+## Upload protocol
+
+Use a server-mediated streaming upload for the first implementation. It avoids exposing storage credentials or signing authority to mobile clients and allows the API to enforce size, hash and signature checks while bytes enter private quarantine storage.
+
+1. Client requests an upload for a case with an idempotency key, original filename, declared media type and expected size.
+2. API authenticates the OIDC principal and verifies owner/editor membership. It validates the filename as display metadata only, validates the declared type against the allowlist and checks the declared size against 1 byte to 50 MiB.
+3. API creates a document/version reservation with a random opaque storage key and a quarantined/pending scan state. A reservation is not a usable document.
+4. Client streams bytes to the upload endpoint. API counts actual bytes, computes SHA-256, captures a small signature prefix, rejects a mismatch or size overflow, and streams to private quarantine storage. Do not buffer the full file in memory.
+5. API verifies the stored object's size and checksum metadata before marking the upload as received. If storage or database work fails, compensate by deleting the orphan object or mark the reservation for cleanup. Never report success while bytes are missing.
+6. A durable background job scans the quarantined object. Until a clean result is committed, download and document processing endpoints must deny access.
+7. A clean scan transitions the version to available. A rejected or errored scan remains unavailable. Scanner outages fail closed and require retry or operator review.
+8. Later edits create a new document version and a new object key. Never overwrite an original object.
+
+## Initial allowlist and signature checks
+
+Initial formats:
+- PDF: %PDF-
+- JPEG: FF D8 FF
+- PNG: 89 50 4E 47 0D 0A 1A 0A
+
+Do not accept SVG, HTML, XML, ZIP, office macro formats, executable files or arbitrary binary data in the first upload release. Add TIFF only after the image-processing pipeline and decompression limits are tested.
+
+The extension is display metadata, not evidence of file type. A file must pass both the media-type allowlist and signature check. The server records its detected type. Do not silently relabel a mismatch.
+
+## API boundary
+
+Planned endpoints:
+- POST /api/v1/cases/:caseId/documents: reserve a document version and return an upload session identifier.
+- PUT /api/v1/cases/:caseId/documents/:documentId/versions/:versionId/content: stream bytes into quarantine.
+- GET /api/v1/cases/:caseId/documents: list safe document metadata for case members.
+- GET /api/v1/cases/:caseId/documents/:documentId/versions/:versionId/content: authorize and stream only clean, available content.
+- A protected internal worker callback/job consumer records scan outcomes. It is not a public unauthenticated endpoint.
+
+Owner/editor roles may upload. Case members may list and download clean documents. Viewers and reviewers remain read-only for upload. All endpoints return 404 for a case/document outside the caller's membership scope.
+
+## Database and consistency
+
+The existing documents and document_versions tables already hold case ownership, version number, filename, detected media type, byte size, SHA-256, private storage key, malware scan status and lifecycle status.
+
+Before implementation, add:
+- An idempotency record scoped to case, user and key, with a unique constraint and request fingerprint.
+- Upload reservation expiry and explicit upload-received state, so abandoned reservations cannot be mistaken for completed files.
+- A durable scan-job/outbox record written in the same transaction as the transition to received.
+- A cleanup queue for storage objects left behind by failed database commits or deletion requests.
+
+Use explicit state transitions. At minimum: reserved -> receiving -> quarantined/pending scan -> clean/available, or rejected/error. No client input may set scan or lifecycle status.
+
+## Failure handling
+
+- Enforce declared and actual size limits.
+- Abort the storage stream immediately on overflow, disconnect or signature rejection.
+- Clean up partial multipart uploads and incomplete objects.
+- Use idempotency keys to prevent accidental duplicate reservations after network retries.
+- Reconcile stale reservations and orphan objects with a scheduled cleanup worker.
+- Never make a database row available before object verification and a clean scan.
+- Keep original files immutable. A correction or re-upload creates a new version.
+- Record metadata-only audit events for reservation, upload completion, rejection, scan result, download and deletion.
+- Deletion must propagate to originals, derivatives, OCR, comparisons, exports, caches and scheduled jobs. Database cascades alone do not delete object bytes.
+
+## Required tests before enabling citizen uploads
+
+- Authentication disabled: upload routes fail closed.
+- Non-member: cannot reserve, upload, list or download.
+- Viewer/reviewer: cannot reserve or upload.
+- Owner/editor: permitted to reserve and upload.
+- Reject invalid declared type, invalid signature, mismatched signature and unsupported extension.
+- Enforce 50 MiB based on actual streamed bytes, not only Content-Length.
+- Verify SHA-256 against stored object bytes.
+- Simulate client disconnect, storage failure, database failure and scanner outage.
+- Verify incomplete or unscanned objects are never downloadable or processable.
+- Verify idempotent retries do not create duplicate document versions.
+- Verify no storage key, signed URL, token or document content appears in logs or API responses.
+- Verify download authorization and deletion propagation.
+
+## Release gates
+
+Do not connect the Flutter upload UI or accept real citizen records until:
+- A real OIDC provider has been selected and tested.
+- The private storage adapter passes integration tests.
+- Malware scanning and durable retries work.
+- Upload/download authorization tests pass.
+- Deletion and orphan cleanup are implemented and tested.
+- Backup, restore and incident-response procedures are documented.
