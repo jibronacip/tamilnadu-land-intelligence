@@ -1,0 +1,32 @@
+{
+  "name": "@tamilnadu-land-intelligence/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API foundation for Tamil Nadu Land Intelligence",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:migrate": "node scripts/migrate.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "check": "node --check src/server.js && node --check src/app.js && node --test"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.3",
+    "pino": "^9.9.4",
+    "pino-http": "^10.5.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}
