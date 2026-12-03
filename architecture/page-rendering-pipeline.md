@@ -14,6 +14,7 @@ The source PDF remains immutable. A rendered page is a derivative with a parent 
 Flutter files:
 - `lib/features/documents/domain/page_render_plan.dart`
 - `lib/features/documents/data/pdfrx_page_renderer.dart`
+- `lib/features/documents/data/image_page_renderer.dart`
 - `lib/features/documents/domain/rendered_page_derivative.dart`
 - `lib/features/documents/domain/rendered_page_repository.dart`
 - `lib/features/documents/data/local_rendered_page_repository.dart`
@@ -77,7 +78,7 @@ Rendered pages are stored below app-private application-support storage:
 
 Each PNG has a JSON sidecar. The repository:
 - accepts only known opaque artifact IDs,
-- validates PNG signature, dimensions and coordinate-frame version,
+- validates the PNG signature and coordinate-frame version, and records source/output dimensions,
 - caps encoded output size,
 - writes temporary files and atomically renames them,
 - stores SHA-256 and byte length,
@@ -103,7 +104,7 @@ App-private storage is not application-level encryption. Do not enable cloud syn
 4. Invalid, corrupt, encrypted and oversized PDFs fail with safe typed errors.
 5. JPEG, PNG and WebP fixtures with EXIF orientations 1 through 8 render with correct orientation and bounded dimensions.
 6. Corrupt images, source digest mismatches and oversized files fail without changing original bytes.
-5. Repeated rendering creates independent derivatives without changing original bytes or digest.
-6. Derivative digest mismatch prevents opening the cached page.
-7. Delete removes derivatives for the selected artifact only.
-8. Android and iOS builds, tests and memory profiling pass before release.
+7. Repeated rendering creates independent derivatives without changing original bytes or digest.
+8. Derivative digest mismatch prevents opening the cached page.
+9. Delete removes derivatives for the selected artifact only.
+10. Android and iOS builds, tests and memory profiling pass before release.
