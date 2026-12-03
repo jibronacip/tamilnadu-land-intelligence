@@ -12,6 +12,7 @@ credentials/
 *-dump.sql
 *.backup
 uploads/
+.private-storage/
 documents/
 sample-private-data/
 *.sqlite
