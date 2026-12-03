@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring and authorized clean-document download route exist. No real S3-compatible service or ClamAV daemon has been connected. Deletion and orphan cleanup remain unimplemented.
+Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Orphan reconciliation and case-wide deletion remain unimplemented.
 
 ## Goals
 
