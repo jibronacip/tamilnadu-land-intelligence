@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { Transform } from "node:stream";
 import { createWriteStream } from "node:fs";
 import { chmod, mkdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
@@ -25,13 +27,20 @@ export function createLocalPrivateStorage({ root }) {
       await mkdir(resolvedRoot, { recursive: true, mode: 0o700 });
       await chmod(resolvedRoot, 0o700);
       await mkdir(path.dirname(destination), { recursive: true, mode: 0o700 });
+      const hash = createHash("sha256");
+      const verifier = new Transform({
+        transform(chunk, _encoding, callback) {
+          hash.update(chunk);
+          callback(null, chunk);
+        }
+      });
       try {
-        await pipeline(readable, createWriteStream(destination, {
+        await pipeline(readable, verifier, createWriteStream(destination, {
           flags: "wx",
           mode: 0o600
         }));
         const details = await stat(destination);
-        return Object.freeze({ byteSize: details.size });
+        return Object.freeze({ byteSize: details.size, sha256: hash.digest("hex") });
       } catch (error) {
         await rm(destination, { force: true }).catch(() => {});
         throw error;
