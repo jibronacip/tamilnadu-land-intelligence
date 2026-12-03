@@ -270,6 +270,9 @@ export function createDocumentRouter({ pool, storage }) {
       expectedBytes: Number(session.expected_byte_size),
       declaredMediaType: session.declared_media_type
     });
+    // The request may finish before the storage adapter completes its directory setup.
+    // Attach an error listener now; the adapter's pipeline still receives and propagates it.
+    verifier.stream.on("error", () => {});
     try {
       const storagePromise = storage.putStream(session.private_storage_key, verifier.stream);
       storagePromise.catch(() => {});
