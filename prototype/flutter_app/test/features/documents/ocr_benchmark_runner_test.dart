@@ -171,7 +171,7 @@ void main() {
     final run = await runner.run(
       artifact: artifact,
       pageNumber: 2,
-      renderPage: (_, __) async => derivative,
+      renderPage: (_, _) async => derivative,
     );
 
     expect(run.outcomes[0].failureCode, 'engine_execution_failed');
@@ -188,7 +188,7 @@ void main() {
       runner.run(
         artifact: artifact,
         pageNumber: 2,
-        renderPage: (_, __) async => RenderedPageDerivative(
+        renderPage: (_, _) async => RenderedPageDerivative(
           id: derivative.id,
           artifactId: 'e' * 32,
           pageNumber: 2,
