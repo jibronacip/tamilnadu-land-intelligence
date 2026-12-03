@@ -62,6 +62,7 @@ Not yet implemented:
 - Production S3-compatible storage adapter and worker integration.
 - Deletion and orphan-object cleanup workers.
 - Operational monitoring and alerting for scanner backlog, retry exhaustion and scan latency.
+- A production S3-compatible storage adapter and worker storage integration.
 
 Owner/editor roles may upload. Case members may list metadata. Reviewers and viewers cannot upload. All endpoints return 404 for a case outside the caller's membership scope.
 
