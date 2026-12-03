@@ -63,3 +63,43 @@ test("configuration accepts an explicit ClamAV endpoint", () => {
   assert.equal(config.scanner.provider, "clamav");
   assert.equal(config.scanner.port, 3311);
 });
+
+
+test("configuration accepts provider-neutral S3-compatible storage", () => {
+  const config = loadConfig({
+    ...base,
+    DOCUMENT_STORAGE_PROVIDER: "s3",
+    S3_ENDPOINT: "http://127.0.0.1:9000",
+    S3_REGION: "us-east-1",
+    S3_BUCKET: "land-records",
+    S3_ACCESS_KEY_ID: "test-access",
+    S3_SECRET_ACCESS_KEY: "test-secret",
+    S3_FORCE_PATH_STYLE: "true"
+  });
+  assert.equal(config.storage.provider, "s3");
+  assert.equal(config.storage.endpoint, "http://127.0.0.1:9000");
+  assert.equal(config.storage.bucket, "land-records");
+  assert.equal(config.storage.forcePathStyle, true);
+});
+
+test("configuration rejects incomplete S3 storage settings", () => {
+  assert.throws(
+    () => loadConfig({ ...base, DOCUMENT_STORAGE_PROVIDER: "s3" }),
+    /required when S3 storage is enabled/
+  );
+});
+
+test("production S3 storage requires HTTPS", () => {
+  assert.throws(
+    () => loadConfig({
+      ...base,
+      NODE_ENV: "production",
+      DOCUMENT_STORAGE_PROVIDER: "s3",
+      S3_ENDPOINT: "http://storage.example.com",
+      S3_BUCKET: "land-records",
+      S3_ACCESS_KEY_ID: "test-access",
+      S3_SECRET_ACCESS_KEY: "test-secret"
+    }),
+    /must use HTTPS/
+  );
+});
