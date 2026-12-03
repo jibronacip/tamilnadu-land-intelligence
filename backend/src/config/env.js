@@ -13,6 +13,9 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
   DOCUMENT_STORAGE_PROVIDER: z.enum(["disabled", "local"]).default("disabled"),
   DOCUMENT_STORAGE_ROOT: z.string().min(1).default("./.private-storage"),
+  DOCUMENT_SCANNER_PROVIDER: z.enum(["disabled", "clamav"]).default("disabled"),
+  CLAMAV_HOST: z.string().min(1).default("127.0.0.1"),
+  CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional())
@@ -61,6 +64,7 @@ export function loadConfig(source = process.env) {
         })
       : null,
     storage: Object.freeze({ provider: value.DOCUMENT_STORAGE_PROVIDER, root: value.DOCUMENT_STORAGE_ROOT }),
+    scanner: Object.freeze({ provider: value.DOCUMENT_SCANNER_PROVIDER, host: value.CLAMAV_HOST, port: value.CLAMAV_PORT }),
     corsOrigins: Object.freeze(
       value.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
     )
