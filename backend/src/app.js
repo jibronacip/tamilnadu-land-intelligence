@@ -7,6 +7,7 @@ import pinoHttp from "pino-http";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { createOidcAuthentication } from "./auth/oidc.js";
 import { createCaseRouter } from "./routes/cases.js";
+import { createParcelRouter } from "./routes/parcels.js";
 
 export function createApp({ config, pool, logger, authenticate = createOidcAuthentication({ config, pool }) }) {
   const app = express();
@@ -62,6 +63,7 @@ export function createApp({ config, pool, logger, authenticate = createOidcAuthe
   }));
 
   app.use("/api/v1/cases", authenticate, createCaseRouter({ pool }));
+  app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
 
   app.get("/api/v1", (_request, response) => {
     response.status(200).json({
