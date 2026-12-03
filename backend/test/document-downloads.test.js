@@ -45,7 +45,7 @@ test("download streams only an authorized clean document as an attachment", asyn
   });
   const response = await request(app).get(`/api/v1/cases/${caseId}/documents/${versionId}/content`);
   assert.equal(response.status, 200);
-  assert.equal(response.text, "private");
+  assert.equal(response.body.toString(), "private");
   assert.equal(openedKey, "quarantine/opaque-key");
   assert.equal(response.headers["content-type"], "application/octet-stream");
   assert.match(response.headers["content-disposition"], /attachment/);
