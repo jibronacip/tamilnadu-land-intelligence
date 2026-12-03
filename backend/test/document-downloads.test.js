@@ -11,9 +11,12 @@ const versionId = "b7c1e5b6-9f4e-4e3a-9b83-fc13d5f0a8c1";
 function makeApp({ rows, storage }) {
   const pool = {
     async query(sql) {
-      assert.match(sql, /malware_scan_status = 'clean'/);
-      assert.match(sql, /lifecycle_status = 'available'/);
-      return { rowCount: rows.length, rows };
+      if (sql.includes("SELECT dv.private_storage_key")) {
+        assert.match(sql, /malware_scan_status = 'clean'/);
+        assert.match(sql, /lifecycle_status = 'available'/);
+        return { rowCount: rows.length, rows };
+      }
+      return { rowCount: 1, rows: [] };
     }
   };
   return createApp({
