@@ -15,14 +15,6 @@ export function createApp({ config, pool, logger }) {
     logger,
     genReqId: () => randomUUID(),
     customProps: (request) => ({ requestId: request.id }),
-    redact: {
-      paths: [
-        "req.headers.authorization",
-        "req.headers.cookie",
-        "req.headers['x-api-key']"
-      ],
-      censor: "[REDACTED]"
-    },
     autoLogging: {
       ignore: (request) => request.url?.startsWith("/health/") ?? false
     }
@@ -42,12 +34,10 @@ export function createApp({ config, pool, logger }) {
   }));
 
   app.use(express.json({ limit: "32kb", strict: true }));
-  app.use(rateLimit({
-    windowMs: 60_000,
-    limit: 100,
-    standardHeaders: "draft-8",
-    legacyHeaders: false
-  }));
+  app.use((request, response, next) => {
+    response.setHeader("X-Request-Id", request.id);
+    next();
+  });
 
   app.get("/health/live", (_request, response) => {
     response.status(200).json({ status: "alive" });
@@ -61,6 +51,13 @@ export function createApp({ config, pool, logger }) {
       response.status(503).json({ status: "not_ready", dependencies: { database: "unavailable" } });
     }
   });
+
+  app.use("/api", rateLimit({
+    windowMs: 60_000,
+    limit: 100,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+  }));
 
   app.get("/api/v1", (_request, response) => {
     response.status(200).json({
