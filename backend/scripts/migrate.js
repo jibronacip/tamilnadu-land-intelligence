@@ -29,6 +29,15 @@ async function run() {
       )
     `);
 
+    const history = await client.query("SELECT count(*)::int AS count FROM public.schema_migrations");
+    const existingSchema = await client.query("SELECT to_regclass('app.users') AS users_table");
+    if (history.rows[0].count === 0 && existingSchema.rows[0].users_table) {
+      throw new Error(
+        "An app schema already exists without migration history. Do not apply migrations blindly. " +
+        "For a disposable local database, reset its volume. For any database with data, verify its schema and baseline it through a reviewed procedure."
+      );
+    }
+
     const files = (await readdir(directory, { withFileTypes: true }))
       .filter((entry) => entry.isFile() && /^\d+_[a-z0-9_-]+\.sql$/.test(entry.name))
       .map((entry) => entry.name)
