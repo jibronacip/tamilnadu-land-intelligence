@@ -68,7 +68,6 @@ class ImagePageRenderer {
     try {
       buffer = await ui.ImmutableBuffer.fromFilePath(originalPath);
       descriptor = await ui.ImageDescriptor.encoded(buffer);
-      buffer = null; // ImageDescriptor owns the encoded buffer now.
 
       final plan = planner.plan(
         artifact,
