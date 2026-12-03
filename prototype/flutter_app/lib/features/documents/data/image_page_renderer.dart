@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:crypto/crypto.dart';
+
 import '../domain/document_artifact.dart';
 import '../domain/page_render_plan.dart';
 
@@ -46,6 +48,17 @@ class ImagePageRenderer {
     final source = File(originalPath);
     if (!await source.exists()) {
       throw const ImagePageRenderFailure('source_file_missing');
+    }
+    final sourceLength = await source.length();
+    if (sourceLength <= 0 || sourceLength > 50 * 1024 * 1024) {
+      throw const ImagePageRenderFailure('source_size_out_of_range');
+    }
+    if (sourceLength != artifact.byteLength) {
+      throw const ImagePageRenderFailure('source_integrity_mismatch');
+    }
+    final sourceDigest = await sha256.bind(source.openRead()).first;
+    if (sourceDigest.toString() != artifact.sha256) {
+      throw const ImagePageRenderFailure('source_integrity_mismatch');
     }
 
     ui.ImmutableBuffer? buffer;
