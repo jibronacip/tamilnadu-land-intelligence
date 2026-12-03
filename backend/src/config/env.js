@@ -11,9 +11,9 @@ const envSchema = z.object({
   DB_PASSWORD: z.string().min(1),
   DB_SSL: z.enum(["true", "false"]).default("false"),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
-  OIDC_ISSUER: z.string().url().optional(),
-  OIDC_AUDIENCE: z.string().min(1).optional(),
-  OIDC_JWKS_URL: z.string().url().optional()
+  OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
+  OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional())
 }).superRefine((value, context) => {
   const configured = [value.OIDC_ISSUER, value.OIDC_AUDIENCE, value.OIDC_JWKS_URL]
     .filter((item) => item !== undefined && item.length > 0).length;
