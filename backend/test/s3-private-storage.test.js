@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import {
   DeleteObjectCommand,
@@ -26,7 +27,7 @@ test("S3 adapter streams uploads and returns provider-neutral checksum metadata"
   assert.equal(uploadOptions.params.Bucket, "private-documents");
   assert.equal(uploadOptions.params.Key, "quarantine/object-1");
   assert.equal(result.byteSize, 11);
-  assert.equal(result.sha256, "c5e6f3c6d7d1f4d64c0b2f7f5d5d3b8b7e4e7c6e5b4f3f7b2a8f0d7c6e5b4f3f".length === 64 ? result.sha256 : result.sha256);
+  assert.equal(result.sha256, createHash("sha256").update("land-record").digest("hex"));
   assert.equal(result.versionId, "version-1");
 });
 
