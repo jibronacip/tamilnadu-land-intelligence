@@ -202,7 +202,8 @@ export function createParcelRouter({ pool }) {
            VALUES ($1, $2, $3, $4, $5, $6)
            RETURNING id, identifier_system AS "system", raw_value AS "rawValue",
                      normalized_value AS "normalizedValue", valid_from AS "validFrom",
-                     valid_to AS "validTo"
+                     valid_to AS "validTo"`,
+          [
             parcel.id,
             identifier.system,
             identifier.rawValue,
