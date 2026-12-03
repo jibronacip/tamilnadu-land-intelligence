@@ -52,14 +52,18 @@ The extension is display metadata, not evidence of file type. A file must pass b
 
 ## API boundary
 
-Planned endpoints:
-- POST /api/v1/cases/:caseId/documents: reserve a document version and return an upload session identifier.
-- PUT /api/v1/cases/:caseId/documents/:documentId/versions/:versionId/content: stream bytes into quarantine.
-- GET /api/v1/cases/:caseId/documents: list safe document metadata for case members.
-- GET /api/v1/cases/:caseId/documents/:documentId/versions/:versionId/content: authorize and stream only clean, available content.
-- A protected internal worker callback/job consumer records scan outcomes. It is not a public unauthenticated endpoint.
+Implemented endpoints:
+- `POST /api/v1/cases/:caseId/documents`: reserve a 30-minute idempotent upload session.
+- `PUT /api/v1/cases/:caseId/documents/:uploadId/content`: stream raw bytes into private quarantine storage.
+- `GET /api/v1/cases/:caseId/documents`: list safe metadata for case members.
 
-Owner/editor roles may upload. Case members may list and download clean documents. Viewers and reviewers remain read-only for upload. All endpoints return 404 for a case/document outside the caller's membership scope.
+Not yet implemented:
+- Authorized download of clean documents.
+- Protected malware-scanning worker and scan-result state transitions.
+- Production S3-compatible storage adapter.
+- Deletion and orphan-object cleanup workers.
+
+Owner/editor roles may upload. Case members may list metadata. Reviewers and viewers cannot upload. All endpoints return 404 for a case outside the caller's membership scope.
 
 ## Database and consistency
 
