@@ -59,7 +59,8 @@ Implemented endpoints:
 
 Implemented:
 - `GET /api/v1/cases/:caseId/documents/:documentVersionId/content`: authenticated streaming download for case members, restricted to clean and available versions. Uses attachment disposition, no-store cache headers and metadata-only audit logging.
-- Configurable S3-compatible storage adapter and scan-worker wiring. The provider endpoint and credentials are environment settings, not committed values.
+- Configurable S3-compatible storage adapter and scan-worker wiring. The provider endpoint and credentials are environment settings, not committed values. The adapter deletes all object versions and delete markers for a key.
+- `POST /api/v1/cases/:caseId/documents/:documentVersionId/deletion-requests`: owner/editor-only request. It immediately makes the version unavailable, then queues removal of the original, page derivatives, linked comparisons and OCR/review metadata.
 
 Not yet implemented:
 - Orphan-object reconciliation for storage objects without a matching database row or deletion job.
