@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -265,7 +266,10 @@ export function createDocumentRouter({ pool, storage }) {
       declaredMediaType: session.declared_media_type
     });
     try {
-      const stored = await storage.putStream(session.private_storage_key, request.pipe(verifier));
+      const storagePromise = storage.putStream(session.private_storage_key, verifier.stream);
+      storagePromise.catch(() => {});
+      await pipeline(request, verifier.stream);
+      const stored = await storagePromise;
       const verified = verifier.result();
       if (stored.byteSize !== verified.byteSize) {
         throw Object.assign(new Error("Stored byte count did not match the received stream"), { code: "STORAGE_SIZE_MISMATCH" });
