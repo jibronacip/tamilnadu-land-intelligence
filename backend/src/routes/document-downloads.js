@@ -35,6 +35,10 @@ export function createDocumentDownloadRouter({ pool, storage }) {
       }
 
       const document = result.rows[0];
+      const storedObject = await storage.statObject(document.private_storage_key);
+      if (storedObject.byteSize !== Number(document.byte_size)) {
+        throw Object.assign(new Error("Stored document size does not match its verified metadata"), { code: "STORAGE_SIZE_MISMATCH" });
+      }
       await pool.query(
         `INSERT INTO app.audit_events
            (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
@@ -45,6 +49,7 @@ export function createDocumentDownloadRouter({ pool, storage }) {
         .replace(/[\\/"]/g, "_")
         .replace(/[\\u0000-\\u001f\\u007f]/g, "")
         .slice(0, 160) || "document";
+      const asciiFilename = filename.replace(/[^\\x20-\\x7e]/g, "_");
       const encodedFilename = encodeURIComponent(filename).replace(/['()*]/g, (character) =>
         `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
 
@@ -52,7 +57,7 @@ export function createDocumentDownloadRouter({ pool, storage }) {
       response.status(200);
       response.setHeader("Content-Type", "application/octet-stream");
       response.setHeader("Content-Length", String(document.byte_size));
-      response.setHeader("Content-Disposition", `attachment; filename="${filename}"; filename*=UTF-8''${encodedFilename}`);
+      response.setHeader("Content-Disposition", `attachment; filename="${asciiFilename}"; filename*=UTF-8''${encodedFilename}`);
       response.setHeader("Cache-Control", "private, no-store, max-age=0");
       response.setHeader("Pragma", "no-cache");
       response.setHeader("X-Content-Type-Options", "nosniff");
