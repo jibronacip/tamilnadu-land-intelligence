@@ -6,7 +6,7 @@ The platform helps citizens understand land records, compare property documents,
 
 ## Project status
 
-Early product-definition and domain-research stage. The repository contains the product vision, master prompt, requirements, domain taxonomy, official-source register, scenario templates, workflows, architecture, security controls, MVP plan, a Flutter UI prototype and an initial Node.js/PostgreSQL backend foundation. Core citizen workflows are not yet connected end to end.
+Early product-definition and domain-research stage. The repository contains the product vision, master prompt, requirements, domain taxonomy, official-source register, scenario templates, workflows, architecture, security controls, MVP plan, a Flutter UI prototype and an initial Node.js/PostgreSQL backend foundation. The backend now includes an initial OIDC verification adapter and case workspace endpoints, but no real identity provider is configured and the mobile app is not connected end to end.
 
 ## Core principles
 
