@@ -34,15 +34,15 @@ export function createLocalPrivateStorage({ root }) {
           callback(null, chunk);
         }
       });
+      let created = false;
+      const output = createWriteStream(destination, { flags: "wx", mode: 0o600 });
+      output.once("open", () => { created = true; });
       try {
-        await pipeline(readable, verifier, createWriteStream(destination, {
-          flags: "wx",
-          mode: 0o600
-        }));
+        await pipeline(readable, verifier, output);
         const details = await stat(destination);
         return Object.freeze({ byteSize: details.size, sha256: hash.digest("hex") });
       } catch (error) {
-        await rm(destination, { force: true }).catch(() => {});
+        if (created) await rm(destination, { force: true }).catch(() => {});
         throw error;
       }
     },
