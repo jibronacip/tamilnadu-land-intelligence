@@ -1,6 +1,6 @@
 # Page Rendering Pipeline
 
-Status: first PDF rendering and private derivative-storage slice implemented; CI and device validation pending
+Status: bounded PDF and raster-image rendering plus private derivative storage implemented; CI and device validation pending
 Date: 3 December 2026
 
 ## Purpose
@@ -56,6 +56,20 @@ Never infer source orientation from the output bitmap alone. Keep intrinsic rota
 
 If the renderer cannot prove the mapping, suppress the highlight.
 
+## Raster-image rendering
+
+JPEG, PNG and WebP sources use Flutter's encoded image descriptor and codec:
+1. Verify the original file exists, matches the recorded byte length and SHA-256, and stays within the 50 MB import limit.
+2. Open the encoded file through `ImmutableBuffer.fromFilePath`, avoiding a second Dart-side full-file byte array.
+3. Read EXIF-corrected intrinsic dimensions from `ImageDescriptor`.
+4. Apply the same page-render pixel, dimension and raw-memory budgets.
+5. Ask the codec to decode directly to the bounded target dimensions.
+6. Encode the first frame as PNG and dispose the image, codec, descriptor and buffer handles.
+
+Image coordinates use `image-exif-oriented-top-left-v1`. The Flutter engine reports EXIF-corrected dimensions and pixels, so OCR coordinates refer to the orientation-corrected image rather than the raw encoded pixel matrix. The original bytes and original digest remain unchanged.
+
+Animated WebP is treated as a still document page and only its first frame is retained. Multi-page TIFF, HEIC/HEIF and animated-document timelines are not supported by this renderer. Image metadata beyond the coordinate frame is not yet extracted into a separate EXIF audit record.
+
 ## Derivative storage
 
 Rendered pages are stored below app-private application-support storage:
@@ -74,8 +88,8 @@ App-private storage is not application-level encryption. Do not enable cloud syn
 
 ## Current limitations
 
-- Only PDF pages are rendered by the new OCR pipeline. Imported JPEG, PNG and WebP source pages still need a bounded raster renderer.
-- The PDF renderer is not yet exposed as a user-facing action. It is wired as a service/provider for the next OCR stage.
+- PDF pages and single-frame JPEG, PNG and WebP images have bounded renderers. Multi-page image formats and animation timelines are not supported.
+- The PDF and raster renderers are wired as services/providers, not yet exposed as user-facing OCR actions.
 - Derivative crash-recovery and orphan cleanup need a further hardening pass.
 - No OCR engine is connected.
 - No page highlight or field extraction UI is connected.
@@ -87,6 +101,8 @@ App-private storage is not application-level encryption. Do not enable cloud syn
 2. Output dimensions never exceed configured limits.
 3. Rendered pages remain visually correct for rotation 0/90/180/270.
 4. Invalid, corrupt, encrypted and oversized PDFs fail with safe typed errors.
+5. JPEG, PNG and WebP fixtures with EXIF orientations 1 through 8 render with correct orientation and bounded dimensions.
+6. Corrupt images, source digest mismatches and oversized files fail without changing original bytes.
 5. Repeated rendering creates independent derivatives without changing original bytes or digest.
 6. Derivative digest mismatch prevents opening the cached page.
 7. Delete removes derivatives for the selected artifact only.
