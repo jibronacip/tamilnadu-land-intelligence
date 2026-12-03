@@ -52,7 +52,7 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
 - Imported files are copied to app-private application-support storage. The import flow checks the file signature, enforces a 50 MB limit and records a SHA-256 digest. This is local integrity metadata, not authenticity verification.
-- Original bytes are kept separate from previews and OCR derivatives. OCR result contracts preserve exact text, engine provenance and source-page polygons. A render planner caps output to 4096 pixels per edge, 8 million pixels and 32 MB of raw RGBA working memory. The PDF and JPEG/PNG/WebP page-render pipelines create bounded PNG derivatives with source provenance and SHA-256 integrity checks. Raster decoding uses EXIF-corrected dimensions and a canonical orientation-aware coordinate frame. Production OCR extraction, source-field overlays, cloud upload and government submission are not implemented yet.
+- Original bytes are kept separate from previews and OCR derivatives. OCR result contracts preserve exact text, engine provenance and source-page polygons. A render planner caps output to 4096 pixels per edge, 8 million pixels and 32 MB of raw RGBA working memory. The PDF and JPEG/PNG/WebP page-render pipelines create bounded PNG derivatives with source provenance and SHA-256 integrity checks. Raster decoding uses EXIF-corrected dimensions and a canonical orientation-aware coordinate frame. A pluggable multi-engine OCR benchmark runner now feeds the same rendered page to candidate adapters and records per-engine timing and validation outcomes. No production OCR engine is selected or connected by default. OCR result persistence, source-field overlays, cloud upload and government submission are not implemented yet.
 - The current environment did not have the Flutter/Dart SDK available for local execution. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and Android/iOS builds. Device-level Tamil font and accessibility validation remains outstanding.
 
 ## Next implementation slices
@@ -86,7 +86,7 @@ The document domain defines immutable original artifacts, derivatives, page geom
 
 The PDF renderer is pdfrx 3.2.0 and the native file picker is file_selector 1.1.0. pdfrx requires Flutter 3.50 / Dart 3.14 and iOS 15 or later. CI sets the iOS deployment target to 15.0. The application copies selected files into app-private storage and preserves originals as immutable artifacts.
 
-The local import adapter, app-private storage, PDF/image viewer screen and viewer navigation controls are implemented. Their platform builds remain unverified. The PDF and JPEG/PNG/WebP page-render pipelines and private derivative repository are implemented. Next: validate EXIF orientations and PDF rotations on Android/iOS, then integrate and benchmark Tamil OCR engines before evidence overlays.
+The local import adapter, app-private storage, PDF/image viewer screen and viewer navigation controls are implemented. Their platform builds remain unverified. The PDF and JPEG/PNG/WebP page-render pipelines and private derivative repository are implemented. Next: run the benchmark harness against Tesseract Tamil and PaddleOCR Tamil adapters, validate PDF rotation landmarks on Android/iOS, and persist benchmark results before evidence overlays.
 
 
 
@@ -96,3 +96,6 @@ See [Page Rendering Pipeline](../../architecture/page-rendering-pipeline.md). Th
 
 
 Raster-image rendering uses Flutter's ImageDescriptor and codec APIs to read EXIF-corrected dimensions and decode directly to bounded output dimensions. It verifies the original image byte length and SHA-256 before decoding. Animated WebP currently contributes only its first frame. See [Page Rendering Pipeline](../../architecture/page-rendering-pipeline.md).
+
+
+The OCR benchmark runner is defined in `lib/features/documents/domain/ocr_benchmark_runner.dart`. It renders each source page once, supplies the same private PNG derivative to each candidate sequentially, validates coordinate frames and source provenance, and records elapsed time or a generic failure category. Candidate engines are injected, so no OCR vendor is silently selected. See [Tamil Document Intelligence](../../architecture/tamil-document-intelligence.md).
