@@ -67,11 +67,11 @@ test("parcel creation preserves source identifiers and commits all writes atomic
   assert.equal(response.status, 201);
   assert.equal(response.body.data.identifiers[0].rawValue, " 142/3A ");
   assert.deepEqual(statements.map((entry) => entry.sql.trim().split(/\s+/)[0]), [
-    "BEGIN", "SELECT", "INSERT", "INSERT", "INSERT", "COMMIT"
+    "BEGIN", "SELECT", "INSERT", "INSERT", "INSERT", "INSERT", "COMMIT"
   ]);
   const identifierInsert = statements.find((entry) => entry.sql.includes("parcel_identifiers"));
   assert.equal(identifierInsert.values[2], " 142/3A ");
-  assert.match(statements[4].sql, /audit_events/);
+  assert.match(statements[5].sql, /audit_events/);
 });
 
 test("reviewer role cannot create or modify parcel records", async () => {
