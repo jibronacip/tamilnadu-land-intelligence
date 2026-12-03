@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: partially implemented. The development-only private filesystem adapter, upload reservation API, streamed file validation, quarantine metadata and transactional scan outbox exist. Production object storage, malware scanning, download, deletion and orphan cleanup remain unimplemented.
+Status: partially implemented. The development-only private filesystem adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox and ClamAV scan worker exist. Production object storage, authorized download, deletion and orphan cleanup remain unimplemented.
 
 ## Goals
 
@@ -35,8 +35,8 @@ Use a server-mediated streaming upload for the first implementation. It avoids e
 3. API creates a document/version reservation with a random opaque storage key and a quarantined/pending scan state. A reservation is not a usable document.
 4. Client streams bytes to the upload endpoint. API counts actual bytes, computes SHA-256, captures a small signature prefix, rejects a mismatch or size overflow, and streams to private quarantine storage. Do not buffer the full file in memory.
 5. API verifies the stored object's size and checksum metadata before marking the upload as received. If storage or database work fails, compensate by deleting the orphan object or mark the reservation for cleanup. Never report success while bytes are missing.
-6. A durable background job scans the quarantined object. Until a clean result is committed, download and document processing endpoints must deny access.
-7. A clean scan transitions the version to available. A rejected or errored scan remains unavailable. Scanner outages fail closed and require retry or operator review.
+6. The durable outbox worker claims the scan job with PostgreSQL row locking and streams the quarantined object to ClamAV using the INSTREAM protocol.
+7. A clean result transitions the version to available. An infected result marks it rejected. Scanner failures keep it quarantined and retry with bounded exponential backoff. The current worker supports the development filesystem adapter only.
 8. Later edits create a new document version and a new object key. Never overwrite an original object.
 
 ## Initial allowlist and signature checks
@@ -59,9 +59,9 @@ Implemented endpoints:
 
 Not yet implemented:
 - Authorized download of clean documents.
-- Protected malware-scanning worker and scan-result state transitions.
-- Production S3-compatible storage adapter.
+- Production S3-compatible storage adapter and worker integration.
 - Deletion and orphan-object cleanup workers.
+- Operational monitoring and alerting for scanner backlog, retry exhaustion and scan latency.
 
 Owner/editor roles may upload. Case members may list metadata. Reviewers and viewers cannot upload. All endpoints return 404 for a case outside the caller's membership scope.
 
@@ -71,7 +71,7 @@ The existing documents and document_versions tables already hold case ownership,
 
 Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. A separate cleanup queue for orphaned objects and deletion requests remains future work.
 
-Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. A future scanner worker must transition it to clean/available or rejected/error. No client input sets scan or lifecycle status.
+Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. The ClamAV worker transitions it to clean/available or rejected, or records error and retries. No client input sets scan or lifecycle status.
 
 ## Failure handling
 
@@ -95,6 +95,7 @@ Use explicit state transitions. The API currently supports reserved -> uploading
 - Enforce 50 MiB based on actual streamed bytes, not only Content-Length.
 - Verify SHA-256 against stored object bytes.
 - Simulate client disconnect, storage failure, database failure and scanner outage.
+- Test the ClamAV INSTREAM protocol, clean and infected results, retry scheduling and worker concurrency.
 - Verify incomplete or unscanned objects are never downloadable or processable.
 - Verify idempotent retries do not create duplicate document versions.
 - Verify no storage key, signed URL, token or document content appears in logs or API responses.
@@ -105,6 +106,7 @@ Use explicit state transitions. The API currently supports reserved -> uploading
 Do not connect the Flutter upload UI or accept real citizen records until:
 - A real OIDC provider has been selected and tested.
 - The private storage adapter passes integration tests.
+- ClamAV is configured with a stream limit of at least 50 MiB and scanner health is monitored.
 - Malware scanning and durable retries work.
 - Upload/download authorization tests pass.
 - Deletion and orphan cleanup are implemented and tested.
