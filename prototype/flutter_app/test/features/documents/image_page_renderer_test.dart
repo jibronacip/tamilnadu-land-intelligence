@@ -7,6 +7,31 @@ import 'package:tamilnadu_land_intelligence/features/documents/data/image_page_r
 import 'package:tamilnadu_land_intelligence/features/documents/domain/document_artifact.dart';
 import 'package:tamilnadu_land_intelligence/features/documents/domain/page_render_plan.dart';
 
+List<int> _jpegWithExifOrientation(List<int> jpeg, int orientation) {
+  if (jpeg.length < 2 || jpeg[0] != 0xFF || jpeg[1] != 0xD8) {
+    throw ArgumentError('Expected JPEG bytes');
+  }
+  final tiff = <int>[
+    0x49, 0x49, 0x2A, 0x00, // Little-endian TIFF header.
+    0x08, 0x00, 0x00, 0x00, // First IFD offset.
+    0x01, 0x00, // One IFD entry.
+    0x12, 0x01, // Orientation tag 0x0112.
+    0x03, 0x00, // SHORT.
+    0x01, 0x00, 0x00, 0x00, // One value.
+    orientation, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, // Next IFD offset.
+  ];
+  final payload = <int>[0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...tiff];
+  final segmentLength = payload.length + 2;
+  final app1 = <int>[
+    0xFF, 0xE1,
+    (segmentLength >> 8) & 0xFF,
+    segmentLength & 0xFF,
+    ...payload,
+  ];
+  return [...jpeg.take(2), ...app1, ...jpeg.skip(2)];
+}
+
 void main() {
   late Directory temporaryDirectory;
   late File sourceFile;
@@ -68,6 +93,38 @@ void main() {
         'image-exif-oriented-top-left-v1');
     expect(result.pngBytes.take(8), [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
     expect(await sourceFile.readAsBytes(), originalBytes);
+  });
+
+  test('applies all eight EXIF orientation values to decoded dimensions', () async {
+    final source = img.Image(width: 80, height: 40);
+    final encodedJpeg = img.encodeJpg(source, quality: 100);
+    final renderer = ImagePageRenderer();
+
+    for (var orientation = 1; orientation <= 8; orientation++) {
+      final bytes = _jpegWithExifOrientation(encodedJpeg, orientation);
+      final file = File('${temporaryDirectory.path}/orientation-$orientation.jpg');
+      await file.writeAsBytes(bytes);
+
+      final result = await renderer.render(
+        artifact: artifact(
+          bytes: bytes,
+          mediaType: DocumentMediaType.jpeg,
+        ),
+        originalPath: file.path,
+      );
+
+      final quarterTurn = orientation >= 5;
+      expect(result.sourceWidth, quarterTurn ? 40 : 80,
+          reason: 'EXIF orientation $orientation');
+      expect(result.sourceHeight, quarterTurn ? 80 : 40,
+          reason: 'EXIF orientation $orientation');
+      expect(result.widthPixels, quarterTurn ? 40 : 80,
+          reason: 'EXIF orientation $orientation');
+      expect(result.heightPixels, quarterTurn ? 80 : 40,
+          reason: 'EXIF orientation $orientation');
+      expect(result.coordinateFrameVersion,
+          'image-exif-oriented-top-left-v1');
+    }
   });
 
   test('rejects an original image whose digest differs from its metadata', () async {
