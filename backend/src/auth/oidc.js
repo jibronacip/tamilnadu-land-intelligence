@@ -27,11 +27,18 @@ export function createOidcAuthentication({ config, pool }) {
       }
 
       const token = authorization.slice(7).trim();
-      const { payload } = await jwtVerify(token, jwks, {
-        issuer: config.oidc.issuer,
-        audience: config.oidc.audience,
-        algorithms: ["RS256", "ES256"]
-      });
+      let payload;
+      try {
+        const verified = await jwtVerify(token, jwks, {
+          issuer: config.oidc.issuer,
+          audience: config.oidc.audience,
+          algorithms: ["RS256", "ES256"]
+        });
+        payload = verified.payload;
+      } catch {
+        response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "The bearer token could not be verified." } });
+        return;
+      }
 
       if (typeof payload.sub !== "string" || payload.sub.length === 0 || typeof payload.iss !== "string") {
         response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "The identity token is invalid." } });
@@ -39,14 +46,21 @@ export function createOidcAuthentication({ config, pool }) {
       }
 
       const displayName = typeof payload.name === "string" ? payload.name.slice(0, 160) : null;
-      const result = await pool.query(
-        `INSERT INTO app.users (auth_issuer, auth_subject, display_name)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (auth_issuer, auth_subject)
-         DO UPDATE SET display_name = COALESCE(EXCLUDED.display_name, app.users.display_name)
-         RETURNING id, preferred_language`,
-        [payload.iss, payload.sub, displayName]
-      );
+      let result;
+      try {
+        result = await pool.query(
+          `INSERT INTO app.users (auth_issuer, auth_subject, display_name)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (auth_issuer, auth_subject)
+           DO UPDATE SET display_name = COALESCE(EXCLUDED.display_name, app.users.display_name)
+           RETURNING id, preferred_language`,
+          [payload.iss, payload.sub, displayName]
+        );
+      } catch (error) {
+        request.log?.error({ err: error }, "Identity persistence failed");
+        response.status(503).json({ error: { code: "IDENTITY_UNAVAILABLE", message: "Identity service is temporarily unavailable." } });
+        return;
+      }
 
       request.auth = Object.freeze({
         userId: result.rows[0].id,
@@ -56,12 +70,7 @@ export function createOidcAuthentication({ config, pool }) {
       });
       next();
     } catch (error) {
-      if (error.code && String(error.code).startsWith("P")) {
-        request.log?.error({ err: error }, "Identity persistence failed");
-        response.status(503).json({ error: { code: "IDENTITY_UNAVAILABLE", message: "Identity service is temporarily unavailable." } });
-        return;
-      }
-      response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "The bearer token could not be verified." } });
+      next(error);
     }
   };
 }
