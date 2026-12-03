@@ -70,6 +70,26 @@ void main() {
     expect(await sourceFile.readAsBytes(), originalBytes);
   });
 
+  test('rejects an original image whose digest differs from its metadata', () async {
+    final originalBytes = await sourceFile.readAsBytes();
+    final alteredMetadataBytes = [...originalBytes];
+    alteredMetadataBytes[alteredMetadataBytes.length - 1] ^= 0x01;
+
+    await expectLater(
+      ImagePageRenderer().render(
+        artifact: artifact(bytes: alteredMetadataBytes),
+        originalPath: sourceFile.path,
+      ),
+      throwsA(
+        isA<ImagePageRenderFailure>().having(
+          (failure) => failure.code,
+          'code',
+          'source_integrity_mismatch',
+        ),
+      ),
+    );
+  });
+
   test('rejects a PDF artifact', () async {
     final renderer = ImagePageRenderer();
 
