@@ -72,7 +72,6 @@ class ImagePageRenderer {
       codec = await descriptor.instantiateCodec(
         targetWidth: plan.outputWidth,
         targetHeight: plan.outputHeight,
-        targetFormat: ui.TargetPixelFormat.bgra8888,
       );
       final frame = await codec.getNextFrame();
       image = frame.image;
