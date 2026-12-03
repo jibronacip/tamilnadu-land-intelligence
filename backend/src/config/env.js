@@ -11,12 +11,17 @@ const envSchema = z.object({
   DB_PASSWORD: z.string().min(1),
   DB_SSL: z.enum(["true", "false"]).default("false"),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
+  DOCUMENT_STORAGE_PROVIDER: z.enum(["disabled", "local"]).default("disabled"),
+  DOCUMENT_STORAGE_ROOT: z.string().min(1).default("./.private-storage"),
   OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional())
 }).superRefine((value, context) => {
   const configured = [value.OIDC_ISSUER, value.OIDC_AUDIENCE, value.OIDC_JWKS_URL]
     .filter((item) => item !== undefined && item.length > 0).length;
+  if (value.NODE_ENV === "production" && value.DOCUMENT_STORAGE_PROVIDER === "local") {
+    context.addIssue({ code: "custom", path: ["DOCUMENT_STORAGE_PROVIDER"], message: "Local filesystem storage is not permitted in production." });
+  }
   if (configured !== 0 && configured !== 3) {
     context.addIssue({
       code: "custom",
@@ -55,6 +60,7 @@ export function loadConfig(source = process.env) {
           jwksUrl: value.OIDC_JWKS_URL
         })
       : null,
+    storage: Object.freeze({ provider: value.DOCUMENT_STORAGE_PROVIDER, root: value.DOCUMENT_STORAGE_ROOT }),
     corsOrigins: Object.freeze(
       value.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
     )
