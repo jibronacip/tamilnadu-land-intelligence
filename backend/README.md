@@ -66,6 +66,8 @@ The backend validates its configuration at startup. See `.env.example` for the f
 - `CORS_ORIGINS`: comma-separated browser origins allowed by the API.
 - `DOCUMENT_STORAGE_PROVIDER`: `disabled` or `local`. The local adapter is development-only. Production startup rejects local storage.
 - `DOCUMENT_STORAGE_ROOT`: private local filesystem root. Keep it outside public/static directories and outside source control.
+- `DOCUMENT_SCANNER_PROVIDER`: `disabled` or `clamav`. Keep it disabled until a trusted ClamAV daemon is reachable.
+- `CLAMAV_HOST`, `CLAMAV_PORT`: trusted ClamAV daemon TCP endpoint. Configure its stream limit to at least 50 MiB.
 - `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.
 
 Never commit either root or backend `.env` files. Do not use local credentials in deployed environments.
@@ -91,6 +93,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 - `GET /api/v1/cases/:caseId/identifier-correlations` lists evidence relationships. `POST /api/v1/cases/:caseId/identifier-correlations` proposes a relationship between two identifiers in the same case. `POST /api/v1/cases/:caseId/identifier-correlations/:correlationId/reviews` records an accepted, rejected or needs-more-evidence decision. Only owner/editor roles propose links; owner/editor/reviewer roles review them. Acceptance requires an official reference or source document.
 - `POST /api/v1/cases/:caseId/documents` reserves a 30-minute idempotent upload session. `PUT /api/v1/cases/:caseId/documents/:uploadId/content` streams raw bytes as `application/octet-stream`. `GET /api/v1/cases/:caseId/documents` lists metadata for case members.
 - Uploads accept PDF, JPEG and PNG only, enforce 50 MiB using streamed bytes, validate signatures and SHA-256, and write to a private quarantine location. Successful receipt creates a pending scan outbox event. No download route exists, and pending files are never served.
+- `npm run worker:documents` starts the document scan worker. It requires `DOCUMENT_SCANNER_PROVIDER=clamav` and a configured private storage adapter. The worker claims outbox jobs with `SKIP LOCKED`, streams quarantined files to ClamAV, marks clean files available, rejects infected files, and retries scanner failures with bounded backoff. The worker currently supports the local filesystem adapter only.
 - The local filesystem adapter is for development only. A production S3-compatible adapter and malware-scanning worker are not implemented. Do not send real property documents to this service.
 - The health endpoints are operational checks, not proof of application-level readiness for a production launch.
 - Database connectivity uses a bounded connection pool and query timeout.
@@ -127,7 +130,7 @@ Key rules:
 
 1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
 2. Add source-document attachment and richer provenance for identifier review and correlation records.
-3. Add a production private object-storage adapter, malware-scanning worker, and deletion/orphan cleanup lifecycle.
+3. Add a production private object-storage adapter and deletion/orphan cleanup lifecycle. The ClamAV scan worker is implemented for the local adapter, but still needs integration and operational hardening.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
 6. Connect the Flutter client only after identity, authorization, storage and deletion controls pass review.
