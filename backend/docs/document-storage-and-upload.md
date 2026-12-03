@@ -62,8 +62,9 @@ Implemented:
 - Configurable S3-compatible storage adapter and scan-worker wiring. The provider endpoint and credentials are environment settings, not committed values.
 
 Not yet implemented:
-- Deletion and orphan-object cleanup workers.
-- Operational monitoring and alerting for scanner backlog, retry exhaustion and scan latency.
+- Orphan-object reconciliation for storage objects without a matching database row or deletion job.
+- Case-wide deletion orchestration and backup-retention expiry.
+- Operational monitoring and alerting for scanner/deletion backlog, retry exhaustion and processing latency.
 - Real S3-compatible provider and ClamAV daemon integration tests.
 
 Owner/editor roles may upload. Case members may list metadata. Reviewers and viewers cannot upload. All endpoints return 404 for a case outside the caller's membership scope.
@@ -72,7 +73,7 @@ Owner/editor roles may upload. Case members may list metadata. Reviewers and vie
 
 The existing documents and document_versions tables already hold case ownership, version number, filename, detected media type, byte size, SHA-256, private storage key, malware scan status and lifecycle status.
 
-Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. A separate cleanup queue for orphaned objects and deletion requests remains future work.
+Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Orphan-object reconciliation and case-wide deletion orchestration remain future work.
 
 Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. The ClamAV worker transitions it to clean/available or rejected, or records error and retries. No client input sets scan or lifecycle status.
 
@@ -86,7 +87,7 @@ Use explicit state transitions. The API currently supports reserved -> uploading
 - Never make a database row available before object verification and a clean scan.
 - Keep original files immutable. A correction or re-upload creates a new version.
 - Record metadata-only audit events for reservation, upload completion, rejection, scan result, download and deletion.
-- Deletion must propagate to originals, derivatives, OCR, comparisons, exports, caches and scheduled jobs. Database cascades alone do not delete object bytes.
+- Per-version deletion removes original and page-derivative objects, linked comparison runs, OCR extraction rows and review events. Future storage-backed exports, caches, embeddings and scheduled processing artifacts must join the deletion graph before those features ship. Database cascades alone do not delete object bytes.
 
 ## Required tests before enabling citizen uploads
 
@@ -115,5 +116,5 @@ Do not connect the Flutter upload UI or accept real citizen records until:
 - ClamAV is configured with a stream limit of at least 50 MiB and scanner health is monitored.
 - Malware scanning and durable retries work.
 - Upload/download authorization tests pass.
-- Deletion and orphan cleanup are implemented and tested.
+- Per-version deletion is implemented with durable retries. Orphan reconciliation and case-wide deletion remain release blockers.
 - Backup, restore and incident-response procedures are documented.
