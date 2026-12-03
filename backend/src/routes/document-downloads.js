@@ -42,7 +42,7 @@ export function createDocumentDownloadRouter({ pool, storage }) {
       await pool.query(
         `INSERT INTO app.audit_events
            (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
-         VALUES ($1,$2,'document.downloaded','document_version',$3,$4::jsonb)`,
+         VALUES ($1,$2,'document.download_authorized','document_version',$3,$4::jsonb)`,
         [caseId.data, request.auth.userId, versionId.data, JSON.stringify({ delivery: "authenticated_stream" })]
       );
       const filename = document.original_filename
