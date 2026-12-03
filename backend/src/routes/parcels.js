@@ -19,7 +19,7 @@ const optionalRaw = (max) => z.string()
   .optional();
 
 const dateSchema = z.string()
-  .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+  .regex(/^(?!0000)\d{4}-\d{2}-\d{2}$/)
   .refine((value) => {
     const date = new Date(`${value}T00:00:00.000Z`);
     return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
@@ -194,12 +194,15 @@ export function createParcelRouter({ pool }) {
       );
       const parcel = created.rows[0];
 
+      const createdIdentifiers = [];
       for (const identifier of value.identifiers ?? []) {
         await client.query(
           `INSERT INTO app.parcel_identifiers
              (parcel_id, identifier_system, raw_value, normalized_value, valid_from, valid_to)
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          [
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING id, identifier_system AS "system", raw_value AS "rawValue",
+                     normalized_value AS "normalizedValue", valid_from AS "validFrom",
+                     valid_to AS "validTo"
             parcel.id,
             identifier.system,
             identifier.rawValue,
@@ -208,6 +211,7 @@ export function createParcelRouter({ pool }) {
             identifier.validTo ?? null
           ]
         );
+        createdIdentifiers.push(inserted.rows[0]);
       }
 
       await client.query(
@@ -229,13 +233,7 @@ export function createParcelRouter({ pool }) {
       response.status(201).json({
         data: {
           ...parcel,
-          identifiers: (value.identifiers ?? []).map((identifier) => ({
-            system: identifier.system,
-            rawValue: identifier.rawValue,
-            normalizedValue: identifier.normalizedValue ?? null,
-            validFrom: identifier.validFrom ?? null,
-            validTo: identifier.validTo ?? null
-          }))
+          identifiers: createdIdentifiers
         }
       });
     } catch (error) {
