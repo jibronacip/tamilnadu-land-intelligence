@@ -196,7 +196,7 @@ export function createParcelRouter({ pool }) {
 
       const createdIdentifiers = [];
       for (const identifier of value.identifiers ?? []) {
-        await client.query(
+        const inserted = await client.query(
           `INSERT INTO app.parcel_identifiers
              (parcel_id, identifier_system, raw_value, normalized_value, valid_from, valid_to)
            VALUES ($1, $2, $3, $4, $5, $6)
