@@ -59,6 +59,11 @@ See `research/official-source-register.md` for source links and limitations.
 
 This platform provides general information and document-organisation support. It does not provide a title certificate, guarantee ownership, determine whether a deed is valid, or replace advice from a Tamil Nadu property lawyer, licensed surveyor, Sub-Registrar, or competent revenue authority. Legal rules and administrative procedures must be checked against current official sources before release.
 
+
+## Cloud and operational architecture
+
+The project follows a cloud-ready modular approach. It prioritises local development, secure managed infrastructure, background processing, end-to-end observability, resilient dependencies and cost-aware scaling. See [Cloud-Native Engineering Principles](architecture/cloud-native-engineering-principles.md) and [ADR-006](architecture/decisions/0006-cloud-ready-modular-architecture.md). No cloud provider or production deployment has been selected yet.
+
 ## Provisional technology direction
 
 Flutter, Node.js/Express, PostgreSQL, private object storage, OCR, and retrieval-augmented AI with source citations. These choices are provisional and should be validated with a thin end-to-end MVP.
