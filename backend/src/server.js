@@ -3,7 +3,7 @@ import pino from "pino";
 import { loadConfig } from "./config/env.js";
 import { createDatabasePool } from "./db/pool.js";
 import { createApp } from "./app.js";
-import { createLocalPrivateStorage } from "./storage/local-private-storage.js";
+import { createPrivateStorage } from "./storage/create-private-storage.js";
 
 const config = loadConfig();
 const logger = pino({
@@ -18,9 +18,7 @@ const logger = pino({
   }
 });
 const pool = createDatabasePool(config, logger);
-const storage = config.storage.provider === "local"
-  ? createLocalPrivateStorage({ root: config.storage.root })
-  : null;
+const storage = createPrivateStorage(config);
 const app = createApp({ config, pool, logger, storage });
 
 const server = app.listen(config.port, () => {
@@ -37,12 +35,13 @@ async function shutdown(signal) {
   server.close(async (serverError) => {
     try {
       await pool.end();
+      if (storage?.client) await storage.client.destroy();
       if (serverError) {
         logger.error({ err: serverError }, "HTTP server shutdown failed");
         process.exitCode = 1;
       }
     } catch (error) {
-      logger.error({ err: error }, "Database pool shutdown failed");
+      logger.error({ err: error }, "Service shutdown failed");
       process.exitCode = 1;
     }
   });
