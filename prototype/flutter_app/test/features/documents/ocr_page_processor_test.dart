@@ -24,7 +24,7 @@ DocumentArtifact _artifact() => DocumentArtifact(
       integrityState: DocumentIntegrityState.verified,
     );
 
-DocumentPage _page() => const DocumentPage(
+DocumentPage _page() => DocumentPage(
       artifactId: 'a' * 32,
       pageNumber: 2,
       width: 595,
