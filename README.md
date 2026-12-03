@@ -63,9 +63,9 @@ This platform provides general information and document-organisation support. It
 
 Flutter, Node.js/Express, PostgreSQL, private object storage, OCR, and retrieval-augmented AI with source citations. These choices are provisional and should be validated with a thin end-to-end MVP.
 
-## Contributing
+## Development and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic or anonymised examples only. Never add real personal property documents or secrets to this repository.
+See the [Development Guide](DEVELOPMENT.md) for repository structure, setup expectations, reproducible development, quality gates and contributor workflow. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules and the pull-request checklist. The project aims to make each module straightforward to set up and test with synthetic data. Never add real personal property documents or secrets to this repository.
 
 ### Recent workflow research
 
