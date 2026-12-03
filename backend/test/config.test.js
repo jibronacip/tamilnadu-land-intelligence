@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadConfig } from "../src/config/env.js";
+
+const base = {
+  NODE_ENV: "test",
+  DB_PASSWORD: "test-password"
+};
+
+test("configuration permits local development with OIDC disabled", () => {
+  const config = loadConfig({
+    ...base,
+    OIDC_ISSUER: "",
+    OIDC_AUDIENCE: "",
+    OIDC_JWKS_URL: ""
+  });
+  assert.equal(config.oidc, null);
+});
+
+test("configuration rejects partial OIDC configuration", () => {
+  assert.throws(
+    () => loadConfig({ ...base, OIDC_ISSUER: "https://issuer.example" }),
+    /must be configured together/
+  );
+});
+
+test("configuration accepts complete OIDC settings", () => {
+  const config = loadConfig({
+    ...base,
+    OIDC_ISSUER: "https://issuer.example",
+    OIDC_AUDIENCE: "land-intelligence-api",
+    OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json"
+  });
+  assert.equal(config.oidc.audience, "land-intelligence-api");
+});
