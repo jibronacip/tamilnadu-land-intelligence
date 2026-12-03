@@ -59,7 +59,11 @@ async function run() {
       console.info(`Applied: ${name}`);
     }
   } finally {
-    await client.query("SELECT pg_advisory_unlock(hashtext($1))", [lockName]);
+    try {
+      await client.query("SELECT pg_advisory_unlock(hashtext($1))", [lockName]);
+    } catch {
+      // Closing the connection below releases a session-level advisory lock.
+    }
   }
 }
 
