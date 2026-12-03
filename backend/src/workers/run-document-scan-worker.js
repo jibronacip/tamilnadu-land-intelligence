@@ -31,6 +31,6 @@ try {
   await runDocumentScanWorker({ pool, storage, scanner, logger, shouldStop: () => stopping });
 } finally {
   await pool.end();
-  if (storage?.client) await storage.client.destroy();
+  await storage?.close?.();
   logger.info("Document scan worker stopped");
 }
