@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: partially implemented. The development-only private filesystem adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox and ClamAV scan worker exist. Production object storage, authorized download, deletion and orphan cleanup remain unimplemented.
+Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring and authorized clean-document download route exist. No real S3-compatible service or ClamAV daemon has been connected. Deletion and orphan cleanup remain unimplemented.
 
 ## Goals
 
@@ -24,7 +24,7 @@ Use an application-owned storage adapter. The current development adapter stores
 - Do not issue public object URLs. Downloads must pass through an authenticated, case-authorized API or a short-lived URL issued only after authorization.
 - Never log signed URLs, authorization headers, document contents or OCR text.
 
-The adapter contract should expose streaming put, head/stat, streaming get, copy/promote, and delete operations. It must return provider-neutral metadata and must not expose SDK response objects to route handlers.
+The adapter contract exposes streaming put, head/stat, streaming get and delete operations. It returns provider-neutral metadata and does not expose SDK response objects to route handlers. Copy/promote is deferred until a versioned derivative workflow needs it. The S3 implementation uses the AWS SDK S3 protocol with a configurable endpoint, region, bucket and path-style setting, so the service is not tied to one vendor.
 
 ## Upload protocol
 
@@ -36,7 +36,7 @@ Use a server-mediated streaming upload for the first implementation. It avoids e
 4. Client streams bytes to the upload endpoint. API counts actual bytes, computes SHA-256, captures a small signature prefix, rejects a mismatch or size overflow, and streams to private quarantine storage. Do not buffer the full file in memory.
 5. API verifies the stored object's size and checksum metadata before marking the upload as received. If storage or database work fails, compensate by deleting the orphan object or mark the reservation for cleanup. Never report success while bytes are missing.
 6. The durable outbox worker claims the scan job with PostgreSQL row locking and streams the quarantined object to ClamAV using the INSTREAM protocol.
-7. A clean result transitions the version to available. An infected result marks it rejected. Scanner failures keep it quarantined and retry with bounded exponential backoff. The current worker supports the development filesystem adapter only.
+7. A clean result transitions the version to available. An infected result marks it rejected. Scanner failures keep it quarantined and retry with bounded exponential backoff. The worker factory supports both the development filesystem adapter and the S3-compatible adapter, but neither a real cloud bucket nor a real ClamAV daemon has been integration-tested.
 8. Later edits create a new document version and a new object key. Never overwrite an original object.
 
 ## Initial allowlist and signature checks
@@ -57,12 +57,14 @@ Implemented endpoints:
 - `PUT /api/v1/cases/:caseId/documents/:uploadId/content`: stream raw bytes into private quarantine storage.
 - `GET /api/v1/cases/:caseId/documents`: list safe metadata for case members.
 
+Implemented:
+- `GET /api/v1/cases/:caseId/documents/:documentVersionId/content`: authenticated streaming download for case members, restricted to clean and available versions. Uses attachment disposition, no-store cache headers and metadata-only audit logging.
+- Configurable S3-compatible storage adapter and scan-worker wiring. The provider endpoint and credentials are environment settings, not committed values.
+
 Not yet implemented:
-- Authorized download of clean documents.
-- Production S3-compatible storage adapter and worker integration.
 - Deletion and orphan-object cleanup workers.
 - Operational monitoring and alerting for scanner backlog, retry exhaustion and scan latency.
-- A production S3-compatible storage adapter and worker storage integration.
+- Real S3-compatible provider and ClamAV daemon integration tests.
 
 Owner/editor roles may upload. Case members may list metadata. Reviewers and viewers cannot upload. All endpoints return 404 for a case outside the caller's membership scope.
 
@@ -101,12 +103,14 @@ Use explicit state transitions. The API currently supports reserved -> uploading
 - Verify idempotent retries do not create duplicate document versions.
 - Verify no storage key, signed URL, token or document content appears in logs or API responses.
 - Verify download authorization and deletion propagation.
+- Exercise multipart upload, checksum, read, delete and retry against a private S3-compatible test bucket.
+- Verify provider-side public access blocking, encryption at rest, bucket versioning and backup/restore policy.
 
 ## Release gates
 
 Do not connect the Flutter upload UI or accept real citizen records until:
 - A real OIDC provider has been selected and tested.
-- The private storage adapter passes integration tests.
+- The private storage adapter passes integration tests against the selected provider.
 - ClamAV is configured with a stream limit of at least 50 MiB and scanner health is monitored.
 - Malware scanning and durable retries work.
 - Upload/download authorization tests pass.
