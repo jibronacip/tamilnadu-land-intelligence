@@ -33,3 +33,16 @@ test("configuration accepts complete OIDC settings", () => {
   });
   assert.equal(config.oidc.audience, "land-intelligence-api");
 });
+
+test("configuration rejects local filesystem storage in production", () => {
+  assert.throws(
+    () => loadConfig({ ...base, NODE_ENV: "production", DOCUMENT_STORAGE_PROVIDER: "local" }),
+    /not permitted in production/
+  );
+});
+
+test("configuration exposes the private local storage root in development", () => {
+  const config = loadConfig({ ...base, DOCUMENT_STORAGE_PROVIDER: "local", DOCUMENT_STORAGE_ROOT: "/tmp/tli-private" });
+  assert.equal(config.storage.provider, "local");
+  assert.equal(config.storage.root, "/tmp/tli-private");
+});
