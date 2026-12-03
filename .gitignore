@@ -8,6 +8,9 @@ secrets/
 credentials/
 
 # Local data and uploads
+*.sql.gz
+*-dump.sql
+*.backup
 uploads/
 documents/
 sample-private-data/
