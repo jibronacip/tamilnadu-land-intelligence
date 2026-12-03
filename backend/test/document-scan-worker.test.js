@@ -77,7 +77,7 @@ test("worker makes a clean document available and completes its outbox event", a
   assert.match(claim.sql, /locked_at < now\(\) - interval '10 minutes'/);
   assert.equal(statements.some((entry) => entry.sql.includes("malware_scan_status = $1") && entry.values[0] === "clean"), true);
   assert.equal(statements.some((entry) => entry.sql.includes("SET status = 'completed'")), true);
-  assert.equal(statements.some((entry) => entry.sql.includes("document.scan_clean")), true);
+  assert.equal(statements.some((entry) => entry.values.includes("document.scan_clean")), true);
 });
 
 test("worker rejects infected documents and never makes them available", async () => {
@@ -89,7 +89,7 @@ test("worker rejects infected documents and never makes them available", async (
     logger: { info() {}, warn() {} }
   });
   assert.equal(statements.some((entry) => entry.sql.includes("malware_scan_status = $1") && entry.values[0] === "rejected"), true);
-  assert.equal(statements.some((entry) => entry.sql.includes("document.scan_rejected")), true);
+  assert.equal(statements.some((entry) => entry.values.includes("document.scan_rejected")), true);
 });
 
 test("scanner outages leave documents quarantined and schedule a retry", async () => {
