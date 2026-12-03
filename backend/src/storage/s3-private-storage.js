@@ -18,6 +18,10 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
   if (!client || !bucket) throw new Error("An S3 client and private bucket are required");
 
   return Object.freeze({
+    async close() {
+      client.destroy?.();
+    },
+
     async putStream(key, readable) {
       validateKey(key);
       const hash = createHash("sha256");
