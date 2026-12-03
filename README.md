@@ -68,6 +68,10 @@ The project follows a cloud-ready modular approach. It prioritises local develop
 
 Flutter, Node.js/Express, PostgreSQL, private object storage, OCR, and retrieval-augmented AI with source citations. These choices are provisional and should be validated with a thin end-to-end MVP.
 
+## Local development infrastructure
+
+A local PostgreSQL development service is defined in [compose.yaml](compose.yaml). Start with [backend setup instructions](backend/README.md). This is a local development environment, not a cloud deployment or production configuration.
+
 ## Development and contributing
 
 See the [Development Guide](DEVELOPMENT.md) for repository structure, setup expectations, reproducible development, quality gates and contributor workflow. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules and the pull-request checklist. The project aims to make each module straightforward to set up and test with synthetic data. Never add real personal property documents or secrets to this repository.
