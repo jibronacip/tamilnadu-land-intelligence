@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: design decision for the next backend implementation slice. This document does not claim that upload or object storage is implemented.
+Status: partially implemented. The development-only private filesystem adapter, upload reservation API, streamed file validation, quarantine metadata and transactional scan outbox exist. Production object storage, malware scanning, download, deletion and orphan cleanup remain unimplemented.
 
 ## Goals
 
@@ -15,10 +15,10 @@ Status: design decision for the next backend implementation slice. This document
 
 ## Storage decision
 
-Use an S3-compatible object-storage contract behind an application-owned adapter. Do not bind the domain model to AWS, MinIO or another vendor.
+Use an application-owned storage adapter. The current development adapter stores files on a private local filesystem. The production adapter must implement the same streaming contract using a private S3-compatible service. Do not bind the domain model to AWS, MinIO or another vendor.
 
 - Production bucket/container must be private, encrypted at rest and configured with public access blocked.
-- Local development may use a private S3-compatible service in Docker after the adapter and integration tests exist.
+- Local development currently uses a private filesystem root with restrictive file permissions. It is not suitable for production or multi-instance deployments.
 - Store only opaque random object keys in PostgreSQL. Never derive keys from a person's name, survey number, patta number, original filename or other personal data.
 - Keep originals in a quarantine namespace. Keep page renders and other derivatives in a separate namespace with separate lifecycle rules.
 - Do not issue public object URLs. Downloads must pass through an authenticated, case-authorized API or a short-lived URL issued only after authorization.
@@ -65,13 +65,9 @@ Owner/editor roles may upload. Case members may list and download clean document
 
 The existing documents and document_versions tables already hold case ownership, version number, filename, detected media type, byte size, SHA-256, private storage key, malware scan status and lifecycle status.
 
-Before implementation, add:
-- An idempotency record scoped to case, user and key, with a unique constraint and request fingerprint.
-- Upload reservation expiry and explicit upload-received state, so abandoned reservations cannot be mistaken for completed files.
-- A durable scan-job/outbox record written in the same transaction as the transition to received.
-- A cleanup queue for storage objects left behind by failed database commits or deletion requests.
+Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. A separate cleanup queue for orphaned objects and deletion requests remains future work.
 
-Use explicit state transitions. At minimum: reserved -> receiving -> quarantined/pending scan -> clean/available, or rejected/error. No client input may set scan or lifecycle status.
+Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. A future scanner worker must transition it to clean/available or rejected/error. No client input sets scan or lifecycle status.
 
 ## Failure handling
 
