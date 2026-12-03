@@ -10,7 +10,10 @@ const envSchema = z.object({
   DB_USER: z.string().min(1).default("landintel"),
   DB_PASSWORD: z.string().min(1),
   DB_SSL: z.enum(["true", "false"]).default("false"),
-  CORS_ORIGINS: z.string().default("http://localhost:3000")
+  CORS_ORIGINS: z.string().default("http://localhost:3000"),
+  OIDC_ISSUER: z.string().url().optional(),
+  OIDC_AUDIENCE: z.string().min(1).optional(),
+  OIDC_JWKS_URL: z.string().url().optional()
 });
 
 export function loadConfig(source = process.env) {
@@ -36,6 +39,13 @@ export function loadConfig(source = process.env) {
       password: value.DB_PASSWORD,
       ssl: value.DB_SSL === "true" ? { rejectUnauthorized: true } : false
     }),
+    oidc: value.OIDC_ISSUER && value.OIDC_AUDIENCE && value.OIDC_JWKS_URL
+      ? Object.freeze({
+          issuer: value.OIDC_ISSUER,
+          audience: value.OIDC_AUDIENCE,
+          jwksUrl: value.OIDC_JWKS_URL
+        })
+      : null,
     corsOrigins: Object.freeze(
       value.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
     )
