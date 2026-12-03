@@ -39,6 +39,7 @@ Set `DB_PASSWORD` in `backend/.env` to the same local password used by PostgreSQ
 ```bash
 npm install
 npm run db:migrate
+npm run check
 npm test
 npm run dev
 ```
