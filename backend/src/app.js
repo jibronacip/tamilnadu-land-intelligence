@@ -66,9 +66,13 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
     legacyHeaders: false
   }));
 
-  app.use("/api/v1/cases/:caseId/documents", authenticate, createDocumentDownloadRouter({ pool, storage }));
-  app.use("/api/v1/cases/:caseId/documents", authenticate, createDocumentDeletionRouter({ pool }));
-  app.use("/api/v1/cases/:caseId/documents", authenticate, createDocumentRouter({ pool, storage }));
+  app.use(
+    "/api/v1/cases/:caseId/documents",
+    authenticate,
+    createDocumentDownloadRouter({ pool, storage }),
+    createDocumentDeletionRouter({ pool }),
+    createDocumentRouter({ pool, storage })
+  );
   app.use("/api/v1/cases/:caseId/identifier-correlations", authenticate, createIdentifierCorrelationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
   app.use("/api/v1/cases", authenticate, createCaseRouter({ pool }));
