@@ -1,6 +1,6 @@
 # Backend Foundation
 
-Status: Node.js API foundation and PostgreSQL persistence proposal. Authentication, citizen-data routes, object storage, OCR workers and cloud deployment are not implemented yet.
+Status: Node.js API foundation, OIDC JWT verification adapter and initial case workspace endpoints. A real identity provider is not selected or configured. Document storage, OCR workers and cloud deployment are not implemented yet.
 
 ## Prerequisites
 
@@ -63,7 +63,7 @@ The backend validates its configuration at startup. See `.env.example` for the f
 - `LOG_LEVEL`: Pino log level.
 - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: PostgreSQL connection.
 - `DB_SSL`: enable TLS with certificate verification. Do not disable TLS for a remote production database.
-- `CORS_ORIGINS`: comma-separated browser origins allowed by the API.
+- `CORS_ORIGINS`: comma-separated browser origins allowed by the API.\n- `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.
 
 Never commit either root or backend `.env` files. Do not use local credentials in deployed environments.
 
@@ -81,7 +81,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 ## Current API boundaries
 
-- The service has no authentication middleware yet. Do not add citizen or case data routes until OIDC verification and server-side case authorization are implemented and tested.
+- Case routes require a verified OIDC bearer token. The adapter validates the token signature against the configured JWKS, issuer, audience and allowed algorithms. It maps the issuer/subject pair to an internal user. With OIDC unset, case routes fail closed with HTTP 503. No identity provider has been selected or configured yet.\n- `GET /api/v1/cases` lists only cases where the authenticated user has membership. `POST /api/v1/cases` creates a case, owner membership and audit event in one database transaction. `GET /api/v1/cases/:caseId` returns a case only to a member and returns 404 for non-members.
 - No upload route or public storage URL exists. Do not send real property documents to this service.
 - The health endpoints are operational checks, not proof of application-level readiness for a production launch.
 - Database connectivity uses a bounded connection pool and query timeout.
