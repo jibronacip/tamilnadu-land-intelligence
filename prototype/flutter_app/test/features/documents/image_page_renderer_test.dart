@@ -96,7 +96,7 @@ void main() {
 
     await expectLater(
       renderer.render(
-        artifact: artifact(),
+        artifact: artifact(bytes: await sourceFile.readAsBytes()),
         originalPath: '${temporaryDirectory.path}/missing.png',
       ),
       throwsA(
