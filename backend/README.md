@@ -1,16 +1,52 @@
 # Backend Foundation
 
-Status: initial schema proposal, not yet deployed or production-ready.
+Status: initial PostgreSQL schema proposal and local database environment. The API service, authentication and cloud deployment are not implemented yet.
 
 ## Scope
 
-This slice establishes the first PostgreSQL persistence contract for the existing Flutter prototype. It covers user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events.
+This slice establishes the first PostgreSQL persistence contract for the Flutter prototype. It covers user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events.
 
 The schema is deliberately narrower than the full cross-system land evidence graph. It supports the first citizen workflow without prematurely modelling every government system.
 
+## Local PostgreSQL setup
+
+The repository root provides a Docker Compose service for local development. You need Docker Engine and the Docker Compose plugin.
+
+From the repository root:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and replace the example local password. Then start PostgreSQL:
+
+```bash
+docker compose up -d postgres
+docker compose ps
+docker compose logs -f postgres
+```
+
+The database listens on `127.0.0.1:5432` by default. The first database initialisation runs `db/migrations/0001_initial_schema.sql` automatically. Wait for the container health status to become `healthy`.
+
+The database values in the root `.env` file are for local development only. Do not reuse them in cloud environments. The database port is bound to localhost and should not be exposed publicly.
+
+To stop the service without deleting local data:
+
+```bash
+docker compose down
+```
+
+To destroy the local database volume and all data stored in it:
+
+```bash
+docker compose down -v
+```
+
+The initialisation script runs only when PostgreSQL creates a fresh data directory. Editing the SQL file later does not rerun it against an existing volume. Future schema changes must use a versioned migration runner. Do not delete the volume if you need to preserve local work.
+
 ## Migration
 
-- `db/migrations/0001_initial_schema.sql`
+- Initial schema: `db/migrations/0001_initial_schema.sql`
 - PostgreSQL 13 or later is the intended baseline because the migration uses `gen_random_uuid()`.
 - The migration creates an `app` schema and uses UUID primary keys.
 - Original document bytes and page derivatives belong in private object storage. PostgreSQL stores opaque storage keys, checksums and metadata only.
@@ -40,8 +76,8 @@ The schema is deliberately narrower than the full cross-system land evidence gra
 
 ## Deliberate omissions
 
-Authentication provider selection, object-storage vendor, queue/worker technology, retention duration, RLS policy, encryption-key management and production deployment are not selected by this migration. They require explicit threat-model and operational decisions.
+The API service, authentication provider, object-storage vendor, queue/worker technology, retention duration, RLS policy, encryption-key management and production deployment are not implemented or selected yet. They require explicit threat-model and operational decisions.
 
 ## Next implementation slice
 
-Create the Node.js/Express service skeleton and a migration runner. Add health/readiness endpoints, environment validation, database connection pooling, transaction-scoped case authorization and tests against a disposable PostgreSQL instance. Do not connect the mobile app to a public or unauthenticated database.
+Build the Node.js API service and versioned migration runner. Add health/readiness endpoints, environment validation, database connection pooling, server-side identity integration and case authorization. Add automated tests against disposable PostgreSQL. Do not connect the mobile app to a public or unauthenticated database.
