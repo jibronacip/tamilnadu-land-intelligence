@@ -45,7 +45,14 @@ test("parcel creation preserves source identifiers and commits all writes atomic
         }] };
       }
       if (sql.includes("INSERT INTO app.parcel_identifiers")) {
-        return { rows: [{ id: "identifier-1" }] };
+        return { rows: [{
+          id: "identifier-1",
+          system: values[1],
+          rawValue: values[2],
+          normalizedValue: values[3],
+          validFrom: values[4],
+          validTo: values[5]
+        }] };
       }
       return { rows: [], rowCount: 1 };
     },
