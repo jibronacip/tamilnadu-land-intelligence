@@ -158,8 +158,8 @@ test("streamed PDF is signature-checked, hashed and kept quarantined pending sca
     assert.equal(state.session.status, "received");
     assert.equal(state.statements.some((entry) => entry.sql.includes("INSERT INTO app.document_processing_outbox")), true);
     const versionInsert = state.statements.find((entry) => entry.sql.includes("INSERT INTO app.document_versions"));
-    assert.equal(versionInsert.values[4], bytes.length);
-    assert.equal(versionInsert.values[5], createHash("sha256").update(bytes).digest("hex"));
+    assert.equal(versionInsert.values[3], bytes.length);
+    assert.equal(versionInsert.values[4], createHash("sha256").update(bytes).digest("hex"));
     assert.deepEqual(await readFile(path.join(root, state.session.storageKey)), bytes);
   } finally {
     await rm(root, { recursive: true, force: true });
