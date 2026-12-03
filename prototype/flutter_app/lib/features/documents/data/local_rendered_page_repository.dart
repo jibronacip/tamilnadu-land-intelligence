@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/document_artifact.dart';
 import '../domain/rendered_page_derivative.dart';
 import '../domain/rendered_page_repository.dart';
 
@@ -43,7 +44,14 @@ class LocalRenderedPageRepository implements RenderedPageRepository {
         ![0, 90, 180, 270].contains(sourceRotationDegrees)) {
       throw const RenderedPageStorageFailure('invalid_page_metadata');
     }
-    if (coordinateFrameVersion != 'pdf-unrotated-top-left-v1') {
+    final isPdfFrame =
+        coordinateFrameVersion == 'pdf-unrotated-top-left-v1' &&
+        sourceUnit == DocumentPageUnit.pdfPoint.name;
+    final isImageFrame =
+        coordinateFrameVersion == 'image-exif-oriented-top-left-v1' &&
+        sourceUnit == DocumentPageUnit.imagePixel.name &&
+        sourceRotationDegrees == 0;
+    if (!isPdfFrame && !isImageFrame) {
       throw const RenderedPageStorageFailure('unsupported_coordinate_frame');
     }
     if (pngBytes.length < 8 ||
