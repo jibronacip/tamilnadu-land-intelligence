@@ -73,6 +73,21 @@ void main() {
     expect(plan.sourceHeight, 792);
   });
 
+  test('preserves source dimensions for all quarter-turn rotations', () {
+    for (final rotation in [0, 90, 180, 270]) {
+      final plan = planner.plan(
+        _artifact(),
+        _page(rotation: rotation),
+      );
+
+      expect(plan.sourceRotationDegrees, rotation);
+      expect(plan.sourceWidth, 612);
+      expect(plan.sourceHeight, 792);
+      expect(plan.outputWidth, 1700);
+      expect(plan.outputHeight, 2200);
+    }
+  });
+
   test('rejects a page linked to another artifact', () {
     final page = DocumentPage(
       artifactId: 'c' * 32,
