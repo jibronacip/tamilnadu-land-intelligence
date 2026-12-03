@@ -36,6 +36,7 @@ test("download streams only an authorized clean document as an attachment", asyn
   const app = makeApp({
     rows: [{ private_storage_key: "quarantine/opaque-key", original_filename: "patta-record.pdf", byte_size: 7 }],
     storage: {
+      statObject: async () => ({ byteSize: 7 }),
       openReadStream: async (key) => {
         openedKey = key;
         return Readable.from([Buffer.from("private")]);
@@ -56,7 +57,7 @@ test("pending, rejected, missing and non-member documents are not downloadable",
   let opened = false;
   const app = makeApp({
     rows: [],
-    storage: { openReadStream: async () => { opened = true; return Readable.from([]); } }
+    storage: { statObject: async () => ({ byteSize: 0 }), openReadStream: async () => { opened = true; return Readable.from([]); } }
   });
   const response = await request(app).get(`/api/v1/cases/${caseId}/documents/${versionId}/content`);
   assert.equal(response.status, 404);
