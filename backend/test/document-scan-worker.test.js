@@ -20,7 +20,8 @@ function fakePool({ hasJob = true } = {}) {
     async query(sql, values = []) {
       statements.push({ sql, values });
       if (sql.includes("SELECT outbox.id")) return hasJob ? { rowCount: 1, rows: [job] } : { rowCount: 0, rows: [] };
-      if (sql.includes("SELECT status FROM app.document_processing_outbox")) return { rowCount: 1, rows: [{ status: "processing" }] };
+      if (sql.includes("RETURNING lease_token")) return { rowCount: 1, rows: [{ lease_token: "lease-token-1" }] };
+      if (sql.includes("SELECT status, lease_token FROM app.document_processing_outbox")) return { rowCount: 1, rows: [{ status: "processing", lease_token: "lease-token-1" }] };
       return { rowCount: 1, rows: [] };
     },
     release() {}
@@ -72,6 +73,8 @@ test("worker makes a clean document available and completes its outbox event", a
   });
   assert.equal(result, true);
   assert.equal(openedKey, job.private_storage_key);
+  const claim = statements.find((entry) => entry.sql.includes("SELECT outbox.id"));
+  assert.match(claim.sql, /locked_at < now\(\) - interval '10 minutes'/);
   assert.equal(statements.some((entry) => entry.sql.includes("malware_scan_status = $1") && entry.values[0] === "clean"), true);
   assert.equal(statements.some((entry) => entry.sql.includes("SET status = 'completed'")), true);
   assert.equal(statements.some((entry) => entry.sql.includes("document.scan_clean")), true);
