@@ -62,8 +62,8 @@ export function createApp({ config, pool, logger, authenticate = createOidcAuthe
     legacyHeaders: false
   }));
 
-  app.use("/api/v1/cases", authenticate, createCaseRouter({ pool }));
   app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
+  app.use("/api/v1/cases", authenticate, createCaseRouter({ pool }));
 
   app.get("/api/v1", (_request, response) => {
     response.status(200).json({
