@@ -102,6 +102,16 @@ class OcrBenchmarkRunner {
       throw const OcrBenchmarkFailure('unsupported_source_coordinate_frame');
     }
 
+    final validDimensions = derivative.sourceWidth.isFinite &&
+        derivative.sourceHeight.isFinite &&
+        derivative.sourceWidth > 0 &&
+        derivative.sourceHeight > 0;
+    final validRotation = const [0, 90, 180, 270]
+        .contains(derivative.sourceRotationDegrees);
+    if (!validDimensions || !validRotation) {
+      throw const OcrBenchmarkFailure('invalid_source_page_geometry');
+    }
+
     final imagePath = await renderedPageRepository.getPath(derivative.id);
     final page = DocumentPage(
       artifactId: artifact.id,
