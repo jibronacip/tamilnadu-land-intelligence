@@ -84,6 +84,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 - Case routes require a verified OIDC bearer token. The adapter validates the token signature against the configured JWKS, issuer, audience and allowed algorithms. It maps the issuer/subject pair to an internal user. With OIDC unset, case routes fail closed with HTTP 503. No identity provider has been selected or configured yet.
 - `GET /api/v1/cases` lists only cases where the authenticated user has membership. `POST /api/v1/cases` creates a case, owner membership and audit event in one database transaction. `GET /api/v1/cases/:caseId` returns a case only to a member and returns 404 for non-members.
+- `GET /api/v1/cases/:caseId/parcels` lists parcels and their identifiers for a member. `GET /api/v1/cases/:caseId/parcels/:parcelId` returns a parcel only when it belongs to that case and the caller is a member. `POST /api/v1/cases/:caseId/parcels` creates a parcel and its submitted identifiers in one transaction. Only owner/editor roles can create parcels; reviewer/viewer roles are read-only.
 - No upload route or public storage URL exists. Do not send real property documents to this service.
 - The health endpoints are operational checks, not proof of application-level readiness for a production launch.
 - Database connectivity uses a bounded connection pool and query timeout.
@@ -119,7 +120,7 @@ Key rules:
 ## Next implementation slices
 
 1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
-2. Add parcel repository/service/API operations and role-specific authorization tests.
+2. Add a parcel identifier append/review workflow and evidence-backed old/new survey correlation.
 3. Add a private object storage adapter and secure upload workflow with malware scanning.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
