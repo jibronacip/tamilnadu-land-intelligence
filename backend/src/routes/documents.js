@@ -133,6 +133,11 @@ export function createDocumentRouter({ pool, storage }) {
         return;
       }
 
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [`${request.caseId}:${request.auth.userId}:${idempotencyKey}`]
+      );
+
       const existing = await client.query(
         `SELECT id, request_fingerprint, status, document_id, document_version_id, expires_at
          FROM app.document_upload_sessions
