@@ -74,6 +74,26 @@ void main() {
     );
   });
 
+  test('persists EXIF-oriented image coordinate metadata', () async {
+    final derivative = await repository.save(
+      artifactId: 'a' * 32,
+      pageNumber: 1,
+      widthPixels: 800,
+      heightPixels: 600,
+      sourceWidth: 1600,
+      sourceHeight: 1200,
+      sourceUnit: 'imagePixel',
+      sourceRotationDegrees: 0,
+      coordinateFrameVersion: 'image-exif-oriented-top-left-v1',
+      pngBytes: _png,
+    );
+
+    expect(derivative.sourceUnit, 'imagePixel');
+    expect(derivative.coordinateFrameVersion,
+        'image-exif-oriented-top-left-v1');
+    expect(derivative.sourceRotationDegrees, 0);
+  });
+
   test('does not expose derivatives for a different artifact', () async {
     await save();
 
