@@ -1,16 +1,14 @@
 # Backend Foundation
 
-Status: initial PostgreSQL schema proposal and local database environment. The API service, authentication and cloud deployment are not implemented yet.
+Status: Node.js API foundation and PostgreSQL persistence proposal. Authentication, citizen-data routes, object storage, OCR workers and cloud deployment are not implemented yet.
 
-## Scope
+## Prerequisites
 
-This slice establishes the first PostgreSQL persistence contract for the Flutter prototype. It covers user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events.
+- Node.js 22 or later.
+- npm 10 or later.
+- Docker Engine and Docker Compose plugin for the local PostgreSQL service.
 
-The schema is deliberately narrower than the full cross-system land evidence graph. It supports the first citizen workflow without prematurely modelling every government system.
-
-## Local PostgreSQL setup
-
-The repository root provides a Docker Compose service for local development. You need Docker Engine and the Docker Compose plugin.
+## Start the local database
 
 From the repository root:
 
@@ -18,66 +16,108 @@ From the repository root:
 cp .env.example .env
 ```
 
-Edit `.env` and replace the example local password. Then start PostgreSQL:
+Set a private local value for `POSTGRES_PASSWORD`. Keep `DB_PASSWORD` equal to it. Then start PostgreSQL:
 
 ```bash
 docker compose up -d postgres
 docker compose ps
-docker compose logs -f postgres
 ```
 
-The database listens on `127.0.0.1:5432` by default. The first database initialisation runs `db/migrations/0001_initial_schema.sql` automatically. Wait for the container health status to become `healthy`.
+Wait until the PostgreSQL container reports `healthy`. The database port binds to `127.0.0.1:5432` and is not exposed to other machines.
 
-The database values in the root `.env` file are for local development only. Do not reuse them in cloud environments. The database port is bound to localhost and should not be exposed publicly.
+## Install and run the API
 
-To stop the service without deleting local data:
+From the repository root:
 
 ```bash
-docker compose down
+cd backend
+cp .env.example .env
 ```
 
-To destroy the local database volume and all data stored in it:
+Set `DB_PASSWORD` in `backend/.env` to the same local password used by PostgreSQL. Then install dependencies and apply migrations:
 
 ```bash
-docker compose down -v
+npm install
+npm run db:migrate
+npm test
+npm run dev
 ```
 
-The initialisation script runs only when PostgreSQL creates a fresh data directory. Editing the SQL file later does not rerun it against an existing volume. Future schema changes must use a versioned migration runner. Do not delete the volume if you need to preserve local work.
+The API listens on `http://localhost:4000` by default.
 
-## Migration
+Available endpoints:
 
-- Initial schema: `db/migrations/0001_initial_schema.sql`
-- PostgreSQL 13 or later is the intended baseline because the migration uses `gen_random_uuid()`.
-- The migration creates an `app` schema and uses UUID primary keys.
-- Original document bytes and page derivatives belong in private object storage. PostgreSQL stores opaque storage keys, checksums and metadata only.
-- The 50 MB per-file limit matches the current mobile prototype's import limit. Revisit it after upload architecture and operational costs are validated.
+- `GET /health/live`: process liveness. Does not call the database.
+- `GET /health/ready`: readiness check. Returns HTTP 503 when PostgreSQL is unavailable.
+- `GET /api/v1`: API version and foundation status.
 
-## Data integrity rules
+To stop the API, press Ctrl+C. To stop PostgreSQL while retaining its data, run `docker compose down` from the repository root. To permanently remove the local database volume, run `docker compose down -v`. This deletes local database data.
 
-1. Original document versions and OCR extraction rows are append-only by application convention. A later migration should add database-level immutability triggers after the retention and deletion policy is finalised.
+## Environment variables
+
+The backend validates its configuration at startup. See `.env.example` for the full list.
+
+- `NODE_ENV`: development, test or production.
+- `PORT`: HTTP listening port.
+- `LOG_LEVEL`: Pino log level.
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: PostgreSQL connection.
+- `DB_SSL`: enable TLS with certificate verification. Do not disable TLS for a remote production database.
+- `CORS_ORIGINS`: comma-separated browser origins allowed by the API.
+
+Never commit either root or backend `.env` files. Do not use local credentials in deployed environments.
+
+## Database migrations
+
+Migrations live in `db/migrations` and follow the filename pattern `NNNN_description.sql`. Run them with:
+
+```bash
+npm run db:migrate
+```
+
+The runner obtains a PostgreSQL advisory lock, records applied migration names and SHA-256 checksums in `public.schema_migrations`, and rejects changes to migrations already applied. Add a new migration instead of editing an applied migration.
+
+The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. The migration runner applies the SQL; Docker Compose does not auto-run migrations.
+
+## Current API boundaries
+
+- The service has no authentication middleware yet. Do not add citizen or case data routes until OIDC verification and server-side case authorization are implemented and tested.
+- No upload route or public storage URL exists. Do not send real property documents to this service.
+- The health endpoints are operational checks, not proof of application-level readiness for a production launch.
+- Database connectivity uses a bounded connection pool and query timeout.
+- HTTP security headers, JSON body limits, CORS allow-listing, basic rate limiting and redacted request logging are enabled.
+- Logs must not include document contents, OCR text, Aadhaar/PAN values, credentials or signed URLs.
+- The API is a modular monolith foundation. OCR and other long-running workloads will move to separately managed workers when those workflows are implemented.
+
+## Data model
+
+The first PostgreSQL migration covers user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events.
+
+Key rules:
+
+1. Original document versions and OCR extraction rows are append-only by application convention. Database immutability triggers remain future work.
 2. Human corrections are separate `field_review_events`. Never overwrite raw OCR text.
-3. Survey identifiers remain system-scoped and preserve their raw spelling. A normalised lookup value does not prove parcel identity.
-4. Registered instruments, revenue mutation events and current revenue entries must remain distinct. This first migration does not yet model transaction/title conclusions.
+3. Survey identifiers preserve their source system and raw spelling. A normalised value does not prove parcel identity.
+4. Registered instruments, revenue mutation events and current revenue entries remain distinct.
 5. Bounding boxes use normalized coordinates in the unrotated canonical page frame. Page numbers are 1-based.
 6. Comparison outcomes describe evidence relationships. They are not ownership, title-validity, encroachment or fraud verdicts.
-7. Audit metadata must not contain document content, Aadhaar/PAN values, authentication tokens or secrets.
+7. Audit metadata must not contain document content, identity numbers, authentication tokens or secrets.
 
-## Security requirements before connecting a service
+## Security work required before citizen data
 
-- Use an external OIDC/OAuth identity provider. Store issuer and subject, not passwords.
-- Resolve the authenticated principal to `app.users` on the server. Never accept an arbitrary user ID from the mobile client as authority.
+- Integrate an external OIDC identity provider. Store issuer and subject, not passwords.
+- Resolve the authenticated principal to `app.users` on the server.
 - Enforce case membership and role checks on every API request.
 - Keep PostgreSQL and object storage private. Use TLS and managed secrets.
-- Use short-lived, case-authorized upload/download URLs. Never expose raw storage keys.
-- Scan uploads before marking a document version available. Validate file signatures and parser output, not filename extensions.
-- Use transaction-scoped database context if row-level security is introduced. Do not trust client-supplied tenant or case identifiers.
-- Define deletion propagation across originals, derivatives, OCR, comparison outputs, exports and backups before production launch.
-- Add rate limits, request-size limits, structured redacted logs, backup/restore tests and security monitoring.
+- Use short-lived, case-authorized upload/download URLs.
+- Scan and validate files before processing.
+- Define deletion propagation across originals, derivatives, OCR, comparisons, exports and backups.
+- Add rate limits appropriate to each endpoint, audit review, backup/restore tests and security monitoring.
 
-## Deliberate omissions
+## Next implementation slices
 
-The API service, authentication provider, object-storage vendor, queue/worker technology, retention duration, RLS policy, encryption-key management and production deployment are not implemented or selected yet. They require explicit threat-model and operational decisions.
-
-## Next implementation slice
-
-Build the Node.js API service and versioned migration runner. Add health/readiness endpoints, environment validation, database connection pooling, server-side identity integration and case authorization. Add automated tests against disposable PostgreSQL. Do not connect the mobile app to a public or unauthenticated database.
+1. Add OIDC authentication and server-side case authorization with negative tests.
+2. Add repository/service layers for case and parcel records.
+3. Add private object storage adapter and secure upload workflow.
+4. Add durable background job processing for page rendering and OCR.
+5. Add OpenTelemetry traces and service metrics across API, database and workers.
+6. Connect the Flutter client only after authentication, authorization and upload controls pass review.
