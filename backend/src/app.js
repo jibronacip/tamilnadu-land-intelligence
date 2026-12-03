@@ -34,7 +34,7 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
       callback(null, false);
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id", "Idempotency-Key"],
     maxAge: 600
   }));
 
