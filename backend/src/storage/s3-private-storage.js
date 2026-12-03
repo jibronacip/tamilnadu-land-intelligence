@@ -63,7 +63,6 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
       validateKey(key);
       let keyMarker;
       let versionIdMarker;
-      let foundVersion = false;
       do {
         const listed = await client.send(new ListObjectVersionsCommand({
           Bucket: bucket,
@@ -78,7 +77,6 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
         ].filter((entry) => entry.Key === key && entry.VersionId !== undefined)
           .map((entry) => ({ Key: key, VersionId: entry.VersionId }));
         if (entries.length) {
-          foundVersion = true;
           const deleted = await client.send(new DeleteObjectsCommand({
             Bucket: bucket,
             Delete: { Objects: entries, Quiet: true }
