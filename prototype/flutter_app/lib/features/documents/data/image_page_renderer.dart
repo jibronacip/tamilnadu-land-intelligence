@@ -56,9 +56,15 @@ class ImagePageRenderer {
     if (sourceLength != artifact.byteLength) {
       throw const ImagePageRenderFailure('source_integrity_mismatch');
     }
-    final sourceDigest = await sha256.bind(source.openRead()).first;
-    if (sourceDigest.toString() != artifact.sha256) {
-      throw const ImagePageRenderFailure('source_integrity_mismatch');
+    try {
+      final sourceDigest = await sha256.bind(source.openRead()).first;
+      if (sourceDigest.toString() != artifact.sha256) {
+        throw const ImagePageRenderFailure('source_integrity_mismatch');
+      }
+    } on ImagePageRenderFailure {
+      rethrow;
+    } catch (_) {
+      throw const ImagePageRenderFailure('source_integrity_check_failed');
     }
 
     ui.ImmutableBuffer? buffer;
