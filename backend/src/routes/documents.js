@@ -277,7 +277,7 @@ export function createDocumentRouter({ pool, storage }) {
       await pipeline(request, verifier.stream);
       const stored = await storagePromise;
       const verified = verifier.result();
-      if (stored.byteSize !== verified.byteSize) {
+      if (stored.byteSize !== verified.byteSize || stored.sha256 !== verified.sha256) {
         throw Object.assign(new Error("Stored byte count did not match the received stream"), { code: "STORAGE_SIZE_MISMATCH" });
       }
 
