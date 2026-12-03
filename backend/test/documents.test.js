@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -105,6 +106,12 @@ test("document reservation requires an owner/editor and returns an idempotent se
   assert.equal(response.status, 201);
   assert.equal(response.body.data.uploadId, uploadId);
   assert.equal(state.session.status, "reserved");
+  const retry = await request(app)
+    .post(`/api/v1/cases/${caseId}/documents`)
+    .set("Idempotency-Key", "upload-test-0001")
+    .send({ originalFilename: "patta.pdf", declaredMediaType: "application/pdf", expectedByteSize: 8 });
+  assert.equal(retry.status, 200);
+  assert.equal(retry.body.data.uploadId, uploadId);
 });
 
 test("viewer cannot reserve a document upload", async () => {
@@ -126,7 +133,13 @@ test("streamed PDF is signature-checked, hashed and kept quarantined pending sca
   try {
     const { state, client } = makeClient("owner");
     const storage = createLocalPrivateStorage({ root });
-    const pool = { connect: async () => client, query: async () => ({ rowCount: 1, rows: [] }) };
+    const pool = {
+      connect: async () => client,
+      query: async (sql) => {
+        if (sql.includes("SET status = 'failed'")) state.session.status = "failed";
+        return { rowCount: 1, rows: [] };
+      }
+    };
     const app = createApp({ config, pool, logger, authenticate, storage });
     const bytes = Buffer.from("%PDF-1.7");
     const reservation = await request(app)
@@ -144,6 +157,9 @@ test("streamed PDF is signature-checked, hashed and kept quarantined pending sca
     assert.equal(response.body.data.malwareScanStatus, "pending");
     assert.equal(state.session.status, "received");
     assert.equal(state.statements.some((entry) => entry.sql.includes("INSERT INTO app.document_processing_outbox")), true);
+    const versionInsert = state.statements.find((entry) => entry.sql.includes("INSERT INTO app.document_versions"));
+    assert.equal(versionInsert.values[4], bytes.length);
+    assert.equal(versionInsert.values[5], createHash("sha256").update(bytes).digest("hex"));
     assert.deepEqual(await readFile(path.join(root, state.session.storageKey)), bytes);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -155,7 +171,13 @@ test("invalid file signature is rejected and quarantine bytes are removed", asyn
   try {
     const { state, client } = makeClient("owner");
     const storage = createLocalPrivateStorage({ root });
-    const pool = { connect: async () => client, query: async () => ({ rowCount: 1, rows: [] }) };
+    const pool = {
+      connect: async () => client,
+      query: async (sql) => {
+        if (sql.includes("SET status = 'failed'")) state.session.status = "failed";
+        return { rowCount: 1, rows: [] };
+      }
+    };
     const app = createApp({ config, pool, logger, authenticate, storage });
     const bytes = Buffer.from("NOTPDF!!");
     const reservation = await request(app)
