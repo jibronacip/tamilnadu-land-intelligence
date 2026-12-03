@@ -1,6 +1,6 @@
 # Backend Foundation
 
-Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints. A real identity provider is not selected or configured. Document storage, OCR workers and cloud deployment are not implemented yet.
+Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints, plus a development-only private filesystem upload adapter. A real identity provider is not selected or configured. Malware scanning, production object storage, OCR workers and cloud deployment are not implemented.
 
 ## Prerequisites
 
@@ -64,6 +64,8 @@ The backend validates its configuration at startup. See `.env.example` for the f
 - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: PostgreSQL connection.
 - `DB_SSL`: enable TLS with certificate verification. Do not disable TLS for a remote production database.
 - `CORS_ORIGINS`: comma-separated browser origins allowed by the API.
+- `DOCUMENT_STORAGE_PROVIDER`: `disabled` or `local`. The local adapter is development-only. Production startup rejects local storage.
+- `DOCUMENT_STORAGE_ROOT`: private local filesystem root. Keep it outside public/static directories and outside source control.
 - `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.
 
 Never commit either root or backend `.env` files. Do not use local credentials in deployed environments.
@@ -87,7 +89,9 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 - `GET /api/v1/cases/:caseId/parcels` lists parcels and their identifiers for a member. `GET /api/v1/cases/:caseId/parcels/:parcelId` returns a parcel only when it belongs to that case and the caller is a member. `POST /api/v1/cases/:caseId/parcels` creates a parcel and its submitted identifiers in one transaction. Only owner/editor roles can create parcels; reviewer/viewer roles are read-only.
 - `POST /api/v1/cases/:caseId/parcels/:parcelId/identifiers` appends an identifier. `POST /api/v1/cases/:caseId/parcels/:parcelId/identifiers/:identifierId/reviews` appends a human confirmation, correction, rejection or unreadable event. Corrections never overwrite the original identifier.
 - `GET /api/v1/cases/:caseId/identifier-correlations` lists evidence relationships. `POST /api/v1/cases/:caseId/identifier-correlations` proposes a relationship between two identifiers in the same case. `POST /api/v1/cases/:caseId/identifier-correlations/:correlationId/reviews` records an accepted, rejected or needs-more-evidence decision. Only owner/editor roles propose links; owner/editor/reviewer roles review them. Acceptance requires an official reference or source document.
-- No upload route or public storage URL exists. Do not send real property documents to this service.
+- `POST /api/v1/cases/:caseId/documents` reserves a 30-minute idempotent upload session. `PUT /api/v1/cases/:caseId/documents/:uploadId/content` streams raw bytes as `application/octet-stream`. `GET /api/v1/cases/:caseId/documents` lists metadata for case members.
+- Uploads accept PDF, JPEG and PNG only, enforce 50 MiB using streamed bytes, validate signatures and SHA-256, and write to a private quarantine location. Successful receipt creates a pending scan outbox event. No download route exists, and pending files are never served.
+- The local filesystem adapter is for development only. A production S3-compatible adapter and malware-scanning worker are not implemented. Do not send real property documents to this service.
 - The health endpoints are operational checks, not proof of application-level readiness for a production launch.
 - Database connectivity uses a bounded connection pool and query timeout.
 - HTTP security headers, JSON body limits, CORS allow-listing, basic rate limiting and redacted request logging are enabled.
@@ -96,7 +100,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 ## Data model
 
-The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history.
+The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history. Migration 0003 adds idempotent upload reservations and a transactional document-processing outbox.
 
 Key rules:
 
@@ -123,7 +127,7 @@ Key rules:
 
 1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
 2. Add source-document attachment and richer provenance for identifier review and correlation records.
-3. Add a private object storage adapter and secure upload workflow with malware scanning.
+3. Add a production private object-storage adapter, malware-scanning worker, and deletion/orphan cleanup lifecycle.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
 6. Connect the Flutter client only after identity, authorization, storage and deletion controls pass review.
