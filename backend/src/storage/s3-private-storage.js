@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { Transform } from "node:stream";
 import {
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
-  HeadObjectCommand
+  HeadObjectCommand,
+  ListObjectVersionsCommand
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 
@@ -60,7 +62,43 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
 
     async deleteObject(key) {
       validateKey(key);
-      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+      let keyMarker;
+      let versionIdMarker;
+      let foundVersion = false;
+      do {
+        const listed = await client.send(new ListObjectVersionsCommand({
+          Bucket: bucket,
+          Prefix: key,
+          KeyMarker: keyMarker,
+          VersionIdMarker: versionIdMarker,
+          MaxKeys: 1000
+        }));
+        const entries = [
+          ...(listed.Versions ?? []),
+          ...(listed.DeleteMarkers ?? [])
+        ].filter((entry) => entry.Key === key && entry.VersionId !== undefined)
+          .map((entry) => ({ Key: key, VersionId: entry.VersionId }));
+        if (entries.length) {
+          foundVersion = true;
+          const deleted = await client.send(new DeleteObjectsCommand({
+            Bucket: bucket,
+            Delete: { Objects: entries, Quiet: true }
+          }));
+          if (deleted.Errors?.length) {
+            throw Object.assign(new Error("Object storage did not delete every object version"), { code: "STORAGE_DELETE_PARTIAL" });
+          }
+        }
+        if (!listed.IsTruncated) break;
+        if (!listed.NextKeyMarker && !listed.NextVersionIdMarker) {
+          throw Object.assign(new Error("Object storage returned an invalid version-list cursor"), { code: "STORAGE_VERSION_CURSOR_INVALID" });
+        }
+        keyMarker = listed.NextKeyMarker;
+        versionIdMarker = listed.NextVersionIdMarker;
+      } while (true);
+
+      if (!foundVersion) {
+        await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+      }
     },
 
     async statObject(key) {
