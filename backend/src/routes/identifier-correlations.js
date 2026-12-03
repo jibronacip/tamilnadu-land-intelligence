@@ -63,6 +63,23 @@ export function createIdentifierCorrelationRouter({ pool }) {
                 corr.status, corr.created_by AS "createdBy",
                 corr.created_at AS "createdAt", corr.reviewed_by AS "reviewedBy",
                 corr.reviewed_at AS "reviewedAt",
+                COALESCE(
+                  (
+                    SELECT json_agg(
+                      json_build_object(
+                        'id', event.id,
+                        'previousStatus', event.previous_status,
+                        'newStatus', event.new_status,
+                        'reason', event.reason,
+                        'reviewerUserId', event.reviewer_user_id,
+                        'createdAt', event.created_at
+                      ) ORDER BY event.created_at, event.id
+                    )
+                    FROM app.parcel_identifier_correlation_events event
+                    WHERE event.correlation_id = corr.id
+                  ),
+                  '[]'::json
+                ) AS "reviewEvents",
                 from_id.identifier_system AS "fromSystem",
                 from_id.raw_value AS "fromRawValue",
                 to_id.identifier_system AS "toSystem",
