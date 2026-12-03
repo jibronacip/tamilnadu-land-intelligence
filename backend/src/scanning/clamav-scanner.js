@@ -21,6 +21,7 @@ export function createClamAvScanner({ host, port, timeoutMs = 30_000 }) {
         resolveResponse = resolve;
         rejectResponse = reject;
       });
+      responsePromise.catch(() => {});
       socket.on("data", (chunk) => {
         response += chunk.toString("utf8");
         if (!responseSettled && response.includes("\0")) {
