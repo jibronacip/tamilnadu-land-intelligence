@@ -11,8 +11,14 @@ const envSchema = z.object({
   DB_PASSWORD: z.string().min(1),
   DB_SSL: z.enum(["true", "false"]).default("false"),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
-  DOCUMENT_STORAGE_PROVIDER: z.enum(["disabled", "local"]).default("disabled"),
+  DOCUMENT_STORAGE_PROVIDER: z.enum(["disabled", "local", "s3"]).default("disabled"),
   DOCUMENT_STORAGE_ROOT: z.string().min(1).default("./.private-storage"),
+  S3_ENDPOINT: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
+  S3_REGION: z.string().min(1).default("us-east-1"),
+  S3_BUCKET: z.preprocess((value) => value === "" ? undefined : value, z.string().min(3).optional()),
+  S3_ACCESS_KEY_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  S3_SECRET_ACCESS_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("false"),
   DOCUMENT_SCANNER_PROVIDER: z.enum(["disabled", "clamav"]).default("disabled"),
   CLAMAV_HOST: z.string().min(1).default("127.0.0.1"),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
@@ -24,6 +30,14 @@ const envSchema = z.object({
     .filter((item) => item !== undefined && item.length > 0).length;
   if (value.NODE_ENV === "production" && value.DOCUMENT_STORAGE_PROVIDER === "local") {
     context.addIssue({ code: "custom", path: ["DOCUMENT_STORAGE_PROVIDER"], message: "Local filesystem storage is not permitted in production." });
+  }
+  if (value.DOCUMENT_STORAGE_PROVIDER === "s3") {
+    for (const key of ["S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) {
+      if (!value[key]) context.addIssue({ code: "custom", path: [key], message: "This setting is required when S3 storage is enabled." });
+    }
+    if (value.NODE_ENV === "production" && value.S3_ENDPOINT && new URL(value.S3_ENDPOINT).protocol !== "https:") {
+      context.addIssue({ code: "custom", path: ["S3_ENDPOINT"], message: "Production object storage endpoints must use HTTPS." });
+    }
   }
   if (configured !== 0 && configured !== 3) {
     context.addIssue({
@@ -63,7 +77,16 @@ export function loadConfig(source = process.env) {
           jwksUrl: value.OIDC_JWKS_URL
         })
       : null,
-    storage: Object.freeze({ provider: value.DOCUMENT_STORAGE_PROVIDER, root: value.DOCUMENT_STORAGE_ROOT }),
+    storage: Object.freeze({
+      provider: value.DOCUMENT_STORAGE_PROVIDER,
+      root: value.DOCUMENT_STORAGE_ROOT,
+      endpoint: value.S3_ENDPOINT,
+      region: value.S3_REGION,
+      bucket: value.S3_BUCKET,
+      accessKeyId: value.S3_ACCESS_KEY_ID,
+      secretAccessKey: value.S3_SECRET_ACCESS_KEY,
+      forcePathStyle: value.S3_FORCE_PATH_STYLE === "true"
+    }),
     scanner: Object.freeze({ provider: value.DOCUMENT_SCANNER_PROVIDER, host: value.CLAMAV_HOST, port: value.CLAMAV_PORT }),
     corsOrigins: Object.freeze(
       value.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
