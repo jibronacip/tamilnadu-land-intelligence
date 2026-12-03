@@ -132,7 +132,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                 padding: EdgeInsets.symmetric(vertical: 18),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (_, __) => Text(l10n.documentImportFailed),
+              error: (_, _) => Text(l10n.documentImportFailed),
               data: (artifacts) {
                 if (artifacts.isEmpty) {
                   return Padding(
