@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -274,7 +273,9 @@ export function createDocumentRouter({ pool, storage }) {
     try {
       const storagePromise = storage.putStream(session.private_storage_key, verifier.stream);
       storagePromise.catch(() => {});
-      await pipeline(request, verifier.stream);
+      request.once("aborted", () => verifier.stream.destroy(Object.assign(new Error("Upload connection was interrupted"), { code: "UPLOAD_INTERRUPTED" })));
+      request.once("error", (error) => verifier.stream.destroy(error));
+      request.pipe(verifier.stream);
       const stored = await storagePromise;
       const verified = verifier.result();
       if (stored.byteSize !== verified.byteSize || stored.sha256 !== verified.sha256) {
