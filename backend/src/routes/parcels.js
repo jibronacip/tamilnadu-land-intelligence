@@ -41,6 +41,16 @@ const identifierSchema = z.object({
   }
 });
 
+const identifierReviewSchema = z.object({
+  action: z.enum(["confirmed", "corrected", "rejected", "unreadable"]),
+  submittedValue: z.string().max(120).optional(),
+  reason: z.string().trim().max(1000).optional()
+}).strict().superRefine((value, context) => {
+  if (value.action === "corrected" && !value.submittedValue?.trim()) {
+    context.addIssue({ code: "custom", path: ["submittedValue"], message: "A corrected value is required" });
+  }
+});
+
 const createParcelSchema = z.object({
   localityType: z.enum(["rural", "urban", "unknown"]).optional(),
   district: optionalRaw(120),
@@ -237,6 +247,150 @@ export function createParcelRouter({ pool }) {
           identifiers: createdIdentifiers
         }
       });
+    } catch (error) {
+      if (client) await client.query("ROLLBACK").catch(() => {});
+      next(error);
+    } finally {
+      client?.release();
+    }
+  });
+
+  router.post("/:parcelId/identifiers", async (request, response, next) => {
+    const parcelId = uuidSchema.safeParse(request.params.parcelId);
+    const parsed = identifierSchema.safeParse(request.body);
+    if (!parcelId.success) {
+      notFound(response);
+      return;
+    }
+    if (!parsed.success) {
+      validationError(response, parsed.error);
+      return;
+    }
+
+    let client;
+    try {
+      client = await pool.connect();
+      await client.query("BEGIN");
+      const access = await client.query(
+        `SELECT cm.role
+         FROM app.case_members cm
+         JOIN app.cases c ON c.id = cm.case_id
+         JOIN app.parcels p ON p.case_id = c.id
+         WHERE cm.case_id = $1 AND cm.user_id = $2
+           AND p.id = $3 AND c.status <> 'deleted'
+         FOR SHARE OF cm, c, p`,
+        [request.caseId, request.auth.userId, parcelId.data]
+      );
+      if (access.rowCount === 0) {
+        await client.query("ROLLBACK");
+        notFound(response);
+        return;
+      }
+      if (!["owner", "editor"].includes(access.rows[0].role)) {
+        await client.query("ROLLBACK");
+        response.status(403).json({
+          error: { code: "FORBIDDEN", message: "Your case role does not allow identifier changes." }
+        });
+        return;
+      }
+
+      const value = parsed.data;
+      const inserted = await client.query(
+        `INSERT INTO app.parcel_identifiers
+           (parcel_id, identifier_system, raw_value, normalized_value, valid_from, valid_to)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, identifier_system AS "system", raw_value AS "rawValue",
+                   normalized_value AS "normalizedValue", valid_from AS "validFrom",
+                   valid_to AS "validTo"`,
+        [
+          parcelId.data, value.system, value.rawValue, value.normalizedValue ?? null,
+          value.validFrom ?? null, value.validTo ?? null
+        ]
+      );
+      await client.query(
+        `INSERT INTO app.audit_events
+           (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
+         VALUES ($1, $2, 'parcel_identifier.added', 'parcel_identifier', $3, $4::jsonb)`,
+        [
+          request.caseId, request.auth.userId, inserted.rows[0].id,
+          JSON.stringify({ system: value.system })
+        ]
+      );
+      await client.query("COMMIT");
+      response.status(201).json({ data: inserted.rows[0] });
+    } catch (error) {
+      if (client) await client.query("ROLLBACK").catch(() => {});
+      next(error);
+    } finally {
+      client?.release();
+    }
+  });
+
+  router.post("/:parcelId/identifiers/:identifierId/reviews", async (request, response, next) => {
+    const parcelId = uuidSchema.safeParse(request.params.parcelId);
+    const identifierId = uuidSchema.safeParse(request.params.identifierId);
+    const parsed = identifierReviewSchema.safeParse(request.body);
+    if (!parcelId.success || !identifierId.success) {
+      notFound(response);
+      return;
+    }
+    if (!parsed.success) {
+      validationError(response, parsed.error);
+      return;
+    }
+
+    let client;
+    try {
+      client = await pool.connect();
+      await client.query("BEGIN");
+      const access = await client.query(
+        `SELECT cm.role, pi.id
+         FROM app.case_members cm
+         JOIN app.cases c ON c.id = cm.case_id
+         JOIN app.parcels p ON p.case_id = c.id
+         JOIN app.parcel_identifiers pi ON pi.parcel_id = p.id
+         WHERE cm.case_id = $1 AND cm.user_id = $2
+           AND p.id = $3 AND pi.id = $4 AND c.status <> 'deleted'
+         FOR SHARE OF cm, c, p, pi`,
+        [request.caseId, request.auth.userId, parcelId.data, identifierId.data]
+      );
+      if (access.rowCount === 0) {
+        await client.query("ROLLBACK");
+        notFound(response);
+        return;
+      }
+      if (!["owner", "editor", "reviewer"].includes(access.rows[0].role)) {
+        await client.query("ROLLBACK");
+        response.status(403).json({
+          error: { code: "FORBIDDEN", message: "Your case role does not allow identifier review." }
+        });
+        return;
+      }
+
+      const value = parsed.data;
+      const event = await client.query(
+        `INSERT INTO app.parcel_identifier_review_events
+           (parcel_identifier_id, reviewer_user_id, action, submitted_value, reason)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, parcel_identifier_id AS "identifierId",
+                   action, submitted_value AS "submittedValue",
+                   reason, created_at AS "createdAt"`,
+        [
+          identifierId.data, request.auth.userId, value.action,
+          value.submittedValue ?? null, value.reason ?? null
+        ]
+      );
+      await client.query(
+        `INSERT INTO app.audit_events
+           (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
+         VALUES ($1, $2, 'parcel_identifier.reviewed', 'parcel_identifier', $3, $4::jsonb)`,
+        [
+          request.caseId, request.auth.userId, identifierId.data,
+          JSON.stringify({ action: value.action })
+        ]
+      );
+      await client.query("COMMIT");
+      response.status(201).json({ data: event.rows[0] });
     } catch (error) {
       if (client) await client.query("ROLLBACK").catch(() => {});
       next(error);
