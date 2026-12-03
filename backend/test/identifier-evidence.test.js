@@ -164,7 +164,7 @@ test("correlation review records both current status and append-only review even
   assert.equal(response.status, 200);
   assert.equal(response.body.data.status, "accepted");
   assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.parcel_identifier_correlation_events")), true);
-  assert.equal(statements.at(-1), "COMMIT");
+  assert.equal(statements.at(-1).sql, "COMMIT");
 });
 
 test("correlation route is protected when OIDC is not configured", async () => {
