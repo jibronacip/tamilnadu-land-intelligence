@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { Transform } from "node:stream";
 import {
-  DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -96,9 +95,8 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
         versionIdMarker = listed.NextVersionIdMarker;
       } while (true);
 
-      if (!foundVersion) {
-        await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
-      }
+      // No matching version or delete marker means the object is already absent.
+      // Do not issue DeleteObject here, because versioned buckets would create a new marker.
     },
 
     async statObject(key) {
