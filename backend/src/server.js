@@ -5,7 +5,17 @@ import { createDatabasePool } from "./db/pool.js";
 import { createApp } from "./app.js";
 
 const config = loadConfig();
-const logger = pino({ level: config.logLevel });
+const logger = pino({
+  level: config.logLevel,
+  redact: {
+    paths: [
+      "req.headers.authorization",
+      "req.headers.cookie",
+      "req.headers.x-api-key"
+    ],
+    censor: "[REDACTED]"
+  }
+});
 const pool = createDatabasePool(config, logger);
 const app = createApp({ config, pool, logger });
 
