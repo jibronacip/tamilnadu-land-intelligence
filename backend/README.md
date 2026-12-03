@@ -1,6 +1,6 @@
 # Backend Foundation
 
-Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace endpoints and case-scoped parcel endpoints. A real identity provider is not selected or configured. Document storage, OCR workers and cloud deployment are not implemented yet.
+Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints. A real identity provider is not selected or configured. Document storage, OCR workers and cloud deployment are not implemented yet.
 
 ## Prerequisites
 
