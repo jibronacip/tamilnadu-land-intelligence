@@ -46,3 +46,20 @@ test("configuration exposes the private local storage root in development", () =
   assert.equal(config.storage.provider, "local");
   assert.equal(config.storage.root, "/tmp/tli-private");
 });
+
+test("configuration keeps malware scanning disabled until a scanner is configured", () => {
+  const config = loadConfig(base);
+  assert.equal(config.scanner.provider, "disabled");
+  assert.equal(config.scanner.port, 3310);
+});
+
+test("configuration accepts an explicit ClamAV endpoint", () => {
+  const config = loadConfig({
+    ...base,
+    DOCUMENT_SCANNER_PROVIDER: "clamav",
+    CLAMAV_HOST: "127.0.0.1",
+    CLAMAV_PORT: "3311"
+  });
+  assert.equal(config.scanner.provider, "clamav");
+  assert.equal(config.scanner.port, 3311);
+});
