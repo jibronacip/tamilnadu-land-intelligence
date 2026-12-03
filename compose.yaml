@@ -1,0 +1,26 @@
+name: tamilnadu-land-intelligence
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-land_intelligence}
+      POSTGRES_USER: ${POSTGRES_USER:-landintel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env file}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - land_intelligence_postgres_data:/var/lib/postgresql/data
+      - ./backend/db/migrations/0001_initial_schema.sql:/docker-entrypoint-initdb.d/001-initial-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-landintel} -d ${POSTGRES_DB:-land_intelligence}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  land_intelligence_postgres_data:
