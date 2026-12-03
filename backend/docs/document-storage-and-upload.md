@@ -17,7 +17,7 @@ Status: partially implemented. The development-only private filesystem adapter, 
 
 Use an application-owned storage adapter. The current development adapter stores files on a private local filesystem. The production adapter must implement the same streaming contract using a private S3-compatible service. Do not bind the domain model to AWS, MinIO or another vendor.
 
-- Production bucket/container must be private, encrypted at rest and configured with public access blocked.
+- Production bucket/container must be private, encrypted at rest and configured with public access blocked. The deletion worker must have permission to list object versions and permanently delete object versions and delete markers.
 - Local development currently uses a private filesystem root with restrictive file permissions. It is not suitable for production or multi-instance deployments.
 - Store only opaque random object keys in PostgreSQL. Never derive keys from a person's name, survey number, patta number, original filename or other personal data.
 - Keep originals in a quarantine namespace. Keep page renders and other derivatives in a separate namespace with separate lifecycle rules.
@@ -104,7 +104,8 @@ Use explicit state transitions. The API currently supports reserved -> uploading
 - Verify no storage key, signed URL, token or document content appears in logs or API responses.
 - Verify download authorization and deletion propagation.
 - Exercise multipart upload, checksum, read, delete and retry against a private S3-compatible test bucket.
-- Verify provider-side public access blocking, encryption at rest, bucket versioning and backup/restore policy.
+- Verify version-aware deletion against a bucket with versioning enabled, including delete markers.
+- Verify provider-side public access blocking, encryption at rest and backup/restore policy.
 
 ## Release gates
 
