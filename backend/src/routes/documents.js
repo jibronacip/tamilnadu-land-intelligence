@@ -260,6 +260,7 @@ export function createDocumentRouter({ pool, storage }) {
       return;
     }
     client.release();
+    client = null;
 
     const verifier = createVerifier({
       expectedBytes: Number(session.expected_byte_size),
