@@ -199,3 +199,31 @@ No production launch until:
 - zero unsupported authenticity/title claims in safety evaluation
 
 Related: [Land-record data dictionary](land-record-data-dictionary.md), [Synthetic document corpus](../research/synthetic-land-record-document-corpus.md), [Tamil OCR benchmark](../research/tamil-ocr-benchmark-and-test-corpus.md).
+
+
+## 14. Mobile OCR benchmark integration status
+
+The Flutter prototype now has a repeatable benchmark runner at `prototype/flutter_app/lib/features/documents/domain/ocr_benchmark_runner.dart`.
+
+The runner:
+- accepts an immutable document artifact and source page number
+- calls the PDF or image render service through one injected callback
+- verifies derivative-to-artifact and page provenance
+- accepts only the PDF-unrotated or EXIF-oriented image coordinate frame
+- resolves one app-private rendered PNG path
+- passes the same page bytes and page geometry to each OCR candidate
+- runs candidates sequentially to limit peak native memory
+- validates each candidate through the common OCR page processor
+- records per-candidate elapsed milliseconds and a generic failure category
+- continues to later candidates when one engine fails
+
+The runner is an evaluation seam, not a production OCR selection. No engine adapter is connected by default. Candidate identifiers and engine instances are supplied by the benchmark harness. It does not persist OCR output yet; benchmark result persistence, frozen dataset manifests, gold annotations and report generation remain separate work.
+
+The PDF renderer verifies original file length and SHA-256 before opening the document. The image renderer applies the same source integrity check before decoding. The image fixture suite builds JPEG APP1/TIFF EXIF orientation metadata for orientation values 1 through 8 and checks the engine-reported upright dimensions. PDF render planning tests cover rotation metadata 0, 90, 180 and 270 degrees. Native PDF rotation landmarks still require an actual PDF fixture rendered in the CI/device runtime.
+
+Flutter's encoded ImageDescriptor reads EXIF-corrected dimensions, and its image generator returns orientation-corrected pixels. See the Flutter API documentation:
+- https://api.flutter.dev/flutter/dart-ui/ImageDescriptor/encoded.html
+- https://api.flutter.dev/flutter/dart-ui/ImageDescriptor/width.html
+- https://api.flutter.dev/flutter/dart-ui/ImageDescriptor/instantiateCodec.html
+
+CI formatting now formats the Dart source tree before analysis and tests. This accommodates the existing unformatted prototype files; it does not yet enforce a no-format-diff policy on committed files. Build and test status must be read from the actual GitHub Actions run, not inferred from the workflow definition.
