@@ -224,7 +224,7 @@ class LocatorVisual extends StatelessWidget {
                   color: AppColors.forestDark, size: 24),
             ),
           ),
-          const Positioned(
+          Positioned(
               left: 12,
               bottom: 10,
               child: Text(AppLocalizations.of(context).parcelLocatorPreview,
