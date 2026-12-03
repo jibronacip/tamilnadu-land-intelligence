@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -46,15 +47,19 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
         partSize: 5 * 1024 * 1024,
         leavePartsOnError: false
       });
+      const uploadPromise = upload.done();
+      const streamPromise = pipeline(readable, verifier);
       try {
-        const result = await upload.done();
+        const [result] = await Promise.all([uploadPromise, streamPromise]);
         return Object.freeze({
           byteSize,
           sha256: hash.digest("hex"),
           versionId: result.VersionId ?? null
         });
       } catch (error) {
-        verifier.destroy();
+        verifier.destroy(error);
+        readable.destroy?.(error);
+        await Promise.allSettled([uploadPromise, streamPromise]);
         throw error;
       }
     },
