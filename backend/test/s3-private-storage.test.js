@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import {
-  DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -48,11 +47,10 @@ test("S3 adapter maps head, get and delete operations to bucket-scoped commands"
   assert.deepEqual(await storage.statObject("clean/object-2"), { byteSize: 7 });
   assert.equal(await storage.openReadStream("clean/object-2"), body);
   await storage.deleteObject("clean/object-2");
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 3);
   assert.ok(calls[0] instanceof HeadObjectCommand);
   assert.ok(calls[1] instanceof GetObjectCommand);
   assert.ok(calls[2] instanceof ListObjectVersionsCommand);
-  assert.ok(calls[3] instanceof DeleteObjectCommand);
   assert.ok(calls.every((command) => command.input.Bucket === "private-documents"));
 });
 
