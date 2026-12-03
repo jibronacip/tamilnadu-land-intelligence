@@ -34,7 +34,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
       appBar: AppBar(
         title: artifactAsync.when(
           loading: () => Text(l10n.documentLabel),
-          error: (_, __) => Text(l10n.documentUnavailable),
+          error: (_, _) => Text(l10n.documentUnavailable),
           data: (artifact) => Text(
             artifact?.originalFileName ?? l10n.documentUnavailable,
             maxLines: 1,
@@ -59,7 +59,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
       ),
       body: artifactAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => _ViewerMessage(
+        error: (_, _) => _ViewerMessage(
           icon: Icons.error_outline,
           message: l10n.documentLoadFailed,
         ),
@@ -72,7 +72,7 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
           }
           return pathAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, __) => _ViewerMessage(
+            error: (_, _) => _ViewerMessage(
               icon: Icons.error_outline,
               message: l10n.originalFileUnavailable,
             ),
