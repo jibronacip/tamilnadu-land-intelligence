@@ -14,6 +14,15 @@ const envSchema = z.object({
   OIDC_ISSUER: z.string().url().optional(),
   OIDC_AUDIENCE: z.string().min(1).optional(),
   OIDC_JWKS_URL: z.string().url().optional()
+}).superRefine((value, context) => {
+  const configured = [value.OIDC_ISSUER, value.OIDC_AUDIENCE, value.OIDC_JWKS_URL]
+    .filter((item) => item !== undefined && item.length > 0).length;
+  if (configured !== 0 && configured !== 3) {
+    context.addIssue({
+      code: "custom",
+      message: "OIDC_ISSUER, OIDC_AUDIENCE and OIDC_JWKS_URL must be configured together."
+    });
+  }
 });
 
 export function loadConfig(source = process.env) {
