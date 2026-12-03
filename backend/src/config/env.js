@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  DB_HOST: z.string().min(1).default("127.0.0.1"),
+  DB_PORT: z.coerce.number().int().min(1).max(65535).default(5432),
+  DB_NAME: z.string().min(1).default("land_intelligence"),
+  DB_USER: z.string().min(1).default("landintel"),
+  DB_PASSWORD: z.string().min(1),
+  DB_SSL: z.enum(["true", "false"]).default("false"),
+  CORS_ORIGINS: z.string().default("http://localhost:3000")
+});
+
+export function loadConfig(source = process.env) {
+  const parsed = envSchema.safeParse(source);
+
+  if (!parsed.success) {
+    const details = parsed.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid environment configuration: ${details}`);
+  }
+
+  const value = parsed.data;
+  return Object.freeze({
+    environment: value.NODE_ENV,
+    port: value.PORT,
+    logLevel: value.LOG_LEVEL,
+    database: Object.freeze({
+      host: value.DB_HOST,
+      port: value.DB_PORT,
+      database: value.DB_NAME,
+      user: value.DB_USER,
+      password: value.DB_PASSWORD,
+      ssl: value.DB_SSL === "true" ? { rejectUnauthorized: true } : false
+    }),
+    corsOrigins: Object.freeze(
+      value.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
+    )
+  });
+}
