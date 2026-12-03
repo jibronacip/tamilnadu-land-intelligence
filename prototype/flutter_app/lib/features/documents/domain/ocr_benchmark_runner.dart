@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import 'document_artifact.dart';
 import 'ocr_page_processor.dart';
 import 'ocr_page_result.dart';
