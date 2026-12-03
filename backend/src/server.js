@@ -3,6 +3,7 @@ import pino from "pino";
 import { loadConfig } from "./config/env.js";
 import { createDatabasePool } from "./db/pool.js";
 import { createApp } from "./app.js";
+import { createLocalPrivateStorage } from "./storage/local-private-storage.js";
 
 const config = loadConfig();
 const logger = pino({
@@ -17,7 +18,10 @@ const logger = pino({
   }
 });
 const pool = createDatabasePool(config, logger);
-const app = createApp({ config, pool, logger });
+const storage = config.storage.provider === "local"
+  ? createLocalPrivateStorage({ root: config.storage.root })
+  : null;
+const app = createApp({ config, pool, logger, storage });
 
 const server = app.listen(config.port, () => {
   logger.info({ port: config.port, environment: config.environment }, "API server started");
