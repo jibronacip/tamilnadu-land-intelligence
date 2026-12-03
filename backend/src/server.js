@@ -35,7 +35,7 @@ async function shutdown(signal) {
   server.close(async (serverError) => {
     try {
       await pool.end();
-      if (storage?.client) await storage.client.destroy();
+      await storage?.close?.();
       if (serverError) {
         logger.error({ err: serverError }, "HTTP server shutdown failed");
         process.exitCode = 1;
