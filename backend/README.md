@@ -63,7 +63,8 @@ The backend validates its configuration at startup. See `.env.example` for the f
 - `LOG_LEVEL`: Pino log level.
 - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: PostgreSQL connection.
 - `DB_SSL`: enable TLS with certificate verification. Do not disable TLS for a remote production database.
-- `CORS_ORIGINS`: comma-separated browser origins allowed by the API.\n- `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.
+- `CORS_ORIGINS`: comma-separated browser origins allowed by the API.
+- `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.\n- `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`: all three are required together to enable authenticated case routes. Obtain the exact values from your selected identity provider. Never guess issuer or JWKS values.
 
 Never commit either root or backend `.env` files. Do not use local credentials in deployed environments.
 
@@ -116,9 +117,9 @@ Key rules:
 
 ## Next implementation slices
 
-1. Add OIDC authentication and server-side case authorization with negative tests.
-2. Add repository/service layers for case and parcel records.
-3. Add private object storage adapter and secure upload workflow.
+1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
+2. Add parcel repository/service/API operations and role-specific authorization tests.
+3. Add a private object storage adapter and secure upload workflow with malware scanning.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
-6. Connect the Flutter client only after authentication, authorization and upload controls pass review.
+6. Connect the Flutter client only after identity, authorization, storage and deletion controls pass review.
