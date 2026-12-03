@@ -57,6 +57,10 @@ The project should progressively adopt these practices as each module becomes ex
 
 Do not add Docker, a development container, or another tool merely for appearance. Add it when it makes setup more reliable and maintainable, and document how contributors use it.
 
+## Cloud and operational architecture
+
+Read [Cloud-Native Engineering Principles](architecture/cloud-native-engineering-principles.md) and [ADR-006](architecture/decisions/0006-cloud-ready-modular-architecture.md) before introducing cloud services, queues, caches, telemetry, deployment automation or distributed components. Prefer local development paths and measured operational value. Do not introduce infrastructure solely to follow a trend.
+
 ## Quality gates
 
 Every executable module should provide:
