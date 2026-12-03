@@ -125,7 +125,24 @@ export function createParcelRouter({ pool }) {
                       'rawValue', pi.raw_value,
                       'normalizedValue', pi.normalized_value,
                       'validFrom', pi.valid_from,
-                      'validTo', pi.valid_to
+                      'validTo', pi.valid_to,
+                      'reviewEvents', (
+                        SELECT COALESCE(
+                          json_agg(
+                            json_build_object(
+                              'id', review.id,
+                              'action', review.action,
+                              'submittedValue', review.submitted_value,
+                              'reason', review.reason,
+                              'reviewerUserId', review.reviewer_user_id,
+                              'createdAt', review.created_at
+                            ) ORDER BY review.created_at, review.id
+                          ),
+                          '[]'::json
+                        )
+                        FROM app.parcel_identifier_review_events review
+                        WHERE review.parcel_identifier_id = pi.id
+                      )
                     ) ORDER BY pi.recorded_at, pi.id
                   ) FILTER (WHERE pi.id IS NOT NULL),
                   '[]'::json
@@ -422,7 +439,24 @@ export function createParcelRouter({ pool }) {
                       'rawValue', pi.raw_value,
                       'normalizedValue', pi.normalized_value,
                       'validFrom', pi.valid_from,
-                      'validTo', pi.valid_to
+                      'validTo', pi.valid_to,
+                      'reviewEvents', (
+                        SELECT COALESCE(
+                          json_agg(
+                            json_build_object(
+                              'id', review.id,
+                              'action', review.action,
+                              'submittedValue', review.submitted_value,
+                              'reason', review.reason,
+                              'reviewerUserId', review.reviewer_user_id,
+                              'createdAt', review.created_at
+                            ) ORDER BY review.created_at, review.id
+                          ),
+                          '[]'::json
+                        )
+                        FROM app.parcel_identifier_review_events review
+                        WHERE review.parcel_identifier_id = pi.id
+                      )
                     ) ORDER BY pi.recorded_at, pi.id
                   ) FILTER (WHERE pi.id IS NOT NULL),
                   '[]'::json
