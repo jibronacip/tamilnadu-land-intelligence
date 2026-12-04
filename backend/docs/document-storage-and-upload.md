@@ -81,7 +81,7 @@ Owner/editor roles may upload. Case members may list metadata. Reviewers and vie
 
 The existing documents and document_versions tables already hold case ownership, version number, filename, detected media type, byte size, SHA-256, private storage key, malware scan status and lifecycle status.
 
-Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Migration 0007 adds the orphan cleanup queue and resumable inventory checkpoint. Migration 0008 adds durable case deletion jobs.
+Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Migration 0007 adds the orphan cleanup queue and resumable inventory checkpoint. Migration 0008 adds durable case deletion jobs. Migration 0011 adds exact source document version, page and extracted-field references to parcel-identifier review events.
 
 Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. The ClamAV worker transitions it to clean/available or rejected, or records error and retries. No client input sets scan or lifecycle status.
 
