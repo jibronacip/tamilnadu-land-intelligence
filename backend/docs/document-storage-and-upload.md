@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Per-version orphan reconciliation is implemented with a delayed, reference-rechecked queue. Case-wide deletion and backup-retention expiry remain unimplemented.
+Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Per-version orphan reconciliation is implemented with a delayed, reference-rechecked queue. Case-wide deletion orchestration is implemented. Backup-retention expiry remains unimplemented and is a release blocker.
 
 ## Goals
 
@@ -66,8 +66,12 @@ Implemented:
 - `npm run worker:storage-orphans` inventories the `quarantine/` and `derivatives/` prefixes. It only queues objects older than the configured grace period, waits one additional hour, and checks database references again before removal. It uses a resumable cursor, a PostgreSQL advisory lock, durable cleanup jobs and bounded retries. S3 inventory uses the latest version or latest delete marker per key; the deletion adapter purges all versions for an orphan key.
 - The reconciler protects keys referenced by document versions, page derivatives, active/recent upload reservations and non-completed deletion jobs. It never inventories arbitrary bucket prefixes.
 
+Implemented:
+- `DELETE /api/v1/cases/:caseId`: case-owner-only deletion request. It marks the case `deletion_pending`, expires unused reservations, blocks new upload completion, and creates per-version deletion jobs. The case deletion worker waits until document versions are removed and recent uploads have settled. It then queues residual upload-session keys for orphan cleanup and removes the case and its cascaded records.
+- The document deletion worker waits for an active scan lease to finish or expire before removing a source object. Upload completion takes a shared lock on the active case row so it cannot race past a committed case-deletion request.
+
 Not yet implemented:
-- Case-wide deletion orchestration and backup-retention expiry.
+- Backup-retention expiry and proof of deletion from backup media. Live database/object-store deletion does not imply immediate deletion from retained backups.
 - Operational monitoring and alerting for scanner/deletion backlog, retry exhaustion and processing latency.
 - Real S3-compatible provider and ClamAV daemon integration tests.
 
@@ -77,7 +81,7 @@ Owner/editor roles may upload. Case members may list metadata. Reviewers and vie
 
 The existing documents and document_versions tables already hold case ownership, version number, filename, detected media type, byte size, SHA-256, private storage key, malware scan status and lifecycle status.
 
-Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Migration 0007 adds the orphan cleanup queue and resumable inventory checkpoint. Case-wide deletion orchestration remains future work.
+Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Migration 0007 adds the orphan cleanup queue and resumable inventory checkpoint. Migration 0008 adds durable case deletion jobs.
 
 Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. The ClamAV worker transitions it to clean/available or rejected, or records error and retries. No client input sets scan or lifecycle status.
 
@@ -120,5 +124,6 @@ Do not connect the Flutter upload UI or accept real citizen records until:
 - ClamAV is configured with a stream limit of at least 50 MiB and scanner health is monitored.
 - Malware scanning and durable retries work.
 - Upload/download authorization tests pass.
-- Per-version deletion and delayed orphan reconciliation are implemented with durable retries. Case-wide deletion and backup-retention expiry remain release blockers.
+- Per-version deletion, case-wide deletion orchestration and delayed orphan reconciliation are implemented with durable retries. Backup-retention expiry and real provider integration remain release blockers.
 - Backup, restore and incident-response procedures are documented.
+- Backup retention is configured and expiry/deletion behavior is tested. A case deletion must not be described as complete across backups until retained backup copies expire under the approved policy.
