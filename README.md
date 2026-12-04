@@ -132,3 +132,10 @@ The Flutter client targets Android and iOS as equal first-class platforms. See [
 - [Document Viewer and Evidence Overlay Architecture](architecture/document-viewer-and-evidence-overlay.md): immutable originals, derivatives, page coordinates, review provenance and security boundaries.
 - [Document Viewer Acceptance Test Matrix](research/document-viewer-acceptance-test-matrix.md): synthetic cross-platform import, rendering, geometry and failure cases.
 - [ADR 0003: Document Rendering and Native File Import](architecture/decisions/0003-document-rendering-and-import.md): pdfrx and native file-selector decision, pending CI/device validation.
+
+## Shareable showcase prototype
+
+- [Showcase Prototype Plan](product/showcase-prototype.md): demo journey, planned modules, data-storage approach, login and upload limitations, AI/OCR boundaries, and incubation-readiness sequence.
+- [Flutter UI Prototype](prototype/flutter_app/README.md): current application workspace source.
+
+The showcase is being developed in demo mode with synthetic data. It is not a hosted public demo, and production authentication, secure cloud file storage, OCR and live government integrations are not active.
