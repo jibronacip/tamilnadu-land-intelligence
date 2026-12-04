@@ -128,6 +128,7 @@ export function preflightGeoJsonImport({ featureCollection, manifest, sourceSha2
     if (featureCollection.features.length === 0 || featureCollection.features.length > 5000) {
       issues.push(issue("FEATURE_COUNT_OUT_OF_RANGE", "featureCollection.features", "Provide between 1 and 5000 features per import batch."));
     }
+    const featureIds = new Set();
     featureCollection.features.forEach((feature, index) => {
       const path = `featureCollection.features[${index}]`;
       if (!feature || typeof feature !== "object" || feature.type !== "Feature") {
@@ -136,6 +137,12 @@ export function preflightGeoJsonImport({ featureCollection, manifest, sourceSha2
       }
       if (typeof feature.id !== "string" && !(typeof feature.id === "number" && Number.isFinite(feature.id))) {
         issues.push(issue("FEATURE_ID_REQUIRED", `${path}.id`, "Each feature needs a stable string or numeric source identifier."));
+      } else {
+        const stableId = String(feature.id);
+        if (featureIds.has(stableId)) {
+          issues.push(issue("DUPLICATE_FEATURE_ID", `${path}.id`, "Feature identifiers must be unique within an import batch."));
+        }
+        featureIds.add(stableId);
       }
       if (!feature.properties || typeof feature.properties !== "object" || Array.isArray(feature.properties)) {
         issues.push(issue("FEATURE_PROPERTIES_REQUIRED", `${path}.properties`, "Feature properties must be an object."));
