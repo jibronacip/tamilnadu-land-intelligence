@@ -66,3 +66,25 @@ test("deletion worker returns false when no jobs are eligible", async () => {
   });
   assert.equal(processed, false);
 });
+
+
+test("deletion worker can claim cleanup after a case cascade removed the version row", async () => {
+  let claimSql = "";
+  const client = {
+    async query(sql) {
+      if (sql.includes("SELECT job.id")) {
+        claimSql = sql;
+        return { rowCount: 0, rows: [] };
+      }
+      return { rowCount: 1, rows: [] };
+    },
+    release() {}
+  };
+  await processNextDocumentDeletionJob({
+    pool: { connect: async () => client },
+    storage: {},
+    logger: { info() {}, warn() {} }
+  });
+  assert.match(claimSql, /LEFT JOIN app\.document_versions/);
+  assert.match(claimSql, /version\.id IS NULL/);
+});
