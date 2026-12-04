@@ -81,7 +81,7 @@ The user must obtain a fresh access token after reactivation. Do not reset token
 
 Before setting production OIDC values:
 1. Select a provider and create separate development, staging and production applications.
-2. Configure the API as a resource server with a dedicated audience. For Cognito managed login, request the API resource during Authorization Code + PKCE so the access token contains the API audience. Do not accept client_id in place of aud.
+2. Configure the API as a resource server with a dedicated audience. For Cognito managed login, request the API resource on the authorization endpoint during Authorization Code + PKCE so the access token contains the API audience. Exchange the authorization code separately with the PKCE verifier. Do not forward the resource parameter to the token endpoint. Do not accept client_id in place of aud.
 3. Configure Authorization Code Flow with PKCE for native Android and iOS clients. Use system browser authentication and the provider's supported redirect pattern.
 4. Use the provider's discovery document to verify the exact issuer and JWKS URI. Copy the exact issuer string, including trailing-slash semantics.
 5. Configure the provider to issue short-lived API access tokens. Do not send ID tokens to the API.
