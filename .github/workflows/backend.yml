@@ -29,7 +29,7 @@ jobs:
         working-directory: backend
     services:
       postgres:
-        image: postgis/postgis:17-3.5
+        image: postgis/postgis:17-3.7
         env:
           POSTGRES_DB: land_intelligence
           POSTGRES_USER: landintel
