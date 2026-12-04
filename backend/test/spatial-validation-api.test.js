@@ -103,8 +103,8 @@ test("only case reviewers and editors can record decisions on invalid features",
     release: () => {}
   };
   const response = await request(appWith({ connect: async () => client }))
-    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/features/parcel-2/reviews`)
-    .send({ decision: "confirmed_issue", reason: "Reviewed the source map. The topology finding remains." });
+    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/reviews`)
+    .send({ featureId: "parcel-2", decision: "confirmed_issue", reason: "Reviewed the source map. The topology finding remains." });
 
   assert.equal(response.status, 201);
   assert.equal(response.body.data.featureId, "parcel-2");
@@ -121,8 +121,8 @@ test("review API rejects valid or unknown feature IDs without recording events",
     release: () => {}
   };
   const response = await request(appWith({ connect: async () => client }))
-    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/features/parcel-1/reviews`)
-    .send({ decision: "confirmed_issue", reason: "Review text." });
+    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/reviews`)
+    .send({ featureId: "parcel-1", decision: "confirmed_issue", reason: "Review text." });
 
   assert.equal(response.status, 404);
 });
@@ -138,8 +138,8 @@ test("viewers cannot submit review decisions", async () => {
     release: () => {}
   };
   const response = await request(appWith({ connect: async () => client }))
-    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/features/parcel-2/reviews`)
-    .send({ decision: "deferred", reason: "Awaiting a better source copy." });
+    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/reviews`)
+    .send({ featureId: "parcel-2", decision: "deferred", reason: "Awaiting a better source copy." });
 
   assert.equal(response.status, 403);
   assert.equal(statements.some((sql) => sql.includes("INSERT INTO app.spatial_validation_review_events")), false);
