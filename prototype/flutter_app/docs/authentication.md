@@ -12,7 +12,7 @@ Pass these compile-time values through the build environment after a development
 - COGNITO_API_AUDIENCE: exact API resource-server identifier configured in Cognito.
 - COGNITO_MANAGED_LOGIN_DOMAIN: managed-login domain, reserved for sign-out and provider-specific endpoints.
 
-The login request sends the API audience as the OAuth resource parameter to the authorization endpoint only. The app then exchanges the authorization code separately with its PKCE verifier and nonce. This avoids forwarding the resource parameter to the token endpoint. Cognito resource binding is supported by managed-login authorization requests. The API continues to validate the resulting aud claim and the Cognito token_use and client_id claims.
+The login request sends the API audience as the OAuth resource parameter to the authorization endpoint only. The app then exchanges the authorization code separately with its PKCE verifier and nonce. This avoids forwarding the resource parameter to the token endpoint. Cognito issues a refresh token for the authorization-code grant; it does not use the OIDC offline_access scope to control refresh-token issuance, so the client does not request that scope. Cognito resource binding is supported by managed-login authorization requests. The API continues to validate the resulting aud claim and the Cognito token_use and client_id claims.
 
 ## Native callback registration
 
