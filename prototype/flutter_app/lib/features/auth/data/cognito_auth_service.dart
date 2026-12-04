@@ -1,0 +1,137 @@
+import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class CognitoAuthConfig {
+  const CognitoAuthConfig({
+    required this.issuer,
+    required this.clientId,
+    required this.redirectUri,
+    required this.apiAudience,
+  });
+
+  static const fromEnvironment = CognitoAuthConfig(
+    issuer: String.fromEnvironment('COGNITO_ISSUER'),
+    clientId: String.fromEnvironment('COGNITO_CLIENT_ID'),
+    redirectUri: String.fromEnvironment('COGNITO_REDIRECT_URI'),
+    apiAudience: String.fromEnvironment('COGNITO_API_AUDIENCE'),
+  );
+
+  final String issuer;
+  final String clientId;
+  final String redirectUri;
+  final String apiAudience;
+
+  bool get isConfigured =>
+      issuer.isNotEmpty &&
+      clientId.isNotEmpty &&
+      redirectUri.isNotEmpty &&
+      apiAudience.isNotEmpty;
+}
+
+class CognitoAuthService {
+  CognitoAuthService({
+    CognitoAuthConfig config = CognitoAuthConfig.fromEnvironment,
+    FlutterAppAuth? appAuth,
+    FlutterSecureStorage? secureStorage,
+  })  : _config = config,
+        _appAuth = appAuth ?? const FlutterAppAuth(),
+        _secureStorage = secureStorage ?? const FlutterSecureStorage();
+
+  static const _accessTokenKey = 'auth.access_token';
+  static const _refreshTokenKey = 'auth.refresh_token';
+  static const _idTokenKey = 'auth.id_token';
+  static const _expiryKey = 'auth.access_token_expiry';
+
+  final CognitoAuthConfig _config;
+  final FlutterAppAuth _appAuth;
+  final FlutterSecureStorage _secureStorage;
+
+  Future<void> signIn() async {
+    _requireConfiguration();
+    final response = await _appAuth.authorizeAndExchangeCode(
+      AuthorizationTokenRequest(
+        _config.clientId,
+        _config.redirectUri,
+        issuer: _config.issuer,
+        scopes: const ['openid', 'profile', 'email', 'offline_access'],
+        additionalParameters: {'resource': _config.apiAudience},
+      ),
+    );
+
+    final accessToken = response.accessToken;
+    if (accessToken == null || accessToken.isEmpty) {
+      throw StateError('The identity provider returned no access token.');
+    }
+
+    await _secureStorage.write(key: _accessTokenKey, value: accessToken);
+    await _writeOptional(_refreshTokenKey, response.refreshToken);
+    await _writeOptional(_idTokenKey, response.idToken);
+    await _writeOptional(
+      _expiryKey,
+      response.accessTokenExpirationDateTime?.toUtc().toIso8601String(),
+    );
+  }
+
+  Future<String?> readAccessToken() =>
+      _secureStorage.read(key: _accessTokenKey);
+
+  Future<String?> refreshAccessToken() async {
+    _requireConfiguration();
+    final refreshToken =
+        await _secureStorage.read(key: _refreshTokenKey);
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return null;
+    }
+
+    final response = await _appAuth.token(
+      TokenRequest(
+        _config.clientId,
+        _config.redirectUri,
+        issuer: _config.issuer,
+        refreshToken: refreshToken,
+        scopes: const ['openid', 'profile', 'email', 'offline_access'],
+      ),
+    );
+
+    final accessToken = response.accessToken;
+    if (accessToken == null || accessToken.isEmpty) {
+      throw StateError('The identity provider returned no refreshed access token.');
+    }
+
+    await _secureStorage.write(key: _accessTokenKey, value: accessToken);
+    await _writeOptional(
+      _refreshTokenKey,
+      response.refreshToken ?? refreshToken,
+    );
+    await _writeOptional(_idTokenKey, response.idToken);
+    await _writeOptional(
+      _expiryKey,
+      response.accessTokenExpirationDateTime?.toUtc().toIso8601String(),
+    );
+    return accessToken;
+  }
+
+  Future<void> clearLocalSession() async {
+    await _secureStorage.delete(key: _accessTokenKey);
+    await _secureStorage.delete(key: _refreshTokenKey);
+    await _secureStorage.delete(key: _idTokenKey);
+    await _secureStorage.delete(key: _expiryKey);
+  }
+
+  void _requireConfiguration() {
+    if (!_config.isConfigured) {
+      throw StateError(
+        'Cognito is not configured. Supply the public app client, issuer, '
+        'redirect URI and API audience at build time.',
+      );
+    }
+  }
+
+  Future<void> _writeOptional(String key, String? value) async {
+    if (value == null || value.isEmpty) {
+      await _secureStorage.delete(key: key);
+    } else {
+      await _secureStorage.write(key: key, value: value);
+    }
+  }
+}
