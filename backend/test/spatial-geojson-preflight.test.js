@@ -150,3 +150,18 @@ test("GeoJSON preflight rejects impossible calendar dates", () => {
   });
   assert.ok(result.issues.some((entry) => entry.code === "INVALID_ACCESS_TIMESTAMP"));
 });
+
+test("GeoJSON preflight rejects duplicate feature identifiers", () => {
+  const result = preflightGeoJsonImport({
+    featureCollection: {
+      ...featureCollection,
+      features: [
+        featureCollection.features[0],
+        { ...featureCollection.features[0], properties: { duplicate: true } }
+      ]
+    },
+    manifest,
+    sourceSha256: manifest.sourceSha256
+  });
+  assert.ok(result.issues.some((entry) => entry.code === "DUPLICATE_FEATURE_ID"));
+});
