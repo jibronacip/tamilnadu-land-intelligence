@@ -117,3 +117,48 @@ test("configuration rejects unsafe orphan grace periods", () => {
     /STORAGE_ORPHAN_GRACE_HOURS/
   );
 });
+
+
+test("OIDC access token maximum age defaults to fifteen minutes", () => {
+  const config = loadConfig({
+    ...base,
+    OIDC_ISSUER: "https://issuer.example",
+    OIDC_AUDIENCE: "land-intelligence-api",
+    OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json"
+  });
+  assert.equal(config.oidc.maxTokenAgeSeconds, 900);
+});
+
+test("OIDC access token maximum age is configurable within safe bounds", () => {
+  const config = loadConfig({
+    ...base,
+    OIDC_ISSUER: "https://issuer.example",
+    OIDC_AUDIENCE: "land-intelligence-api",
+    OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json",
+    OIDC_MAX_TOKEN_AGE_SECONDS: "600"
+  });
+  assert.equal(config.oidc.maxTokenAgeSeconds, 600);
+  assert.throws(
+    () => loadConfig({
+      ...base,
+      OIDC_ISSUER: "https://issuer.example",
+      OIDC_AUDIENCE: "land-intelligence-api",
+      OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json",
+      OIDC_MAX_TOKEN_AGE_SECONDS: "30"
+    }),
+    /OIDC_MAX_TOKEN_AGE_SECONDS/
+  );
+});
+
+test("production OIDC requires HTTPS issuer and JWKS URLs", () => {
+  assert.throws(
+    () => loadConfig({
+      ...base,
+      NODE_ENV: "production",
+      OIDC_ISSUER: "http://issuer.example",
+      OIDC_AUDIENCE: "land-intelligence-api",
+      OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json"
+    }),
+    /Production OIDC URLs must use HTTPS/
+  );
+});
