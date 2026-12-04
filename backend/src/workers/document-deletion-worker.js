@@ -10,7 +10,7 @@ async function claimNextJob(pool) {
       `SELECT job.id, job.case_id, job.document_version_id, job.private_storage_key,
               job.derivative_storage_keys, job.attempt_count, job.requested_by, version.document_id
        FROM app.document_deletion_jobs job
-       JOIN app.document_versions version ON version.id = job.document_version_id
+       LEFT JOIN app.document_versions version ON version.id = job.document_version_id
        WHERE (
          job.status IN ('pending', 'failed')
          OR (job.status = 'processing' AND
@@ -18,7 +18,7 @@ async function claimNextJob(pool) {
        )
          AND job.available_at <= now()
          AND job.attempt_count < $1
-         AND version.lifecycle_status = 'deletion_pending'
+         AND (version.id IS NULL OR version.lifecycle_status = 'deletion_pending')
        ORDER BY job.available_at, job.created_at, job.id
        LIMIT 1
        FOR UPDATE OF job SKIP LOCKED`,
