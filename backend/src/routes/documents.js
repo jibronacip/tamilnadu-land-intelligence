@@ -288,9 +288,11 @@ export function createDocumentRouter({ pool, storage }) {
       client = await pool.connect();
       await client.query("BEGIN");
       const current = await client.query(
-        `SELECT status FROM app.document_upload_sessions
-         WHERE id = $1 AND case_id = $2 AND requested_by = $3
-         FOR UPDATE`,
+        `SELECT session.status FROM app.document_upload_sessions session
+         JOIN app.cases c ON c.id = session.case_id
+         WHERE session.id = $1 AND session.case_id = $2
+           AND session.requested_by = $3 AND c.status = 'active'
+         FOR UPDATE OF session`,
         [uploadId.data, request.caseId, request.auth.userId]
       );
       if (!current.rowCount || current.rows[0].status !== "uploading") {
