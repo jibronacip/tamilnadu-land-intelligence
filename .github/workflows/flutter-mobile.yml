@@ -73,7 +73,7 @@ jobs:
               source = kotlin.read_text()
               line = '        manifestPlaceholders["appAuthRedirectScheme"] = providers.gradleProperty("appAuthRedirectScheme").orElse("com.example.tamilnadu_land_intelligence").get()'
               if "appAuthRedirectScheme" not in source:
-                  source, count = re.subn(r"(defaultConfig\\s*\\{)", r"\\1\\n" + line, source, count=1)
+                  source, count = re.subn(r"(defaultConfig\s*\{)", r"\1\n" + line, source, count=1)
                   if count != 1:
                       raise SystemExit("Could not configure the Android AppAuth redirect scheme.")
                   kotlin.write_text(source)
@@ -81,7 +81,7 @@ jobs:
               source = groovy.read_text()
               line = '        manifestPlaceholders += [appAuthRedirectScheme: (project.findProperty("appAuthRedirectScheme") ?: "com.example.tamilnadu_land_intelligence")]'
               if "appAuthRedirectScheme" not in source:
-                  source, count = re.subn(r"(defaultConfig\\s*\\{)", r"\\1\\n" + line, source, count=1)
+                  source, count = re.subn(r"(defaultConfig\s*\{)", r"\1\n" + line, source, count=1)
                   if count != 1:
                       raise SystemExit("Could not configure the Android AppAuth redirect scheme.")
                   groovy.write_text(source)
