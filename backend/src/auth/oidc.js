@@ -41,6 +41,7 @@ export function createOidcAuthentication({ config, pool }) {
         typeof error.code === "string"
         && error.code.startsWith("ERR_JWKS_")
         && error.code !== "ERR_JWKS_NO_MATCHING_KEY"
+        || error.code === "ERR_JOSE_GENERIC"
       ) || error instanceof TypeError;
       if (providerUnavailable) {
         request.log?.warn({ authFailure: error.code ?? "JWKS_UNAVAILABLE" }, "OIDC signing-key service is unavailable");
