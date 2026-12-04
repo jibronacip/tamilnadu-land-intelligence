@@ -39,12 +39,12 @@ class CognitoAuthService {
 
   static const _accessTokenKey = 'auth.access_token';
   static const _refreshTokenKey = 'auth.refresh_token';
-  static const _idTokenKey = 'auth.id_token';
   static const _expiryKey = 'auth.access_token_expiry';
 
   final CognitoAuthConfig _config;
   final FlutterAppAuth _appAuth;
   final FlutterSecureStorage _secureStorage;
+  Future<String?>? _refreshInFlight;
 
   Future<void> signIn() async {
     _requireConfiguration();
@@ -89,17 +89,41 @@ class CognitoAuthService {
 
     await _secureStorage.write(key: _accessTokenKey, value: accessToken);
     await _writeOptional(_refreshTokenKey, response.refreshToken);
-    await _writeOptional(_idTokenKey, response.idToken);
     await _writeOptional(
       _expiryKey,
       response.accessTokenExpirationDateTime?.toUtc().toIso8601String(),
     );
   }
 
-  Future<String?> readAccessToken() =>
-      _secureStorage.read(key: _accessTokenKey);
+  Future<String?> readAccessToken() async {
+    final accessToken = await _secureStorage.read(key: _accessTokenKey);
+    if (accessToken == null || accessToken.isEmpty) {
+      return null;
+    }
+    final expiryValue = await _secureStorage.read(key: _expiryKey);
+    final expiry = expiryValue == null ? null : DateTime.tryParse(expiryValue);
+    if (expiry != null &&
+        !DateTime.now().toUtc().isBefore(
+          expiry.subtract(const Duration(seconds: 30)),
+        )) {
+      return refreshAccessToken();
+    }
+    return accessToken;
+  }
 
-  Future<String?> refreshAccessToken() async {
+  Future<String?> refreshAccessToken() {
+    final pending = _refreshInFlight;
+    if (pending != null) {
+      return pending;
+    }
+    final refresh = _refreshAccessToken();
+    _refreshInFlight = refresh;
+    return refresh.whenComplete(() {
+      _refreshInFlight = null;
+    });
+  }
+
+  Future<String?> _refreshAccessToken() async {
     _requireConfiguration();
     final refreshToken =
         await _secureStorage.read(key: _refreshTokenKey);
@@ -127,7 +151,6 @@ class CognitoAuthService {
       _refreshTokenKey,
       response.refreshToken ?? refreshToken,
     );
-    await _writeOptional(_idTokenKey, response.idToken);
     await _writeOptional(
       _expiryKey,
       response.accessTokenExpirationDateTime?.toUtc().toIso8601String(),
@@ -138,7 +161,6 @@ class CognitoAuthService {
   Future<void> clearLocalSession() async {
     await _secureStorage.delete(key: _accessTokenKey);
     await _secureStorage.delete(key: _refreshTokenKey);
-    await _secureStorage.delete(key: _idTokenKey);
     await _secureStorage.delete(key: _expiryKey);
   }
 
