@@ -30,11 +30,10 @@ class CognitoAuthConfig {
 
 class CognitoAuthService {
   CognitoAuthService({
-    CognitoAuthConfig config = CognitoAuthConfig.fromEnvironment,
+    this._config = CognitoAuthConfig.fromEnvironment,
     FlutterAppAuth? appAuth,
     FlutterSecureStorage? secureStorage,
-  })  : _config = config,
-        _appAuth = appAuth ?? const FlutterAppAuth(),
+  })  : _appAuth = appAuth ?? const FlutterAppAuth(),
         _secureStorage = secureStorage ?? const FlutterSecureStorage();
 
   static const _accessTokenKey = 'auth.access_token';
