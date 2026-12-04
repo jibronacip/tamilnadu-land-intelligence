@@ -55,13 +55,13 @@ function responseCapture() {
   };
 }
 
-async function authenticate({ jwt, query = async () => ({
+async function authenticate({ jwt, oidcOverrides = {}, query = async () => ({
   rowCount: 1,
   rows: [{ id: "user-uuid", preferred_language: "en", account_status: "active" }]
 }) , jwksEndpoint = jwksUrl }) {
   const middleware = createOidcAuthentication({
     config: {
-      oidc: { issuer, audience: "land-intelligence-api", jwksUrl: jwksEndpoint, maxTokenAgeSeconds: 900 }
+      oidc: { issuer, audience: "land-intelligence-api", jwksUrl: jwksEndpoint, maxTokenAgeSeconds: 900, ...oidcOverrides }
     },
     pool: { query }
   });
@@ -94,6 +94,31 @@ test("OIDC accepts a valid short-lived access token and resolves the local user"
   assert.match(sql, /account_status = 'active'/);
   assert.match(sql, /token_valid_after/);
   assert.equal(typeof values[3], "number");
+});
+
+
+test("Cognito access tokens require access token_use, expected client_id and API audience", async () => {
+  const valid = await token({ claims: { token_use: "access", client_id: "mobile-client-123" } });
+  const accepted = await authenticate({ jwt: valid, oidcOverrides: { expectedTokenUse: "access", clientId: "mobile-client-123" } });
+  assert.equal(accepted.nextCalled, true);
+
+  const idToken = await token({ claims: { token_use: "id", client_id: "mobile-client-123" } });
+  const rejectedId = await authenticate({ jwt: idToken, oidcOverrides: { expectedTokenUse: "access", clientId: "mobile-client-123" } });
+  assert.equal(rejectedId.response.statusCode, 401);
+
+  const wrongClient = await token({ claims: { token_use: "access", client_id: "another-client" } });
+  const rejectedClient = await authenticate({ jwt: wrongClient, oidcOverrides: { expectedTokenUse: "access", clientId: "mobile-client-123" } });
+  assert.equal(rejectedClient.response.statusCode, 401);
+
+  const missingTokenUse = await token({ claims: { client_id: "mobile-client-123" } });
+  const rejectedMissing = await authenticate({ jwt: missingTokenUse, oidcOverrides: { expectedTokenUse: "access", clientId: "mobile-client-123" } });
+  assert.equal(rejectedMissing.response.statusCode, 401);
+});
+
+test("Cognito access token checks do not replace the required API audience", async () => {
+  const jwt = await token({ audience: "wrong-resource", claims: { token_use: "access", client_id: "mobile-client-123" } });
+  const result = await authenticate({ jwt, oidcOverrides: { expectedTokenUse: "access", clientId: "mobile-client-123" } });
+  assert.equal(result.response.statusCode, 401);
 });
 
 test("OIDC rejects a token older than the configured maximum age", async () => {
