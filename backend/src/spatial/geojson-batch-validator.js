@@ -67,6 +67,7 @@ export async function validatePolygonalBatch({
      ),
      candidates AS (
        SELECT
+         feature_index,
          feature_id,
          ST_SetSRID(ST_GeomFromGeoJSON(geometry::text), $2) AS geom
        FROM input
