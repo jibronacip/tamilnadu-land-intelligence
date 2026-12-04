@@ -83,7 +83,6 @@ async function completeCaseDeletion(pool, job, uploadKeys) {
     if (caseResult.rowCount && caseResult.rows[0].status !== "deletion_pending") {
       throw Object.assign(new Error("Case is not in the deletion-pending state"), { code: "CASE_DELETION_STATE_CONFLICT" });
     }
-    let uploadKeyCount = 0;
     if (caseResult.rowCount) {
       const remaining = await client.query(
         `SELECT
@@ -117,7 +116,7 @@ async function completeCaseDeletion(pool, job, uploadKeys) {
            (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
          VALUES ($1,$2,'case.deleted','case',$1,$3::jsonb)`,
         [job.case_id, job.requested_by,
-          JSON.stringify({ uploadStorageKeysQueued: uploadKeyCount })]
+          JSON.stringify({ uploadStorageKeysRemoved: uploadKeyCount })]
       );
       await client.query(
         "DELETE FROM app.cases WHERE id = $1 AND status = 'deletion_pending'",
