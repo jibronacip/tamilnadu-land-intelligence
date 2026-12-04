@@ -225,6 +225,19 @@ For every source:
   - Lists distinct custodians for pre-UDR FMB, Old Settlement Register, RSR, original Town Survey records, UDR records, A-Register, Chitta, village maps, FMB, TSLR and Natham records. Verify current custody locally.
 
 
+## Spatial data licensing and access conditions
+
+- TNGIS FAQ and terms: https://tngis.tn.gov.in/faq.html
+  - The portal describes WMS/WFS/API integration and downloadable layers, but states that downloaded data may be shared only with prior approval from the concerned data owner and TNGIS/TNeGA. It also states that commercial use of TNGIS data or APIs requires prior approval from TNeGA. Viewing access or a generic API description is not a commercial-use license.
+- TNGIS API information: https://tngis.tn.gov.in/api.html
+  - Describes generic APIs and department-specific APIs subject to approval. The page warns that some mapping may not yet be verified and approved by authorised departments. Require metadata, owner confirmation and written commercial permission before ingestion.
+- TNGIS GeoServer: https://tngis.tn.gov.in/tngismaps/index.html
+  - Advertises WMS, WMTS, WFS and WCS service versions. Protocol availability does not establish data licensing or stable service-level commitments.
+- Tamil Nadu Land Intelligence access rule:
+  - Do not scrape login-only portals, reuse personal credentials, or assume public display/download means commercial storage, transformation, caching, tile generation or redistribution is permitted.
+  - Maintain written permission references in every non-synthetic spatial dataset manifest.
+  - See [Spatial Data Access Assessment](spatial-data-access-assessment.md) for the approval checklist and current decision.
+
 ## Spatial data, cadastral mapping and GIS platforms
 
 - Tamil Nadu Geographical Information System (TNGIS): https://tngis.tn.gov.in/
