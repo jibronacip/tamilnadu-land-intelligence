@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import 'workspace_components.dart';
 import 'live_identifier_review_panel.dart';
+import '../../spatial_validation/presentation/spatial_validation_review_panel.dart';
 
 class EvidencePage extends StatelessWidget {
   const EvidencePage({super.key});
@@ -73,6 +74,8 @@ class EvidencePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const LiveIdentifierReviewPanel(),
+          const SizedBox(height: 16),
+          const SpatialValidationReviewPanel(),
           const SizedBox(height: 16),
           const IssuesPanel(),
           const SizedBox(height: 18),
