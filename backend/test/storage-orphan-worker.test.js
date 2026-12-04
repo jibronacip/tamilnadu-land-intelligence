@@ -134,3 +134,51 @@ test("orphan worker returns false when no cleanup job is available", async () =>
   });
   assert.equal(processed, false);
 });
+
+
+test("reconciliation ignores objects inside the configured grace period", async () => {
+  const { pool, statements } = inventoryPool();
+  const recent = new Date().toISOString();
+  const result = await reconcileStorageOrphanPage({
+    pool,
+    storage: {
+      async listObjects({ prefix }) {
+        return { objects: [{ key: prefix + "recent", lastModified: recent }], nextToken: null };
+      }
+    },
+    graceHours: 48,
+    maxPages: 2
+  });
+  assert.equal(result.candidates, 0);
+  assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.storage_orphan_cleanup_jobs")), false);
+});
+
+test("reconciliation persists pagination cursor and resumes the same prefix", async () => {
+  const statements = [];
+  let state = { prefix: "quarantine/", continuation_token: null };
+  const client = {
+    async query(sql, values = []) {
+      statements.push({ sql, values });
+      if (sql.includes("pg_try_advisory_xact_lock")) return { rowCount: 1, rows: [{ acquired: true }] };
+      if (sql.includes("SELECT prefix, continuation_token")) return { rowCount: 1, rows: [state] };
+      if (sql.includes("UPDATE app.storage_orphan_scan_state") && sql.includes("continuation_token = $1")) {
+        state = { ...state, continuation_token: values[0] };
+      }
+      if (sql.includes("AS referenced")) return { rowCount: 1, rows: [{ referenced: true }] };
+      return { rowCount: 1, rows: [] };
+    },
+    release() {}
+  };
+  const pool = { connect: async () => client };
+  const result = await reconcileStorageOrphanPage({
+    pool,
+    storage: {
+      async listObjects() {
+        return { objects: [], nextToken: "resume-here" };
+      }
+    },
+    maxPages: 1
+  });
+  assert.equal(result.completedCycle, false);
+  assert.equal(state.continuation_token, "resume-here");
+});
