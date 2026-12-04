@@ -110,7 +110,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 ## Data model
 
-The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history. Migration 0003 adds idempotent upload reservations and a transactional document-processing outbox. Migration 0004 aligns upload-session deletion with document deletion. Migration 0005 adds scan-worker lease tokens and stale-claim recovery. Migration 0006 adds durable document deletion jobs with lease recovery and retry state. Migration 0007 adds delayed orphan cleanup jobs and resumable private-object inventory checkpoints. Migration 0008 adds durable case deletion orchestration. Migration 0009 adds account lifecycle and token invalidation fields. Migration 0010 adds exact source-page and extracted-field provenance to identifier correlations.
+The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history. Migration 0003 adds idempotent upload reservations and a transactional document-processing outbox. Migration 0004 aligns upload-session deletion with document deletion. Migration 0005 adds scan-worker lease tokens and stale-claim recovery. Migration 0006 adds durable document deletion jobs with lease recovery and retry state. Migration 0007 adds delayed orphan cleanup jobs and resumable private-object inventory checkpoints. Migration 0008 adds durable case deletion orchestration. Migration 0009 adds account lifecycle and token invalidation fields. Migration 0010 adds exact source-page and extracted-field provenance to identifier correlations. Migration 0011 adds the same provenance references to parcel-identifier review events.
 
 Key rules:
 
@@ -137,7 +137,7 @@ Key rules:
 
 1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant. Provider-neutral token validation and account lifecycle enforcement are implemented; provider tenant and native login flow are not.
 2. Extend exact document/page/field provenance to parcel-identifier review events. Correlation provenance now supports source document version, page and extracted field.
-3. Define and implement backup-retention expiry, then run integration tests against a real private S3-compatible bucket and ClamAV daemon.
+3. Implement the approved backup, restore and retention policy in `backend/docs/backup-restore-retention.md`, then run integration tests against a real private S3-compatible bucket and ClamAV daemon.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
 6. Connect the Flutter client only after identity, authorization, storage and deletion controls pass review.
