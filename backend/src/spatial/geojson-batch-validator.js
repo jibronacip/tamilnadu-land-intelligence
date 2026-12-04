@@ -96,8 +96,9 @@ export async function validatePolygonalBatch({
     [JSON.stringify(payload), sourceSrid]
   );
 
-  if (result.rows.length !== features.length) {
-    throw new Error("PostGIS returned an incomplete batch validation result.");
+  if (result.rows.length !== features.length ||
+      result.rows.some((row, index) => row.feature_id !== String(features[index].id))) {
+    throw new Error("PostGIS returned an incomplete or out-of-order batch validation result.");
   }
 
   const results = result.rows.map((row) => {
