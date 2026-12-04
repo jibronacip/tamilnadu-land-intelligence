@@ -16,11 +16,6 @@ async function main() {
     throw new Error("Usage: npm run spatial:validate -- --manifest <manifest.json> --geojson <data.geojson>");
   }
 
-  const databaseUrl = process.env.SPATIAL_DATABASE_URL;
-  if (!databaseUrl) {
-    throw new Error("SPATIAL_DATABASE_URL must point to a dedicated spatial validation database.");
-  }
-
   const [manifestText, geoJsonBytes] = await Promise.all([
     readFile(manifestPath, "utf8"),
     readFile(geoJsonPath)
@@ -42,6 +37,11 @@ async function main() {
 
   if (manifest.sourceCrs !== "OGC:CRS84") {
     throw new Error("No SRID mapping is configured for this source CRS.");
+  }
+
+  const databaseUrl = process.env.SPATIAL_DATABASE_URL;
+  if (!databaseUrl) {
+    throw new Error("SPATIAL_DATABASE_URL must point to a dedicated spatial validation database.");
   }
 
   const pool = new pg.Pool({
