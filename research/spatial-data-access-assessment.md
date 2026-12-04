@@ -32,6 +32,8 @@ DILRMP's older public district table reports 168,930 cadastral maps/FMBs/Tippans
 
 The district administration separately publishes urban survey-correlation statements for Tambaram and Pallavaram wards. These are useful document-level sources for testing old-to-new survey-number lineage. They are not a substitute for parcel geometry and must be inspected row-by-row with the relevant ward and source page.
 
+Use the [TNGIS spatial data access request template](templates/tngis-spatial-data-access-request.md) to seek written permission. It is a draft only and has not been sent.
+
 ## Permission checklist
 
 Obtain a written response from TNeGA and the relevant data-owning department covering each item separately:
