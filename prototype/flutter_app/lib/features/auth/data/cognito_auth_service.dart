@@ -102,7 +102,9 @@ class CognitoAuthService {
     }
     final expiryValue = await _secureStorage.read(key: _expiryKey);
     final expiry = expiryValue == null ? null : DateTime.tryParse(expiryValue);
-    if (expiry != null &&
+    // Fail closed if the expiry metadata is missing or malformed. A token
+    // without a trustworthy expiry must be refreshed, never treated as live.
+    if (expiry == null ||
         !DateTime.now().toUtc().isBefore(
           expiry.subtract(const Duration(seconds: 30)),
         )) {
