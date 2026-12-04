@@ -250,8 +250,8 @@ export async function runStorageOrphanWorker({
   let lastScanAt = 0;
   while (!shouldStop()) {
     if (Date.now() - lastScanAt >= scanIntervalMs) {
-      await reconcileStorageOrphanPage({ pool, storage, logger, graceHours });
-      lastScanAt = Date.now();
+      const scan = await reconcileStorageOrphanPage({ pool, storage, logger, graceHours });
+      if (scan.completedCycle || !scan.locked) lastScanAt = Date.now();
     }
     let processed = false;
     for (let count = 0; count < 25 && !shouldStop(); count += 1) {
