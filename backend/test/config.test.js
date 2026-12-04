@@ -103,3 +103,17 @@ test("production S3 storage requires HTTPS", () => {
     /must use HTTPS/
   );
 });
+
+
+test("configuration defaults to a 48-hour orphan grace period", () => {
+  const config = loadConfig(base);
+  assert.equal(config.storage.orphanGraceHours, 48);
+  assert.equal(config.storage.orphanScanIntervalMs, 21_600_000);
+});
+
+test("configuration rejects unsafe orphan grace periods", () => {
+  assert.throws(
+    () => loadConfig({ ...base, STORAGE_ORPHAN_GRACE_HOURS: "1" }),
+    /STORAGE_ORPHAN_GRACE_HOURS/
+  );
+});
