@@ -1,0 +1,15 @@
+{
+  "datasetId": "synthetic-parcels-v1",
+  "sourceType": "synthetic",
+  "sourceTitle": "Synthetic parcel geometry fixture",
+  "sourceAuthority": "Project-generated test data",
+  "accessedAt": "2026-12-04T00:00:00.000Z",
+  "sourceCrs": "OGC:CRS84",
+  "rights": {
+    "accessApproved": true,
+    "commercialUseApproved": true,
+    "storageApproved": true,
+    "derivativeCreationApproved": true,
+    "displayApproved": true
+  }
+}
