@@ -98,7 +98,8 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 - Uploads accept PDF, JPEG and PNG only, enforce 50 MiB using streamed bytes, validate signatures and SHA-256, and write to a private quarantine location. Successful receipt creates a pending scan outbox event. Quarantined, pending, rejected and failed-scan documents are never downloadable.
 - `DOCUMENT_STORAGE_PROVIDER=s3` enables the S3-compatible adapter for upload, scan and download. The adapter uses streaming multipart upload and does not create public URLs. Configure a private bucket, public-access blocking, encryption at rest, HTTPS and least-privilege credentials before use. The deletion adapter enumerates and purges all object versions and delete markers for a key, so grant the worker the required version-list and version-delete permissions. No real provider account has been connected or tested.
 - `npm run worker:documents` starts the document scan worker. It requires `DOCUMENT_SCANNER_PROVIDER=clamav` and a configured private storage adapter. It claims scan jobs with `SKIP LOCKED` and unique lease tokens, recovers stale claims, streams quarantined files to ClamAV, marks clean files available, rejects infected files, and retries scanner failures with bounded backoff.
-- `npm run worker:document-deletions` starts the deletion worker. It removes the original and page derivatives, purges all S3 object versions/delete markers, removes linked comparison/OCR records, and retries storage failures with durable leases. Both workers support local and S3-compatible adapters. A real ClamAV daemon and S3 account have not been connected.
+- `npm run worker:document-deletions` starts the per-version deletion worker. It removes the original and page derivatives, purges all S3 object versions/delete markers, removes linked comparison/OCR records, and retries storage failures with durable leases.
+- `npm run worker:storage-orphans` inventories only `quarantine/` and `derivatives/`. It considers objects only after the configured 48-hour default grace period, queues candidates, waits another hour, and rechecks all document, page, upload-session and active deletion-job references before deleting. It scans incrementally and retries failed removals. Configure `STORAGE_ORPHAN_GRACE_HOURS` between 24 and 720 and `STORAGE_ORPHAN_SCAN_INTERVAL_MS` between 60 seconds and 24 hours. Both deletion workers support local and S3-compatible adapters. A real ClamAV daemon and S3 account have not been connected.
 - The health endpoints are operational checks, not proof of application-level readiness for a production launch.
 - Database connectivity uses a bounded connection pool and query timeout.
 - HTTP security headers, JSON body limits, CORS allow-listing, basic rate limiting and redacted request logging are enabled.
@@ -107,7 +108,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 ## Data model
 
-The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history. Migration 0003 adds idempotent upload reservations and a transactional document-processing outbox. Migration 0004 aligns upload-session deletion with document deletion. Migration 0005 adds scan-worker lease tokens and stale-claim recovery. Migration 0006 adds durable document deletion jobs with lease recovery and retry state.
+The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history. Migration 0003 adds idempotent upload reservations and a transactional document-processing outbox. Migration 0004 aligns upload-session deletion with document deletion. Migration 0005 adds scan-worker lease tokens and stale-claim recovery. Migration 0006 adds durable document deletion jobs with lease recovery and retry state. Migration 0007 adds delayed orphan cleanup jobs and resumable private-object inventory checkpoints.
 
 Key rules:
 
@@ -134,7 +135,7 @@ Key rules:
 
 1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
 2. Add source-document attachment and richer provenance for identifier review and correlation records.
-3. Add orphan-object reconciliation and case-wide deletion, then run integration tests against a real private S3-compatible bucket and ClamAV daemon.
+3. Add case-wide deletion and backup-retention expiry, then run integration tests against a real private S3-compatible bucket and ClamAV daemon.
 4. Add durable background job processing for page rendering and OCR.
 5. Add OpenTelemetry traces and service metrics across API, database and workers.
 6. Connect the Flutter client only after identity, authorization, storage and deletion controls pass review.
