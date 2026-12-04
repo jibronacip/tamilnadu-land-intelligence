@@ -8,8 +8,14 @@ const createSchema = z.object({
   relation: z.enum(["same_as", "split_into", "merged_into", "renumbered_to", "partial", "uncertain"]),
   evidenceReference: z.string().trim().min(1).max(500).optional(),
   evidenceSummary: z.string().trim().min(1).max(2000),
-  sourceDocumentVersionId: uuid.optional()
-}).strict().refine((value) => value.fromIdentifierId !== value.toIdentifierId, {
+  sourceDocumentVersionId: uuid.optional(),
+  sourceDocumentPageId: uuid.optional(),
+  sourceFieldExtractionId: uuid.optional()
+}).strict().superRefine((value, context) => {
+  if ((value.sourceDocumentPageId || value.sourceFieldExtractionId) && !value.sourceDocumentVersionId) {
+    context.addIssue({ code: "custom", path: ["sourceDocumentVersionId"], message: "A source document version is required for page or field provenance" });
+  }
+}).refine((value) => value.fromIdentifierId !== value.toIdentifierId, {
   path: ["toIdentifierId"],
   message: "A correlation must connect two different identifiers"
 });
@@ -60,6 +66,8 @@ export function createIdentifierCorrelationRouter({ pool }) {
                 corr.relation, corr.evidence_reference AS "evidenceReference",
                 corr.evidence_summary AS "evidenceSummary",
                 corr.source_document_version_id AS "sourceDocumentVersionId",
+                corr.source_document_page_id AS "sourceDocumentPageId",
+                corr.source_field_extraction_id AS "sourceFieldExtractionId",
                 corr.status, corr.created_by AS "createdBy",
                 corr.created_at AS "createdAt", corr.reviewed_by AS "reviewedBy",
                 corr.reviewed_at AS "reviewedAt",
@@ -150,8 +158,25 @@ export function createIdentifierCorrelationRouter({ pool }) {
           `SELECT dv.id
            FROM app.document_versions dv
            JOIN app.documents d ON d.id = dv.document_id
-           WHERE dv.id = $1 AND d.case_id = $2`,
-          [value.sourceDocumentVersionId, request.caseId]
+           WHERE dv.id = $1 AND d.case_id = $2
+             AND (
+               $3::uuid IS NULL OR EXISTS (
+                 SELECT 1 FROM app.document_pages page
+                 WHERE page.id = $3 AND page.document_version_id = dv.id
+               )
+             )
+             AND (
+               $4::uuid IS NULL OR EXISTS (
+                 SELECT 1
+                 FROM app.field_extractions field
+                 JOIN app.extraction_runs run ON run.id = field.extraction_run_id
+                 WHERE field.id = $4
+                   AND run.document_version_id = dv.id
+                   AND ($3::uuid IS NULL OR field.document_page_id = $3)
+               )
+             )`,
+          [value.sourceDocumentVersionId, request.caseId,
+            value.sourceDocumentPageId ?? null, value.sourceFieldExtractionId ?? null]
         );
         if (document.rowCount === 0) {
           await client.query("ROLLBACK");
@@ -163,19 +188,25 @@ export function createIdentifierCorrelationRouter({ pool }) {
       const created = await client.query(
         `INSERT INTO app.parcel_identifier_correlations
            (case_id, from_identifier_id, to_identifier_id, relation,
-            evidence_reference, evidence_summary, source_document_version_id, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            evidence_reference, evidence_summary, source_document_version_id,
+            source_document_page_id, source_field_extraction_id, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id, case_id AS "caseId",
                    from_identifier_id AS "fromIdentifierId",
                    to_identifier_id AS "toIdentifierId", relation,
                    evidence_reference AS "evidenceReference",
                    evidence_summary AS "evidenceSummary",
                    source_document_version_id AS "sourceDocumentVersionId",
+                   source_document_page_id AS "sourceDocumentPageId",
+                   source_field_extraction_id AS "sourceFieldExtractionId",
                    status, created_at AS "createdAt"`,
         [
           request.caseId, value.fromIdentifierId, value.toIdentifierId,
           value.relation, value.evidenceReference ?? null, value.evidenceSummary,
-          value.sourceDocumentVersionId ?? null, request.auth.userId
+          value.sourceDocumentVersionId ?? null,
+          value.sourceDocumentPageId ?? null,
+          value.sourceFieldExtractionId ?? null,
+          request.auth.userId
         ]
       );
       await client.query(
