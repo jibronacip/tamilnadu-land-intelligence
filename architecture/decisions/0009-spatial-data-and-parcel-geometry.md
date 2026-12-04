@@ -106,7 +106,7 @@ Maintain the detailed source and access notes in [the official source register](
 
 ## PostGIS adoption gate
 
-A development/CI proof of concept now uses `postgis/postgis:17-3.7` and runs synthetic topology checks with `ST_IsValid` and `ST_IsValidReason`. This verifies the extension runtime only. It does not authorize a production geometry schema, data import or cloud deployment.
+A development/CI proof of concept now uses `postgis/postgis:17-3.7` and runs synthetic topology checks with `ST_IsValid` and `ST_IsValidReason`. The batch validator returns feature-level results and aggregate counts, without persisting parcel geometry. This verifies the extension runtime only. It does not authorize a production geometry schema, data import or cloud deployment.
 
 Before adding PostGIS extension creation to application migrations:
 1. Select a cloud provider and database service, or verify the local and CI PostGIS images.
