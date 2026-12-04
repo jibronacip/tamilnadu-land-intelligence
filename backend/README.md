@@ -113,11 +113,11 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 The initial spatial ingestion proof of concept is deliberately limited to synthetic GeoJSON. It does not download, scrape or connect to TNGIS, Tamil Nilam, Collabland or TNGLMS.
 
 - `src/spatial/geojson-preflight.js` checks a GeoJSON FeatureCollection, stable feature IDs, Polygon/MultiPolygon structure, coordinate ranges and closed rings.
-- The dataset manifest must identify the source, authority, access timestamp, CRS and explicit rights for access, commercial use, storage, derivative creation and display.
+- The dataset manifest must identify the source, authority, access timestamp, CRS, exact source-file SHA-256 checksum and explicit rights for access, commercial use, storage, derivative creation and display. The CLI hashes the raw input bytes and blocks a mismatch.
 - Non-synthetic datasets require a written approval reference. A missing or false permission blocks preflight.
 - The first validator accepts RFC 7946 longitude/latitude coordinates tagged as `OGC:CRS84`. Other CRSs need a separately documented and tested transformation process.
 - This is structural preflight only. It does not validate polygon topology, positional accuracy, cadastral authority, legal boundaries or ownership. Those checks require an approved dataset and PostGIS-backed integration tests.
-- Run the sample using `npm run spatial:preflight -- --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson`. The fixture is synthetic and does not represent a real parcel.
+- Run the sample using `npm run spatial:preflight -- --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson`. The fixture is synthetic and does not represent a real parcel. Recompute `sourceSha256` whenever the source file changes.
 - See [Spatial Data Access Assessment](../research/spatial-data-access-assessment.md) and [ADR 0009: Spatial Data and Parcel Geometry](../architecture/decisions/0009-spatial-data-and-parcel-geometry.md).
 
 Run the backend tests with `npm test` and syntax checks with `npm run check`.
