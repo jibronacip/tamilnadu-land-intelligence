@@ -110,7 +110,7 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 ## Spatial data preflight
 
-The initial spatial ingestion proof of concept is deliberately limited to synthetic GeoJSON. It does not download, scrape or connect to TNGIS, Tamil Nilam, Collabland or TNGLMS. Local development and backend CI use the PostGIS-enabled `postgis/postgis:17-3.5` image.
+The initial spatial ingestion proof of concept is deliberately limited to synthetic GeoJSON. It does not download, scrape or connect to TNGIS, Tamil Nilam, Collabland or TNGLMS. Local development and backend CI use the PostGIS-enabled `postgis/postgis:17-3.7` image.
 
 - `src/spatial/geojson-preflight.js` checks a GeoJSON FeatureCollection, stable feature IDs, Polygon/MultiPolygon structure, coordinate ranges and closed rings.
 - The dataset manifest must identify the source, authority, access timestamp, CRS, exact source-file SHA-256 checksum and explicit rights for access, commercial use, storage, derivative creation and display. The CLI hashes the raw input bytes and blocks a mismatch.
