@@ -1,6 +1,7 @@
 # ADR-007: Identity provider for the first release
 
-- Status: Proposed, pending proof of concept and product-owner approval
+- Status: Accepted for implementation. Production release remains gated on the proof of concept.
+- Approval: Project owner approved the proposed Cognito direction on 2026-12-04
 - Date: 2026-12-04
 - Decision owner: Project owner
 
@@ -42,7 +43,7 @@ Trade-offs:
 - AWS service configuration and account operations add some cloud-provider dependence.
 - A future migration still requires a tested user export, credential reset or account-linking plan.
 
-## Conditions before approval
+## Production release gates
 
 1. Demonstrate Android and iOS browser-based PKCE login on a development pool.
 2. Confirm API resource audience, issuer, token_use, client ID and scopes on real access tokens.
@@ -53,6 +54,13 @@ Trade-offs:
 7. Estimate email and SMS costs and set abuse limits.
 8. Confirm account deletion and provider-side user deletion are coordinated with local case/document deletion.
 9. Run Android and iOS integration tests on supported devices.
+
+## Implementation status
+
+- Backend OIDC validation now supports strict Cognito access-token checks through OIDC_EXPECTED_TOKEN_USE=access and OIDC_CLIENT_ID. API audience validation remains mandatory.
+- Flutter now has a managed-login PKCE service using flutter_appauth and flutter_secure_storage. It sends the API resource only to the authorization endpoint, then exchanges the code with the PKCE verifier separately.
+- All Cognito values remain unconfigured. No AWS account, user pool, domain, cloud resource or paid service has been created.
+- The automated backend suite passes. Android/iOS builds and real Cognito integration remain pending CI and development-pool verification.
 
 ## Not in scope yet
 
