@@ -45,6 +45,8 @@ class CognitoAuthService {
   final FlutterSecureStorage _secureStorage;
   Future<String?>? _refreshInFlight;
 
+  bool get isConfigured => _config.isConfigured;
+
   Future<void> signIn() async {
     _requireConfiguration();
     // Send resource only to /oauth2/authorize. Cognito resource binding is
