@@ -38,7 +38,7 @@ Early product-definition and domain-research stage. The repository contains the 
 | `product/` | Requirements, personas, and roadmap |
 | `domain/` | Land-record types, glossary, and authority map |
 | `legal/` | Legal research framework and source-verification rules |
-| `research/` | Official-source register, verification cautions and [identity provider evaluation](research/identity-provider-evaluation.md) |
+| `research/` | Official-source register, verification cautions, [identity provider evaluation](research/identity-provider-evaluation.md), and [spatial data access assessment](research/spatial-data-access-assessment.md) |
 | `scenarios/` | Scenario catalogue, template, and real-world examples |
 | `workflows/` | Citizen investigation, document review, and patta-transfer guidance |
 | `architecture/` | System, data, AI, API, and decision records |
