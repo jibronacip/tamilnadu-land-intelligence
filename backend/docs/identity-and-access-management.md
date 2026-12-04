@@ -6,13 +6,14 @@ The API uses provider-neutral OpenID Connect (OIDC) bearer access-token validati
 
 The API validates:
 - Exact configured issuer and audience.
+- For Cognito, optional strict checks require token_use=access and the exact configured client_id. Set OIDC_EXPECTED_TOKEN_USE=access and OIDC_CLIENT_ID together. These checks supplement, and never replace, the API audience.
 - A signed JWT using RS256 or ES256 only.
 - Required subject, issuer, audience, issued-at and expiry claims.
 - Expiry and not-before time claims through JOSE verification.
 - A maximum token age of 15 minutes by default, configurable from 60 to 3,600 seconds.
 - Remote signing keys from the configured JWKS endpoint, with bounded fetch timeout and key caching.
 
-Production requires HTTPS for both issuer and JWKS URLs. The API does not accept unsigned tokens, arbitrary algorithms, opaque tokens, ID tokens without the API audience, or tokens issued by an unconfigured issuer.
+Production requires HTTPS for both issuer and JWKS URLs. The API does not accept unsigned tokens, arbitrary algorithms, opaque tokens, ID tokens, or tokens issued by an unconfigured issuer. With Cognito checks enabled, it also rejects ID tokens by token_use and access tokens for a different app client. Cognito client_id is not treated as the API audience. The access token must carry the configured API audience through resource binding.
 
 The identity key is the exact issuer and subject pair. Email addresses and display names are not identity keys. The API does not use email-based account linking.
 
@@ -80,11 +81,11 @@ The user must obtain a fresh access token after reactivation. Do not reset token
 
 Before setting production OIDC values:
 1. Select a provider and create separate development, staging and production applications.
-2. Configure the API as a resource server with a dedicated audience. Do not accept tokens minted for a different application.
+2. Configure the API as a resource server with a dedicated audience. For Cognito managed login, request the API resource during Authorization Code + PKCE so the access token contains the API audience. Do not accept client_id in place of aud.
 3. Configure Authorization Code Flow with PKCE for native Android and iOS clients. Use system browser authentication and the provider's supported redirect pattern.
 4. Use the provider's discovery document to verify the exact issuer and JWKS URI. Copy the exact issuer string, including trailing-slash semantics.
 5. Configure the provider to issue short-lived API access tokens. Do not send ID tokens to the API.
-6. Test signing-key rotation, unknown kid, revoked user, disabled user, expired token, wrong audience, wrong issuer, and provider outage.
+6. For Cognito, set OIDC_EXPECTED_TOKEN_USE=access and OIDC_CLIENT_ID to the exact app client ID. Test ID-token rejection, wrong client_id, missing/wrong API aud, signing-key rotation, unknown kid, disabled user, expired token, wrong issuer and provider outage.
 7. Store provider client secrets only in a managed secret store. A native public client must not contain a client secret.
 8. Configure logout and refresh-token rotation/reuse detection at the provider. API access tokens remain short-lived and are additionally bounded by the API token-age check.
 9. Record the provider's account recovery, support escalation, data residency and incident-response procedures.
