@@ -298,6 +298,13 @@ export function createDocumentRouter({ pool, storage }) {
       if (!current.rowCount || current.rows[0].status !== "uploading") {
         throw Object.assign(new Error("Upload reservation changed during transfer"), { code: "UPLOAD_STATE_CONFLICT" });
       }
+      const activeCase = await client.query(
+        "SELECT id FROM app.cases WHERE id = $1 AND status = 'active' FOR SHARE",
+        [request.caseId]
+      );
+      if (!activeCase.rowCount) {
+        throw Object.assign(new Error("Case deletion began during document upload"), { code: "CASE_DELETION_IN_PROGRESS" });
+      }
 
       const document = await client.query(
         `INSERT INTO app.documents (case_id, uploaded_by)
