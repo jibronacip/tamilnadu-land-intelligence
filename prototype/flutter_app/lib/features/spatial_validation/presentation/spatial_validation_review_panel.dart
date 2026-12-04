@@ -297,7 +297,6 @@ class _ReportDetailView extends ConsumerWidget {
                     style: const TextStyle(
                       color: AppColors.muted,
                       fontSize: 10,
-                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: 3),
