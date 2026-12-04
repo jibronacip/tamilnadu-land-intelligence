@@ -60,7 +60,7 @@ jobs:
       - name: Verify Android secure-storage settings
         run: |
           grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
-          grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
+          grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle.kts 2>/dev/null || grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle 2>/dev/null
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
