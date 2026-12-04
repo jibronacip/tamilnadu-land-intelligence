@@ -19,6 +19,14 @@ async function claimNextJob(pool) {
          AND job.available_at <= now()
          AND job.attempt_count < $1
          AND (version.id IS NULL OR version.lifecycle_status = 'deletion_pending')
+         AND (
+           version.id IS NULL OR NOT EXISTS (
+             SELECT 1 FROM app.document_processing_outbox scan_job
+             WHERE scan_job.document_version_id = version.id
+               AND scan_job.status = 'processing'
+               AND scan_job.locked_at > now() - interval '10 minutes'
+           )
+         )
        ORDER BY job.available_at, job.created_at, job.id
        LIMIT 1
        FOR UPDATE OF job SKIP LOCKED`,
