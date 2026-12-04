@@ -122,7 +122,7 @@ The initial spatial ingestion proof of concept is deliberately limited to synthe
 - Exit codes: 0 means every feature passed topology checks, 1 means preflight or execution failed, and 2 means the batch needs human review because one or more geometries are invalid.
 - The PostGIS validity check follows the OGC 2D topology rules. It does not measure positional accuracy or validate vertical/Z geometry. Invalid geometries are reported, never silently repaired.
 - Run the sample using `npm run spatial:preflight -- --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson`. The fixture is synthetic and does not represent a real parcel.
-- To run the PostGIS test locally, start the database from the repository root with `docker compose up -d postgres`, then run from `backend/`: `SPATIAL_TEST_DATABASE_URL=postgresql://landintel:<your-local-password>@127.0.0.1:5432/land_intelligence npm test -- --test-name-pattern="PostGIS validates"`. Recompute `sourceSha256` whenever the source file changes.
+- To run the PostGIS test locally, start the database from the repository root with `docker compose up -d postgres`, then run from `backend/`: `SPATIAL_TEST_DATABASE_URL=postgresql://landintel:<your-local-password>@127.0.0.1:5432/land_intelligence npm test -- --test-name-pattern="PostGIS"`. Recompute `sourceSha256` whenever the source file changes.
 - See [Spatial Data Access Assessment](../research/spatial-data-access-assessment.md) and [ADR 0009: Spatial Data and Parcel Geometry](../architecture/decisions/0009-spatial-data-and-parcel-geometry.md).
 
 Run the backend tests with `npm test` and syntax checks with `npm run check`.
