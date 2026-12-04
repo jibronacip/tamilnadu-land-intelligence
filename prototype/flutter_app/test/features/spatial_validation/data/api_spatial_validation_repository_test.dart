@@ -20,7 +20,7 @@ class _FakeJsonApi implements JsonApi {
   Future<Object?> postJson(String path, {required Object body}) async {
     lastPostPath = path;
     lastPostBody = body;
-    return postResponse;
+    return null;
   }
 
   @override
@@ -59,7 +59,7 @@ void main() {
       expect(api.lastGetPath, 'cases/$caseId/spatial-validation-reports');
       expect(reports, hasLength(1));
       expect(reports.single.invalidFeatures, 1);
-      expect(reports.single.sourceSha256, 'a' * 64);
+      expect(reports.single.sourceSha256, List.filled(64, 'a').join());
     });
 
     test('parses detail, feature identifiers and append-only review history', () async {
