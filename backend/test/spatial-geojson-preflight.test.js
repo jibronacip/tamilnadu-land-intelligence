@@ -93,8 +93,7 @@ test("GeoJSON preflight rejects open polygon rings", () => {
         }
       }]
     },
-    manifest,
-    sourceSha256: manifest.sourceSha256
+    manifest
   });
   assert.ok(result.issues.some((entry) => entry.code === "OPEN_LINEAR_RING"));
 });
