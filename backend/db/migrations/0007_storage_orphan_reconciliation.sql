@@ -27,6 +27,8 @@ CREATE INDEX storage_orphan_cleanup_stale_lease_idx
 
 CREATE TABLE app.storage_orphan_scan_state (
     id BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (id),
+    prefix TEXT NOT NULL DEFAULT 'quarantine/'
+        CHECK (prefix IN ('quarantine/', 'derivatives/')),
     continuation_token TEXT,
     last_completed_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
