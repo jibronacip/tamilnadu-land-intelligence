@@ -26,7 +26,8 @@ const envSchema = z.object({
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
-  OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional())
+  OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
+  OIDC_MAX_TOKEN_AGE_SECONDS: z.coerce.number().int().min(60).max(3600).default(900)
 }).superRefine((value, context) => {
   const configured = [value.OIDC_ISSUER, value.OIDC_AUDIENCE, value.OIDC_JWKS_URL]
     .filter((item) => item !== undefined && item.length > 0).length;
@@ -39,6 +40,13 @@ const envSchema = z.object({
     }
     if (value.NODE_ENV === "production" && value.S3_ENDPOINT && new URL(value.S3_ENDPOINT).protocol !== "https:") {
       context.addIssue({ code: "custom", path: ["S3_ENDPOINT"], message: "Production object storage endpoints must use HTTPS." });
+    }
+  }
+  if (value.NODE_ENV === "production" && configured === 3) {
+    for (const key of ["OIDC_ISSUER", "OIDC_JWKS_URL"]) {
+      if (new URL(value[key]).protocol !== "https:") {
+        context.addIssue({ code: "custom", path: [key], message: "Production OIDC URLs must use HTTPS." });
+      }
     }
   }
   if (configured !== 0 && configured !== 3) {
@@ -76,7 +84,8 @@ export function loadConfig(source = process.env) {
       ? Object.freeze({
           issuer: value.OIDC_ISSUER,
           audience: value.OIDC_AUDIENCE,
-          jwksUrl: value.OIDC_JWKS_URL
+          jwksUrl: value.OIDC_JWKS_URL,
+          maxTokenAgeSeconds: value.OIDC_MAX_TOKEN_AGE_SECONDS
         })
       : null,
     storage: Object.freeze({
