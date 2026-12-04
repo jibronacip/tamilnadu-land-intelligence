@@ -1,9 +1,15 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:tamilnadu_land_intelligence/l10n/app_localizations.dart';
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await initializeDateFormatting('ta');
+  });
+
   test('English messages load from the generated catalog', () async {
     final messages =
         await AppLocalizations.delegate.load(const Locale('en'));
