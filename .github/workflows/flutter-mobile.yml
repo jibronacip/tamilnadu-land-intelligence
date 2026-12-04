@@ -36,6 +36,27 @@ jobs:
           cache: true
       - name: Generate Android runner
         run: flutter create --platforms=android .
+      - name: Apply secure-storage Android requirements
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          if re.search(r'android:allowBackup="[^"]+"', content):
+              content = re.sub(r'android:allowBackup="[^"]+"', 'android:allowBackup="false"', content, count=1)
+          else:
+              content = re.sub(r"<application\\b", '<application android:allowBackup="false"', content, count=1)
+          manifest.write_text(content)
+
+          for build_file in (Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")):
+              if build_file.exists():
+                  content = build_file.read_text()
+                  content = re.sub(r"minSdk\\s*=\\s*flutter.minSdkVersion", "minSdk = 23", content)
+                  content = re.sub(r"minSdkVersion\\s+flutter.minSdkVersion", "minSdkVersion 23", content)
+                  build_file.write_text(content)
+          PY
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
