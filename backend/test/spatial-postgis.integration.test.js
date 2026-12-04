@@ -35,6 +35,8 @@ test("PostGIS validates synthetic polygon topology", {
       sourceSrid: 4326
     });
     assert.equal(valid.status, "valid");
+    assert.equal(valid.geometryType, "ST_Polygon");
+    assert.equal(valid.isEmpty, false);
     assert.equal(valid.reason, "Valid Geometry");
     assert.equal(valid.srid, 4326);
 
