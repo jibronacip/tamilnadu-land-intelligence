@@ -19,6 +19,8 @@ const envSchema = z.object({
   S3_ACCESS_KEY_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   S3_SECRET_ACCESS_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("false"),
+  STORAGE_ORPHAN_GRACE_HOURS: z.coerce.number().int().min(24).max(720).default(48),
+  STORAGE_ORPHAN_SCAN_INTERVAL_MS: z.coerce.number().int().min(60_000).max(86_400_000).default(21_600_000),
   DOCUMENT_SCANNER_PROVIDER: z.enum(["disabled", "clamav"]).default("disabled"),
   CLAMAV_HOST: z.string().min(1).default("127.0.0.1"),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
@@ -85,7 +87,9 @@ export function loadConfig(source = process.env) {
       bucket: value.S3_BUCKET,
       accessKeyId: value.S3_ACCESS_KEY_ID,
       secretAccessKey: value.S3_SECRET_ACCESS_KEY,
-      forcePathStyle: value.S3_FORCE_PATH_STYLE === "true"
+      forcePathStyle: value.S3_FORCE_PATH_STYLE === "true",
+      orphanGraceHours: value.STORAGE_ORPHAN_GRACE_HOURS,
+      orphanScanIntervalMs: value.STORAGE_ORPHAN_SCAN_INTERVAL_MS
     }),
     scanner: Object.freeze({ provider: value.DOCUMENT_SCANNER_PROVIDER, host: value.CLAMAV_HOST, port: value.CLAMAV_PORT }),
     corsOrigins: Object.freeze(
