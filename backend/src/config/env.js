@@ -27,7 +27,9 @@ const envSchema = z.object({
   OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
-  OIDC_MAX_TOKEN_AGE_SECONDS: z.coerce.number().int().min(60).max(3600).default(900)
+  OIDC_MAX_TOKEN_AGE_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  OIDC_EXPECTED_TOKEN_USE: z.preprocess((value) => value === "" ? undefined : value, z.enum(["access"]).optional()),
+  OIDC_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional())
 }).superRefine((value, context) => {
   const configured = [value.OIDC_ISSUER, value.OIDC_AUDIENCE, value.OIDC_JWKS_URL]
     .filter((item) => item !== undefined && item.length > 0).length;
@@ -48,6 +50,12 @@ const envSchema = z.object({
         context.addIssue({ code: "custom", path: [key], message: "Production OIDC URLs must use HTTPS." });
       }
     }
+  }
+  if (Boolean(value.OIDC_EXPECTED_TOKEN_USE) !== Boolean(value.OIDC_CLIENT_ID)) {
+    context.addIssue({ code: "custom", message: "OIDC_EXPECTED_TOKEN_USE and OIDC_CLIENT_ID must be configured together." });
+  }
+  if (value.OIDC_EXPECTED_TOKEN_USE && configured !== 3) {
+    context.addIssue({ code: "custom", message: "Cognito token checks require complete OIDC configuration." });
   }
   if (configured !== 0 && configured !== 3) {
     context.addIssue({
@@ -85,7 +93,9 @@ export function loadConfig(source = process.env) {
           issuer: value.OIDC_ISSUER,
           audience: value.OIDC_AUDIENCE,
           jwksUrl: value.OIDC_JWKS_URL,
-          maxTokenAgeSeconds: value.OIDC_MAX_TOKEN_AGE_SECONDS
+          maxTokenAgeSeconds: value.OIDC_MAX_TOKEN_AGE_SECONDS,
+          expectedTokenUse: value.OIDC_EXPECTED_TOKEN_USE,
+          clientId: value.OIDC_CLIENT_ID
         })
       : null,
     storage: Object.freeze({
