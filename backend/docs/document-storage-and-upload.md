@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Orphan reconciliation and case-wide deletion remain unimplemented.
+Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Per-version orphan reconciliation is implemented with a delayed, reference-rechecked queue. Case-wide deletion and backup-retention expiry remain unimplemented.
 
 ## Goals
 
@@ -62,8 +62,11 @@ Implemented:
 - Configurable S3-compatible storage adapter and scan-worker wiring. The provider endpoint and credentials are environment settings, not committed values. The adapter deletes all object versions and delete markers for a key.
 - `POST /api/v1/cases/:caseId/documents/:documentVersionId/deletion-requests`: owner/editor-only request. It immediately makes the version unavailable, then queues removal of the original, page derivatives, linked comparisons and OCR/review metadata.
 
+Implemented:
+- `npm run worker:storage-orphans` inventories the `quarantine/` and `derivatives/` prefixes. It only queues objects older than the configured grace period, waits one additional hour, and checks database references again before removal. It uses a resumable cursor, a PostgreSQL advisory lock, durable cleanup jobs and bounded retries. S3 inventory uses the latest version or latest delete marker per key; the deletion adapter purges all versions for an orphan key.
+- The reconciler protects keys referenced by document versions, page derivatives, active/recent upload reservations and non-completed deletion jobs. It never inventories arbitrary bucket prefixes.
+
 Not yet implemented:
-- Orphan-object reconciliation for storage objects without a matching database row or deletion job.
 - Case-wide deletion orchestration and backup-retention expiry.
 - Operational monitoring and alerting for scanner/deletion backlog, retry exhaustion and processing latency.
 - Real S3-compatible provider and ClamAV daemon integration tests.
@@ -74,7 +77,7 @@ Owner/editor roles may upload. Case members may list metadata. Reviewers and vie
 
 The existing documents and document_versions tables already hold case ownership, version number, filename, detected media type, byte size, SHA-256, private storage key, malware scan status and lifecycle status.
 
-Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Orphan-object reconciliation and case-wide deletion orchestration remain future work.
+Migration 0003 adds an idempotency record scoped to case, user and key, a 30-minute upload reservation, explicit upload state and a durable scan-job outbox written in the same transaction as document receipt. Migration 0006 adds a durable per-version deletion queue. Migration 0007 adds the orphan cleanup queue and resumable inventory checkpoint. Case-wide deletion orchestration remains future work.
 
 Use explicit state transitions. The API currently supports reserved -> uploading -> received, while the document version remains quarantined with malware_scan_status=pending. The ClamAV worker transitions it to clean/available or rejected, or records error and retries. No client input sets scan or lifecycle status.
 
@@ -84,7 +87,7 @@ Use explicit state transitions. The API currently supports reserved -> uploading
 - Abort the storage stream immediately on overflow, disconnect or signature rejection.
 - Clean up partial multipart uploads and incomplete objects.
 - Use idempotency keys to prevent accidental duplicate reservations after network retries.
-- Reconcile stale reservations and orphan objects with a scheduled cleanup worker.
+- Reconcile stale reservations and orphan objects with a scheduled cleanup worker. The orphan worker uses a 48-hour default object-age threshold plus a one-hour queue delay and a final reference check.
 - Never make a database row available before object verification and a clean scan.
 - Keep original files immutable. A correction or re-upload creates a new version.
 - Record metadata-only audit events for reservation, upload completion, rejection, scan result, download and deletion.
@@ -117,5 +120,5 @@ Do not connect the Flutter upload UI or accept real citizen records until:
 - ClamAV is configured with a stream limit of at least 50 MiB and scanner health is monitored.
 - Malware scanning and durable retries work.
 - Upload/download authorization tests pass.
-- Per-version deletion is implemented with durable retries. Orphan reconciliation and case-wide deletion remain release blockers.
+- Per-version deletion and delayed orphan reconciliation are implemented with durable retries. Case-wide deletion and backup-retention expiry remain release blockers.
 - Backup, restore and incident-response procedures are documented.
