@@ -281,7 +281,7 @@ export function createSpatialValidationRouter({ pool }) {
          RETURNING id, report_id AS "reportId", feature_id AS "featureId",
                    decision, reason, reviewer_user_id AS "reviewerUserId",
                    created_at AS "createdAt"`,
-        [reportId.data, featureId.data, request.auth.userId, parsed.data.decision, parsed.data.reason]
+        [reportId.data, parsed.data.featureId, request.auth.userId, parsed.data.decision, parsed.data.reason]
       );
       await client.query(
         `INSERT INTO app.audit_events
