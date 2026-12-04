@@ -10,7 +10,7 @@ import '../../../features/spatial_validation/domain/spatial_validation_report.da
 import '../../../features/spatial_validation/presentation/spatial_validation_providers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
-import 'workspace_components.dart';
+import '../../workspace/presentation/workspace_components.dart';
 
 const _reviewRoles = {'owner', 'editor', 'reviewer'};
 
