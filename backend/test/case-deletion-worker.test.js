@@ -21,11 +21,11 @@ function fakePool({ hasJob = true, caseExists = true } = {}) {
       if (sql.includes("SELECT status, lease_token")) {
         return { rowCount: 1, rows: [{ status: "processing", lease_token: "lease-case-1" }] };
       }
-      if (sql.includes("SELECT id FROM app.cases")) {
-        return caseExists ? { rowCount: 1, rows: [{ id: "case-1" }] } : { rowCount: 0, rows: [] };
+      if (sql.includes("SELECT id, status FROM app.cases")) {
+        return caseExists ? { rowCount: 1, rows: [{ id: "case-1", status: "deletion_pending" }] } : { rowCount: 0, rows: [] };
       }
       if (sql.includes("SELECT") && sql.includes("AS has_versions")) {
-        return { rowCount: 1, rows: [{ has_versions: false, has_active_uploads: false }] };
+        return { rowCount: 1, rows: [{ has_versions: false, has_active_uploads: false, has_pending_document_deletions: false }] };
       }
       if (sql.includes("SELECT private_storage_key FROM app.document_upload_sessions")) {
         return { rowCount: 2, rows: [{ private_storage_key: "quarantine/upload-1" }, { private_storage_key: "quarantine/upload-2" }] };
@@ -51,7 +51,7 @@ function fakePool({ hasJob = true, caseExists = true } = {}) {
   };
 }
 
-test("case deletion waits for document deletion and queues upload reservation objects", async () => {
+test("case deletion waits for document deletion and removes residual upload objects", async () => {
   const { pool, statements } = fakePool();
   const deletedKeys = [];
   const processed = await processNextCaseDeletionJob({
