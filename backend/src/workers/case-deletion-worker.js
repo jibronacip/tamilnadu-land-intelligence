@@ -63,7 +63,7 @@ async function claimNextCaseDeletionJob(pool) {
   }
 }
 
-async function completeCaseDeletion(pool, job) {
+async function completeCaseDeletion(pool, job, uploadKeys) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -111,26 +111,7 @@ async function completeCaseDeletion(pool, job) {
         return false;
       }
 
-      const sessions = await client.query(
-        "SELECT private_storage_key FROM app.document_upload_sessions WHERE case_id = $1",
-        [job.case_id]
-      );
-      const keys = [...new Set(sessions.rows.map((row) => row.private_storage_key).filter(Boolean))];
-      uploadKeyCount = keys.length;
-      for (const key of keys) {
-        await client.query(
-          `INSERT INTO app.storage_orphan_cleanup_jobs
-             (storage_key, object_last_modified, not_before)
-           VALUES ($1, now(), now() + interval '1 hour')
-           ON CONFLICT (storage_key) DO UPDATE
-           SET status = 'pending', not_before = EXCLUDED.not_before,
-               available_at = now(), attempt_count = 0,
-               locked_at = NULL, lease_token = NULL,
-               last_error_code = NULL, completed_at = NULL
-           WHERE app.storage_orphan_cleanup_jobs.status = 'skipped'`,
-          [key]
-        );
-      }
+      const uploadKeyCount = uploadKeys.length;
       await client.query(
         `INSERT INTO app.audit_events
            (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
@@ -175,11 +156,17 @@ async function recordCaseDeletionFailure(pool, job, error) {
   );
 }
 
-export async function processNextCaseDeletionJob({ pool, logger }) {
+export async function processNextCaseDeletionJob({ pool, storage, logger }) {
   const job = await claimNextCaseDeletionJob(pool);
   if (!job) return false;
   try {
-    const completed = await completeCaseDeletion(pool, job);
+    const sessions = await pool.query(
+      "SELECT private_storage_key FROM app.document_upload_sessions WHERE case_id = $1",
+      [job.case_id]
+    );
+    const uploadKeys = [...new Set(sessions.rows.map((row) => row.private_storage_key).filter(Boolean))];
+    for (const key of uploadKeys) await storage.deleteObject(key);
+    const completed = await completeCaseDeletion(pool, job, uploadKeys);
     if (completed) {
       logger?.info({ caseDeletionJobId: job.id }, "Case deletion completed");
     }
@@ -192,12 +179,13 @@ export async function processNextCaseDeletionJob({ pool, logger }) {
 
 export async function runCaseDeletionWorker({
   pool,
+  storage,
   logger,
   pollIntervalMs = 3_000,
   shouldStop = () => false
 }) {
   while (!shouldStop()) {
-    const processed = await processNextCaseDeletionJob({ pool, logger });
+    const processed = await processNextCaseDeletionJob({ pool, storage, logger });
     if (!processed) await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
   }
 }
