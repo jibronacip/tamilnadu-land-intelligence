@@ -33,6 +33,10 @@ async function claimNextCaseDeletionJob(pool) {
                  AND session.status = 'uploading'
                  AND session.created_at > now() - interval '1 hour'
              )
+             AND NOT EXISTS (
+               SELECT 1 FROM app.document_deletion_jobs deletion_job
+               WHERE deletion_job.case_id = c.id AND deletion_job.status <> 'completed'
+             )
            )
          )
        ORDER BY job.available_at, job.created_at, job.id
@@ -95,10 +99,14 @@ async function completeCaseDeletion(pool, job, uploadKeys) {
              SELECT 1 FROM app.document_upload_sessions
              WHERE case_id = $1 AND status = 'uploading'
                AND created_at > now() - interval '1 hour'
-           ) AS has_active_uploads`,
+           ) AS has_active_uploads,
+           EXISTS (
+             SELECT 1 FROM app.document_deletion_jobs
+             WHERE case_id = $1 AND status <> 'completed'
+           ) AS has_pending_document_deletions`,
         [job.case_id]
       );
-      if (remaining.rows[0].has_versions || remaining.rows[0].has_active_uploads) {
+      if (remaining.rows[0].has_versions || remaining.rows[0].has_active_uploads || remaining.rows[0].has_pending_document_deletions) {
         await client.query(
           `UPDATE app.case_deletion_jobs
            SET status = 'pending', available_at = now() + interval '30 seconds',
