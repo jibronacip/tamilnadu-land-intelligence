@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/settings/presentation/locale_providers.dart';
+import '../features/auth/presentation/auth_providers.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'app_router.dart';
@@ -23,6 +24,9 @@ class _LandIntelligenceAppState extends ConsumerState<LandIntelligenceApp> {
     super.initState();
     unawaited(
       ref.read(localeControllerProvider.notifier).loadSavedLocale(),
+    );
+    unawaited(
+      ref.read(authSessionProvider.notifier).restoreSession(),
     );
   }
 
