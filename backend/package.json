@@ -19,7 +19,8 @@
     "worker:storage-orphans": "node src/workers/run-storage-orphan-worker.js",
     "worker:case-deletions": "node src/workers/run-case-deletion-worker.js",
     "spatial:preflight": "node scripts/spatial-preflight.js",
-    "spatial:validate": "node scripts/spatial-validate.js"
+    "spatial:validate": "node scripts/spatial-validate.js",
+    "spatial:validate:synthetic": "node scripts/spatial-validate.js --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.900.0",
