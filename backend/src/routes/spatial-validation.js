@@ -10,7 +10,7 @@ const featureSchema = z.object({
   geometryType: z.string().max(40).nullable(),
   srid: z.number().int().positive().nullable(),
   isEmpty: z.boolean().nullable(),
-  reason: z.string().max(2000).nullable(),
+  reason: z.string().max(500).nullable(),
   reviewState: z.enum(["pending_review", "not_required"])
 }).passthrough();
 
@@ -31,7 +31,7 @@ const reportSchema = z.object({
   outcome: z.enum(["valid", "review_required", "blocked"]),
   stage: z.enum(["preflight", "topology"]),
   counts: z.object({
-    totalFeatures: z.number().int().min(0).max(5000),
+    totalFeatures: z.number().int().min(0).max(1000),
     valid: z.number().int().min(0).max(5000),
     invalid: z.number().int().min(0).max(5000),
     preflightIssues: z.number().int().min(0).max(1000)
@@ -39,9 +39,9 @@ const reportSchema = z.object({
   preflightIssues: z.array(z.object({
     code: z.string().max(100),
     path: z.string().max(300),
-    message: z.string().max(1000)
-  }).passthrough()).max(1000),
-  features: z.array(featureSchema).max(5000),
+    message: z.string().max(300)
+  }).passthrough()).max(100),
+  features: z.array(featureSchema).max(1000),
   limitations: z.array(z.string().max(500)).max(20)
 }).passthrough().superRefine((report, context) => {
   const ids = new Set();
