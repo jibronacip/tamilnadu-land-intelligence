@@ -1,6 +1,6 @@
 # Backend Foundation
 
-Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints, private streamed uploads, S3-compatible storage adapter, authorized clean-document downloads and ClamAV scan worker. No identity provider or production object-storage account is selected or configured. Real S3 and ClamAV integrations, orphan reconciliation, case-wide deletion, OCR workers and cloud deployment remain unverified.
+Status: Node.js API foundation, provider-neutral OIDC JWT verification adapter, case workspace, parcel identifier review and evidence correlation endpoints, private streamed uploads, S3-compatible storage adapter, authorized clean-document downloads, ClamAV scan worker wiring, per-version and case-wide deletion orchestration, and delayed storage-orphan reconciliation. No identity provider or production object-storage account is selected or configured. Real S3 and ClamAV integrations, backup/restore automation, OCR workers and cloud deployment remain unverified.
 
 ## Prerequisites
 
