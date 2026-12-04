@@ -7,7 +7,7 @@
 
 ## Context
 
-The current parcel model stores case-scoped parcel descriptions and identifiers. It does not store parcel boundaries or authoritative spatial geometry. PostGIS is a planned capability, not an implemented production dependency.
+The current parcel model stores case-scoped parcel descriptions and identifiers. It does not store parcel boundaries or authoritative spatial geometry. PostGIS is used only in local development and CI for synthetic topology validation. No PostGIS production schema or authoritative spatial dataset has been selected.
 
 The product must distinguish:
 - A parcel identity derived from revenue or registration records.
@@ -105,7 +105,9 @@ Maintain the detailed source and access notes in [the official source register](
 
 ## PostGIS adoption gate
 
-Before adding PostGIS extension creation to migrations:
+A development/CI proof of concept now uses `postgis/postgis:17-3.7` and runs synthetic topology checks with `ST_IsValid` and `ST_IsValidReason`. This verifies the extension runtime only. It does not authorize a production geometry schema, data import or cloud deployment.
+
+Before adding PostGIS extension creation to application migrations:
 1. Select a cloud provider and database service, or verify the local and CI PostGIS images.
 2. Confirm supported PostGIS and PostgreSQL versions across development, CI and target production.
 3. Obtain a representative, lawfully usable Tamil Nadu spatial dataset with known CRS and provenance.
