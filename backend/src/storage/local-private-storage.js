@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Transform } from "node:stream";
 import { createWriteStream } from "node:fs";
-import { chmod, mkdir, rm, stat } from "node:fs/promises";
+import { chmod, mkdir, readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -56,6 +56,44 @@ export function createLocalPrivateStorage({ root }) {
       const destination = resolveObjectPath(resolvedRoot, key);
       const details = await stat(destination);
       return Object.freeze({ byteSize: details.size });
+    },
+
+    async listObjects({ prefix, continuationToken = null, maxKeys = 500 }) {
+      if (!["quarantine/", "derivatives/"].includes(prefix)) {
+        throw new Error("Unsupported private storage inventory prefix");
+      }
+      const safeLimit = Math.max(1, Math.min(Number(maxKeys) || 500, 1000));
+      const base = path.resolve(resolvedRoot, prefix);
+      const found = [];
+      async function walk(directory) {
+        let entries;
+        try {
+          entries = await readdir(directory, { withFileTypes: true });
+        } catch (error) {
+          if (error.code === "ENOENT") return;
+          throw error;
+        }
+        for (const entry of entries) {
+          const fullPath = path.join(directory, entry.name);
+          if (entry.isSymbolicLink()) continue;
+          if (entry.isDirectory()) {
+            await walk(fullPath);
+          } else if (entry.isFile()) {
+            const details = await stat(fullPath);
+            const key = path.relative(resolvedRoot, fullPath).split(path.sep).join("/");
+            found.push({ key, lastModified: details.mtime.toISOString(), byteSize: details.size });
+          }
+        }
+      }
+      await walk(base);
+      found.sort((left, right) => left.key.localeCompare(right.key));
+      const after = continuationToken ?? "";
+      const remaining = found.filter((entry) => entry.key > after);
+      const page = remaining.slice(0, safeLimit);
+      return Object.freeze({
+        objects: page,
+        nextToken: remaining.length > page.length ? page.at(-1).key : null
+      });
     },
 
     async openReadStream(key) {
