@@ -12,6 +12,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import 'workspace_components.dart';
 
+const _reviewRoles = {'owner', 'editor', 'reviewer'};
+
 class SpatialValidationReviewPanel extends ConsumerStatefulWidget {
   const SpatialValidationReviewPanel({super.key});
 
@@ -207,8 +209,7 @@ class _SpatialValidationReviewPanelState
               key: ValueKey('${selectedCase.id}:${selectedReport.id}'),
               caseId: selectedCase.id,
               reportId: selectedReport.id,
-              canReview: const {'owner', 'editor', 'reviewer'}
-                  .contains(selectedCase.role),
+              canReview: _reviewRoles.contains(selectedCase.role),
               busy: _busy,
               onBusyChanged: (value) => setState(() => _busy = value),
               onReviewSaved: () {
