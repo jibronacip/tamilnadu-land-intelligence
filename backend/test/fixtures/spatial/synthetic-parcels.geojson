@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "synthetic-001",
+      "properties": {
+        "fixture": true,
+        "source": "synthetic",
+        "legalStatus": "none"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10,
+              10
+            ],
+            [
+              10.001,
+              10
+            ],
+            [
+              10.001,
+              10.001
+            ],
+            [
+              10,
+              10.001
+            ],
+            [
+              10,
+              10
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
