@@ -66,6 +66,7 @@ If the CRS is unknown or cannot be verified, keep the source as an unreferenced 
 
 A future ingestion pipeline should validate:
 - Parseability and declared SRID.
+- OGC 2D polygon validity with PostGIS, while treating positional accuracy and Z-coordinate quality as separate checks.
 - Geometry type and coordinate ranges.
 - Ring closure and polygon validity.
 - Empty geometries and duplicate vertices where relevant.
