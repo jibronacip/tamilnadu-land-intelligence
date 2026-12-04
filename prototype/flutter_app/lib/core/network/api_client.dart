@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'api_config.dart';
+import 'json_api.dart';
 
 abstract interface class ApiTransport {
   Future<ApiTransportResponse> send({
@@ -94,7 +95,7 @@ class ApiNetworkException implements Exception {
   String toString() => message;
 }
 
-class ApiClient {
+class ApiClient implements JsonApi {
   ApiClient({
     this._config = ApiConfig.fromEnvironment,
     required this._readAccessToken,
