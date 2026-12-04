@@ -58,10 +58,10 @@ function responseCapture() {
 async function authenticate({ jwt, query = async () => ({
   rowCount: 1,
   rows: [{ id: "user-uuid", preferred_language: "en", account_status: "active" }]
-}) }) {
+}) , jwksEndpoint = jwksUrl }) {
   const middleware = createOidcAuthentication({
     config: {
-      oidc: { issuer, audience: "land-intelligence-api", jwksUrl, maxTokenAgeSeconds: 900 }
+      oidc: { issuer, audience: "land-intelligence-api", jwksUrl: jwksEndpoint, maxTokenAgeSeconds: 900 }
     },
     pool: { query }
   });
@@ -159,4 +159,27 @@ test("OIDC rejects missing bearer credentials", async () => {
   const result = await authenticate({ jwt: null });
   assert.equal(result.response.statusCode, 401);
   assert.equal(result.response.body.error.code, "UNAUTHENTICATED");
+});
+
+
+test("OIDC reports signing-key service outages as dependency failures", async () => {
+  const unavailable = createServer((_request, response) => {
+    response.writeHead(503, { "content-type": "application/json" });
+    response.end("{}");
+  });
+  unavailable.listen(0, "127.0.0.1");
+  await once(unavailable, "listening");
+  try {
+    const address = unavailable.address();
+    const jwt = await token();
+    const result = await authenticate({
+      jwt,
+      jwksEndpoint: `http://127.0.0.1:${address.port}/jwks`
+    });
+    assert.equal(result.nextCalled, false);
+    assert.equal(result.response.statusCode, 503);
+    assert.equal(result.response.body.error.code, "IDENTITY_PROVIDER_UNAVAILABLE");
+  } finally {
+    await new Promise((resolve, reject) => unavailable.close((error) => error ? reject(error) : resolve()));
+  }
 });
