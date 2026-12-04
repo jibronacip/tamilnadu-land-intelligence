@@ -9,6 +9,7 @@ const manifest = {
   sourceAuthority: "Project-generated test data",
   accessedAt: "2026-12-04T00:00:00.000Z",
   sourceCrs: "OGC:CRS84",
+  sourceSha256: "bbfcd5dd3704f58d2b673e223bc5bbfd7a848fa2924c6e1b2387b713df3ab8df",
   rights: {
     accessApproved: true,
     commercialUseApproved: true,
@@ -38,7 +39,7 @@ const featureCollection = {
 };
 
 test("GeoJSON preflight accepts a permitted synthetic polygon fixture", () => {
-  const result = preflightGeoJsonImport({ featureCollection, manifest });
+  const result = preflightGeoJsonImport({ featureCollection, manifest, sourceSha256: manifest.sourceSha256 });
   assert.equal(result.status, "ready_for_spatial_validation");
   assert.deepEqual(result.issues, []);
 });
@@ -46,6 +47,7 @@ test("GeoJSON preflight accepts a permitted synthetic polygon fixture", () => {
 test("GeoJSON preflight blocks commercial data without explicit rights", () => {
   const result = preflightGeoJsonImport({
     featureCollection,
+    sourceSha256: manifest.sourceSha256,
     manifest: {
       ...manifest,
       sourceType: "official",
@@ -71,6 +73,7 @@ test("GeoJSON preflight requires a written permission reference for official dat
 test("GeoJSON preflight rejects unsupported coordinate reference systems", () => {
   const result = preflightGeoJsonImport({
     featureCollection,
+    sourceSha256: manifest.sourceSha256,
     manifest: { ...manifest, sourceCrs: "EPSG:32644" }
   });
   assert.ok(result.issues.some((entry) => entry.code === "UNSUPPORTED_SOURCE_CRS"));
@@ -78,6 +81,7 @@ test("GeoJSON preflight rejects unsupported coordinate reference systems", () =>
 
 test("GeoJSON preflight rejects open polygon rings", () => {
   const result = preflightGeoJsonImport({
+    sourceSha256: manifest.sourceSha256,
     featureCollection: {
       ...featureCollection,
       features: [{
@@ -124,4 +128,22 @@ test("GeoJSON preflight rejects legacy CRS metadata and unsupported point geomet
   });
   assert.ok(result.issues.some((entry) => entry.code === "LEGACY_CRS_MEMBER"));
   assert.ok(result.issues.some((entry) => entry.code === "UNSUPPORTED_GEOMETRY"));
+});
+
+test("GeoJSON preflight blocks a source checksum mismatch", () => {
+  const result = preflightGeoJsonImport({
+    featureCollection,
+    manifest,
+    sourceSha256: "0".repeat(64)
+  });
+  assert.ok(result.issues.some((entry) => entry.code === "SOURCE_CHECKSUM_MISMATCH"));
+});
+
+test("GeoJSON preflight rejects impossible calendar dates", () => {
+  const result = preflightGeoJsonImport({
+    featureCollection,
+    manifest: { ...manifest, accessedAt: "2026-02-30T10:00:00Z" },
+    sourceSha256: manifest.sourceSha256
+  });
+  assert.ok(result.issues.some((entry) => entry.code === "INVALID_ACCESS_TIMESTAMP"));
 });
