@@ -57,6 +57,10 @@ jobs:
                   content = re.sub(r"minSdkVersion\s+flutter.minSdkVersion", "minSdkVersion 23", content)
                   build_file.write_text(content)
           PY
+      - name: Verify Android secure-storage settings
+        run: |
+          grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+          grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
