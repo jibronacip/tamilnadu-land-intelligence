@@ -75,7 +75,7 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
   );
   app.use("/api/v1/cases/:caseId/identifier-correlations", authenticate, createIdentifierCorrelationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
-  app.use("/api/v1/cases", authenticate, createCaseRouter({ pool }));
+  app.use("/api/v1/cases", authenticate, createCaseRouter({ pool, storage }));
 
   app.get("/api/v1", (_request, response) => {
     response.status(200).json({
