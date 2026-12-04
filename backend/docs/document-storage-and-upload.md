@@ -1,6 +1,6 @@
 # Private Document Storage and Upload Design
 
-Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Per-version orphan reconciliation is implemented with a delayed, reference-rechecked queue. Case-wide deletion orchestration is implemented. Backup-retention expiry remains unimplemented and is a release blocker.
+Status: partially implemented. The development-only private filesystem adapter, provider-neutral S3-compatible adapter, upload reservation API, streamed file validation, quarantine metadata, transactional scan outbox, ClamAV worker wiring, authorized clean-document downloads and per-version deletion worker exist. No real S3-compatible service or ClamAV daemon has been connected. Per-version orphan reconciliation is implemented with a delayed, reference-rechecked queue. Case-wide deletion orchestration is implemented. Backup creation, retention expiry, deletion-ledger replay and restore automation remain unimplemented and are release blockers. See [Backup, Restore and Retention Policy](./backup-restore-retention.md) for the provider-neutral baseline and pending approval decisions.
 
 ## Goals
 
@@ -71,7 +71,7 @@ Implemented:
 - The document deletion worker waits for an active scan lease to finish or expire before removing a source object. Upload completion takes a shared lock on the active case row so it cannot race past a committed case-deletion request.
 
 Not yet implemented:
-- Backup-retention expiry and proof of deletion from backup media. Live database/object-store deletion does not imply immediate deletion from retained backups.
+- Backup creation, retention expiry, deletion-ledger replay and proof of deletion from backup media. Live database/object-store deletion does not imply immediate deletion from retained backups. Follow [Backup, Restore and Retention Policy](./backup-restore-retention.md).
 - Operational monitoring and alerting for scanner/deletion backlog, retry exhaustion and processing latency.
 - Real S3-compatible provider and ClamAV daemon integration tests.
 
@@ -125,5 +125,5 @@ Do not connect the Flutter upload UI or accept real citizen records until:
 - Malware scanning and durable retries work.
 - Upload/download authorization tests pass.
 - Per-version deletion, case-wide deletion orchestration and delayed orphan reconciliation are implemented with durable retries. Backup-retention expiry and real provider integration remain release blockers.
-- Backup, restore and incident-response procedures are documented.
+- Backup, restore and incident-response procedures are documented in [backup-restore-retention.md](./backup-restore-retention.md).
 - Backup retention is configured and expiry/deletion behavior is tested. A case deletion must not be described as complete across backups until retained backup copies expire under the approved policy.
