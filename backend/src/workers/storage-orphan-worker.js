@@ -95,7 +95,12 @@ export async function reconcileStorageOrphanPage({
           `INSERT INTO app.storage_orphan_cleanup_jobs
              (storage_key, object_last_modified, not_before)
            VALUES ($1,$2,now() + interval '1 hour')
-           ON CONFLICT (storage_key) DO NOTHING
+           ON CONFLICT (storage_key) DO UPDATE
+           SET status = 'pending', object_last_modified = EXCLUDED.object_last_modified,
+               not_before = EXCLUDED.not_before, available_at = now(),
+               attempt_count = 0, locked_at = NULL, lease_token = NULL,
+               last_error_code = NULL, completed_at = NULL
+           WHERE app.storage_orphan_cleanup_jobs.status = 'skipped'
            RETURNING id`,
           [object.key, modifiedAt]
         );
