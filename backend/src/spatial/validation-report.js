@@ -1,10 +1,7 @@
 const REPORT_SCHEMA_VERSION = "1.0.0";
 
-function requiredText(value, field) {
-  if (typeof value !== "string" || value.trim() === "") {
-    throw new TypeError(`${field} must be a non-empty string.`);
-  }
-  return value;
+function optionalText(value) {
+  return typeof value === "string" && value.trim() !== "" ? value : null;
 }
 
 function validSha256(value) {
@@ -23,16 +20,14 @@ export function buildSpatialValidationReport({
   topology = null,
   generatedAt = new Date().toISOString()
 }) {
-  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
-    throw new TypeError("A dataset manifest is required.");
-  }
   if (!validSha256(sourceSha256)) {
     throw new TypeError("A lowercase SHA-256 source checksum is required.");
   }
-  if (!preflight || !["ready_for_spatial_validation", "blocked"].includes(preflight.status)) {
+  if (!preflight || !["ready_for_spatial_validation", "blocked"].includes(preflight.status) ||
+      !Array.isArray(preflight.issues)) {
     throw new TypeError("A valid preflight result is required.");
   }
-  if (!Number.isFinite(Date.parse(generatedAt)) || typeof generatedAt !== "string") {
+  if (typeof generatedAt !== "string" || !Number.isFinite(Date.parse(generatedAt))) {
     throw new TypeError("generatedAt must be a valid timestamp.");
   }
   if (preflight.status === "ready_for_spatial_validation" &&
@@ -43,12 +38,14 @@ export function buildSpatialValidationReport({
     throw new TypeError("Topology results must not be supplied when preflight is blocked.");
   }
 
+  const source = manifest && typeof manifest === "object" && !Array.isArray(manifest)
+    ? manifest : {};
   const features = topology?.results.map((item) => ({
     featureId: String(item.featureId),
     status: item.status,
-    geometryType: item.geometryType,
-    srid: item.srid,
-    isEmpty: item.isEmpty,
+    geometryType: item.geometryType ?? null,
+    srid: item.srid ?? null,
+    isEmpty: item.isEmpty ?? null,
     reason: item.reason ?? null,
     reviewState: item.status === "invalid" ? "pending_review" : "not_required"
   })) ?? [];
@@ -61,14 +58,14 @@ export function buildSpatialValidationReport({
     reportType: "spatial-geometry-validation",
     generatedAt,
     dataset: {
-      datasetId: requiredText(manifest.datasetId, "manifest.datasetId"),
-      sourceType: requiredText(manifest.sourceType, "manifest.sourceType"),
-      sourceTitle: requiredText(manifest.sourceTitle, "manifest.sourceTitle"),
-      sourceAuthority: requiredText(manifest.sourceAuthority, "manifest.sourceAuthority"),
-      accessedAt: manifest.accessedAt,
-      sourceCrs: manifest.sourceCrs,
+      datasetId: optionalText(source.datasetId),
+      sourceType: optionalText(source.sourceType),
+      sourceTitle: optionalText(source.sourceTitle),
+      sourceAuthority: optionalText(source.sourceAuthority),
+      accessedAt: optionalText(source.accessedAt),
+      sourceCrs: optionalText(source.sourceCrs),
       sourceSha256,
-      approvalReference: manifest.approvalReference ?? null
+      approvalReference: optionalText(source.approvalReference)
     },
     outcome: preflight.status === "blocked"
       ? "blocked"
