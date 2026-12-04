@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../settings/presentation/locale_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon);
@@ -270,6 +271,8 @@ class _TopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final currentLocale = Localizations.localeOf(context).languageCode;
+    final authState = ref.watch(authSessionProvider);
+    final authService = ref.watch(cognitoAuthServiceProvider);
 
     return Container(
       height: 76,
@@ -390,18 +393,77 @@ class _TopBar extends ConsumerWidget {
         ),
         if (!compact) const SizedBox(width: 4),
         if (!compact)
-          IconButton(
-          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.profileNotConnected)),
+          PopupMenuButton<String>(
+            tooltip: l10n.profile,
+            onSelected: (action) async {
+              try {
+                if (action == 'sign_in') {
+                  await ref.read(authSessionProvider.notifier).signIn();
+                } else if (action == 'sign_out') {
+                  await ref.read(authSessionProvider.notifier).signOut();
+                } else {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Authentication is not configured yet. The sample workspace remains available.',
+                        ),
+                      ),
+                    );
+                  }
+                  return;
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        action == 'sign_in'
+                            ? 'Signed in successfully.'
+                            : 'Local session cleared.',
+                      ),
+                    ),
+                  );
+                }
+              } catch (error) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Authentication failed: $error')),
+                  );
+                }
+              }
+            },
+            itemBuilder: (context) => [
+              if (authState.isSignedIn)
+                const PopupMenuItem(
+                  value: 'sign_out',
+                  child: Text('Sign out'),
+                )
+              else
+                PopupMenuItem(
+                  value: authService.isConfigured ? 'sign_in' : 'setup_pending',
+                  enabled: !authState.isBusy,
+                  child: Text(
+                    authService.isConfigured
+                        ? 'Sign in'
+                        : 'Authentication setup pending',
+                  ),
+                ),
+            ],
+            child: Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                authState.isSignedIn
+                    ? Icons.account_circle_rounded
+                    : Icons.person_outline_rounded,
+                color: AppColors.ink,
+                size: 19,
+              ),
+            ),
           ),
-          tooltip: l10n.profile,
-          style: IconButton.styleFrom(backgroundColor: AppColors.canvas),
-          icon: const Icon(
-            Icons.person_outline_rounded,
-            color: AppColors.ink,
-            size: 19,
-          ),
-        ),
       ]),
     );
   }
