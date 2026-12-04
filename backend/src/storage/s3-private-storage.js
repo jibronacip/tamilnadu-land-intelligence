@@ -5,7 +5,8 @@ import {
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
-  ListObjectVersionsCommand
+  ListObjectVersionsCommand,
+  ListObjectsV2Command
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 
@@ -107,41 +108,21 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
         throw new Error("Unsupported private storage inventory prefix");
       }
       const safeLimit = Math.max(1, Math.min(Number(maxKeys) || 500, 1000));
-      let marker = {};
-      if (continuationToken) {
-        try {
-          marker = JSON.parse(continuationToken);
-        } catch {
-          throw new Error("Invalid private storage inventory cursor");
-        }
-      }
-      const listed = await client.send(new ListObjectVersionsCommand({
+      const listed = await client.send(new ListObjectsV2Command({
         Bucket: bucket,
         Prefix: prefix,
-        KeyMarker: marker.keyMarker,
-        VersionIdMarker: marker.versionIdMarker,
+        ContinuationToken: continuationToken ?? undefined,
         MaxKeys: safeLimit
       }));
-      const byKey = new Map();
-      for (const entry of [...(listed.Versions ?? []), ...(listed.DeleteMarkers ?? [])]) {
-        if (!entry.Key || !entry.Key.startsWith(prefix)) continue;
-        const previous = byKey.get(entry.Key);
-        const modified = entry.LastModified ? new Date(entry.LastModified) : new Date(0);
-        if (!previous || modified > new Date(previous.lastModified)) {
-          byKey.set(entry.Key, {
-            key: entry.Key,
-            lastModified: modified.toISOString(),
-            byteSize: Number(entry.Size ?? 0)
-          });
-        }
-      }
-      const nextToken = listed.IsTruncated
-        ? JSON.stringify({
-            keyMarker: listed.NextKeyMarker ?? null,
-            versionIdMarker: listed.NextVersionIdMarker ?? null
-          })
-        : null;
-      return Object.freeze({ objects: [...byKey.values()], nextToken });
+      const objects = (listed.Contents ?? []).filter((entry) => entry.Key).map((entry) => ({
+        key: entry.Key,
+        lastModified: entry.LastModified ? new Date(entry.LastModified).toISOString() : new Date(0).toISOString(),
+        byteSize: Number(entry.Size ?? 0)
+      }));
+      return Object.freeze({
+        objects,
+        nextToken: listed.IsTruncated ? listed.NextContinuationToken ?? null : null
+      });
     },
 
     async statObject(key) {
