@@ -67,7 +67,7 @@ function makeClient(role = "owner") {
         state.session.status = "uploading";
         return { rowCount: 1, rows: [] };
       }
-      if (sql.includes("SELECT status FROM app.document_upload_sessions")) {
+      if (sql.includes("SELECT status FROM app.document_upload_sessions") || sql.includes("SELECT session.status")) {
         return { rowCount: 1, rows: [{ status: state.session.status }] };
       }
       if (sql.includes("INSERT INTO app.documents")) {
