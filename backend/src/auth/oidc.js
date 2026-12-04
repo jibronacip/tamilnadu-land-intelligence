@@ -54,6 +54,8 @@ export function createOidcAuthentication({ config, pool }) {
     }
 
     if (
+      (config.oidc.expectedTokenUse && payload.token_use !== config.oidc.expectedTokenUse) ||
+      (config.oidc.clientId && payload.client_id !== config.oidc.clientId) ||
       typeof payload.sub !== "string" ||
       payload.sub.length === 0 ||
       payload.sub.length > 255 ||
