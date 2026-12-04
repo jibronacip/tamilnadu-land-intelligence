@@ -6,8 +6,7 @@ import {
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
-  ListObjectVersionsCommand,
-  ListObjectsV2Command
+  ListObjectVersionsCommand
 } from "@aws-sdk/client-s3";
 import { createS3PrivateStorage } from "../src/storage/s3-private-storage.js";
 
@@ -106,19 +105,22 @@ test("S3 deletion purges every matching object version and delete marker", async
 });
 
 
-test("S3 inventory lists only the requested private prefix with continuation", async () => {
+test("S3 inventory lists latest versions and delete markers with continuation", async () => {
   let command;
   const storage = createS3PrivateStorage({
     client: {
       async send(value) {
         command = value;
         return {
-          Contents: [
-            { Key: "quarantine/a", LastModified: new Date("2025-01-01T00:00:00Z"), Size: 10 },
-            { Key: "quarantine/b", LastModified: new Date("2025-01-02T00:00:00Z"), Size: 20 }
+          Versions: [
+            { Key: "quarantine/a", IsLatest: true, LastModified: new Date("2025-01-01T00:00:00Z"), Size: 10 },
+            { Key: "quarantine/a", IsLatest: false, LastModified: new Date("2024-01-01T00:00:00Z"), Size: 9 },
+            { Key: "quarantine/b", IsLatest: true, LastModified: new Date("2025-01-02T00:00:00Z"), Size: 20 }
           ],
+          DeleteMarkers: [],
           IsTruncated: true,
-          NextContinuationToken: "cursor-2"
+          NextKeyMarker: "quarantine/b",
+          NextVersionIdMarker: "v2"
         };
       }
     },
@@ -126,16 +128,17 @@ test("S3 inventory lists only the requested private prefix with continuation", a
   });
   const page = await storage.listObjects({
     prefix: "quarantine/",
-    continuationToken: "cursor-1",
+    continuationToken: JSON.stringify({ keyMarker: "quarantine/a", versionIdMarker: "v1" }),
     maxKeys: 25
   });
-  assert.ok(command instanceof ListObjectsV2Command);
+  assert.ok(command instanceof ListObjectVersionsCommand);
   assert.equal(command.input.Bucket, "private-documents");
   assert.equal(command.input.Prefix, "quarantine/");
-  assert.equal(command.input.ContinuationToken, "cursor-1");
+  assert.equal(command.input.KeyMarker, "quarantine/a");
+  assert.equal(command.input.VersionIdMarker, "v1");
   assert.equal(page.objects.length, 2);
   assert.equal(page.objects[0].key, "quarantine/a");
-  assert.equal(page.nextToken, "cursor-2");
+  assert.deepEqual(JSON.parse(page.nextToken), { keyMarker: "quarantine/b", versionIdMarker: "v2" });
 });
 
 test("S3 inventory rejects unsupported prefixes", async () => {
