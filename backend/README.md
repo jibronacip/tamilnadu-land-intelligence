@@ -117,6 +117,7 @@ The initial spatial ingestion proof of concept is deliberately limited to synthe
 - Non-synthetic datasets require a written approval reference. A missing or false permission blocks preflight.
 - The first validator accepts RFC 7946 longitude/latitude coordinates tagged as `OGC:CRS84`. Other CRSs need a separately documented and tested transformation process.
 - This is structural preflight only. It does not validate polygon topology, positional accuracy, cadastral authority, legal boundaries or ownership. Those checks require an approved dataset and PostGIS-backed integration tests.
+- Run the sample using `npm run spatial:preflight -- --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson`. The fixture is synthetic and does not represent a real parcel.
 - See [Spatial Data Access Assessment](../research/spatial-data-access-assessment.md) and [ADR 0009: Spatial Data and Parcel Geometry](../architecture/decisions/0009-spatial-data-and-parcel-geometry.md).
 
 Run the backend tests with `npm test` and syntax checks with `npm run check`.
