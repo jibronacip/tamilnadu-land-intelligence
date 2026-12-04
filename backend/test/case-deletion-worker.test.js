@@ -34,16 +34,33 @@ function fakePool({ hasJob = true, caseExists = true } = {}) {
     },
     release() {}
   };
-  return { pool: { connect: async () => client }, statements };
+  return {
+    pool: {
+      connect: async () => client,
+      async query(sql) {
+        statements.push({ sql, values: [] });
+        if (sql.includes("SELECT private_storage_key FROM app.document_upload_sessions")) {
+          return caseExists
+            ? { rowCount: 2, rows: [{ private_storage_key: "quarantine/upload-1" }, { private_storage_key: "quarantine/upload-2" }] }
+            : { rowCount: 0, rows: [] };
+        }
+        return { rowCount: 1, rows: [] };
+      }
+    },
+    statements
+  };
 }
 
 test("case deletion waits for document deletion and queues upload reservation objects", async () => {
   const { pool, statements } = fakePool();
+  const deletedKeys = [];
   const processed = await processNextCaseDeletionJob({
-    pool, logger: { info() {}, warn() {} }
+    pool,
+    storage: { deleteObject: async (key) => deletedKeys.push(key) },
+    logger: { info() {}, warn() {} }
   });
   assert.equal(processed, true);
-  assert.equal(statements.filter((entry) => entry.sql.includes("INSERT INTO app.storage_orphan_cleanup_jobs")).length, 2);
+  assert.deepEqual(deletedKeys, ["quarantine/upload-1", "quarantine/upload-2"]);
   assert.equal(statements.some((entry) => entry.sql.includes("DELETE FROM app.cases")), true);
   assert.equal(statements.some((entry) => entry.sql.includes("case.deleted")), true);
   assert.equal(statements.some((entry) => entry.sql.includes("status = 'completed'")), true);
@@ -51,13 +68,17 @@ test("case deletion waits for document deletion and queues upload reservation ob
 
 test("case deletion job completes when the case row was already removed", async () => {
   const { pool, statements } = fakePool({ caseExists: false });
-  await processNextCaseDeletionJob({ pool, logger: { info() {}, warn() {} } });
+  await processNextCaseDeletionJob({
+    pool, storage: { deleteObject: async () => {} }, logger: { info() {}, warn() {} }
+  });
   assert.equal(statements.some((entry) => entry.sql.includes("DELETE FROM app.cases")), false);
   assert.equal(statements.some((entry) => entry.sql.includes("status = 'completed'")), true);
 });
 
 test("case deletion worker returns false when no eligible job exists", async () => {
   const { pool } = fakePool({ hasJob: false });
-  const processed = await processNextCaseDeletionJob({ pool, logger: { info() {}, warn() {} } });
+  const processed = await processNextCaseDeletionJob({
+    pool, storage: { deleteObject: async () => {} }, logger: { info() {}, warn() {} }
+  });
   assert.equal(processed, false);
 });
