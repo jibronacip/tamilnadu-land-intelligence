@@ -76,8 +76,7 @@ class OcrTextRegion {
     required this.polygon,
     this.confidence,
     this.languageCode,
-  })  : assert(id != ''),
-        assert(confidence == null || (confidence >= 0 && confidence <= 1));
+  }) : assert(id != '');
 
   final String id;
   final String rawTextExact;
