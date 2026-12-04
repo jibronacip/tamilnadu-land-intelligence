@@ -77,9 +77,12 @@ async function completeCaseDeletion(pool, job) {
     }
 
     const caseResult = await client.query(
-      "SELECT id FROM app.cases WHERE id = $1 AND status = 'deletion_pending' FOR UPDATE",
+      "SELECT id, status FROM app.cases WHERE id = $1 FOR UPDATE",
       [job.case_id]
     );
+    if (caseResult.rowCount && caseResult.rows[0].status !== "deletion_pending") {
+      throw Object.assign(new Error("Case is not in the deletion-pending state"), { code: "CASE_DELETION_STATE_CONFLICT" });
+    }
     let uploadKeyCount = 0;
     if (caseResult.rowCount) {
       const remaining = await client.query(
