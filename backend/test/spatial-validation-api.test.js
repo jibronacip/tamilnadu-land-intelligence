@@ -31,11 +31,12 @@ const report = {
   },
   outcome: "review_required",
   stage: "topology",
-  counts: { totalFeatures: 2, valid: 1, invalid: 1, preflightIssues: 0 },
+  counts: { totalFeatures: 3, valid: 1, invalid: 2, preflightIssues: 0 },
   preflightIssues: [],
   features: [
     { featureId: "parcel-1", status: "valid", geometryType: "ST_Polygon", srid: 4326, isEmpty: false, reason: "Valid Geometry", reviewState: "not_required" },
-    { featureId: "parcel-2", status: "invalid", geometryType: "ST_Polygon", srid: 4326, isEmpty: false, reason: "Self-intersection", reviewState: "pending_review" }
+    { featureId: "parcel-2", status: "invalid", geometryType: "ST_Polygon", srid: 4326, isEmpty: false, reason: "Self-intersection", reviewState: "pending_review" },
+    { featureId: "142/3A", status: "invalid", geometryType: "ST_Polygon", srid: 4326, isEmpty: false, reason: "Ring self-intersection", reviewState: "pending_review" }
   ],
   limitations: ["No legal conclusion."]
 };
@@ -143,4 +144,24 @@ test("viewers cannot submit review decisions", async () => {
 
   assert.equal(response.status, 403);
   assert.equal(statements.some((sql) => sql.includes("INSERT INTO app.spatial_validation_review_events")), false);
+});
+
+test("review payload preserves survey identifiers containing slashes", async () => {
+  const client = {
+    query: async (sql, values = []) => {
+      if (sql.includes("SELECT cm.role, r.report")) return { rowCount: 1, rows: [{ role: "reviewer", report }] };
+      if (sql.includes("INSERT INTO app.spatial_validation_review_events")) {
+        assert.equal(values[1], "142/3A");
+        return { rowCount: 1, rows: [{ id: "review-event-slash", featureId: values[1] }] };
+      }
+      return { rowCount: 1, rows: [] };
+    },
+    release: () => {}
+  };
+  const response = await request(appWith({ connect: async () => client }))
+    .post(`/api/v1/cases/${caseId}/spatial-validation-reports/${reportId}/reviews`)
+    .send({ featureId: "142/3A", decision: "source_data_check", reason: "Compare with the source survey map." });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.data.featureId, "142/3A");
 });
