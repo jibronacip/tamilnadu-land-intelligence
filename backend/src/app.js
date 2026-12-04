@@ -12,6 +12,7 @@ import { createIdentifierCorrelationRouter } from "./routes/identifier-correlati
 import { createDocumentRouter } from "./routes/documents.js";
 import { createDocumentDownloadRouter } from "./routes/document-downloads.js";
 import { createDocumentDeletionRouter } from "./routes/document-deletions.js";
+import { createSpatialValidationRouter } from "./routes/spatial-validation.js";
 
 export function createApp({ config, pool, logger, storage = null, authenticate = createOidcAuthentication({ config, pool }) }) {
   const app = express();
@@ -40,7 +41,7 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
     maxAge: 600
   }));
 
-  app.use(express.json({ limit: "32kb", strict: true }));
+  app.use(express.json({ limit: "1mb", strict: true }));
   app.use((request, response, next) => {
     response.setHeader("X-Request-Id", request.id);
     next();
@@ -74,6 +75,7 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
     createDocumentRouter({ pool, storage })
   );
   app.use("/api/v1/cases/:caseId/identifier-correlations", authenticate, createIdentifierCorrelationRouter({ pool }));
+  app.use("/api/v1/cases/:caseId/spatial-validation-reports", authenticate, createSpatialValidationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
   app.use("/api/v1/cases", authenticate, createCaseRouter({ pool, storage }));
 
