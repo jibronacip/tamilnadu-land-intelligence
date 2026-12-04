@@ -109,18 +109,21 @@ class ApiClient implements JsonApi {
   final ApiTransport _transport;
   final Future<void> Function(Duration) _wait;
 
+  @override
   Future<Object?> getJson(String path) => _request(
         method: 'GET',
         path: path,
         retryTransientGet: true,
       );
 
+  @override
   Future<Object?> postJson(String path, {required Object body}) => _request(
         method: 'POST',
         path: path,
         body: body,
       );
 
+  @override
   Future<Object?> deleteJson(String path) => _request(
         method: 'DELETE',
         path: path,
