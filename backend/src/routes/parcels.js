@@ -504,6 +504,9 @@ export function createParcelRouter({ pool }) {
                               'submittedValue', review.submitted_value,
                               'reason', review.reason,
                               'reviewerUserId', review.reviewer_user_id,
+                              'sourceDocumentVersionId', review.source_document_version_id,
+                              'sourceDocumentPageId', review.source_document_page_id,
+                              'sourceFieldExtractionId', review.source_field_extraction_id,
                               'createdAt', review.created_at
                             ) ORDER BY review.created_at, review.id
                           ),
