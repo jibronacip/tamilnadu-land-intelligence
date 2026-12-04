@@ -13,7 +13,7 @@ export async function inspectPolygonalGeometry({ client, geometry, sourceSrid })
       !supportedTypes.has(geometry.type)) {
     throw new TypeError("Only GeoJSON Polygon and MultiPolygon geometries are supported.");
   }
-  if (!Number.isInteger(sourceSrid) || sourceSrid < 1 || sourceSrid > 999999) {
+  if (!Number.isInteger(sourceSrid) || sourceSrid < 1 || sourceSrid > 2147483647) {
     throw new RangeError("A valid, verified source SRID is required.");
   }
 
