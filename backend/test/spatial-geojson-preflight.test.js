@@ -65,6 +65,7 @@ test("GeoJSON preflight blocks commercial data without explicit rights", () => {
 test("GeoJSON preflight requires a written permission reference for official data", () => {
   const result = preflightGeoJsonImport({
     featureCollection,
+    sourceSha256: manifest.sourceSha256,
     manifest: { ...manifest, sourceType: "official" }
   });
   assert.ok(result.issues.some((entry) => entry.code === "APPROVAL_REFERENCE_REQUIRED"));
@@ -92,7 +93,8 @@ test("GeoJSON preflight rejects open polygon rings", () => {
         }
       }]
     },
-    manifest
+    manifest,
+    sourceSha256: manifest.sourceSha256
   });
   assert.ok(result.issues.some((entry) => entry.code === "OPEN_LINEAR_RING"));
 });
@@ -124,7 +126,8 @@ test("GeoJSON preflight rejects legacy CRS metadata and unsupported point geomet
         geometry: { type: "Point", coordinates: [10, 10] }
       }]
     },
-    manifest
+    manifest,
+    sourceSha256: manifest.sourceSha256
   });
   assert.ok(result.issues.some((entry) => entry.code === "LEGACY_CRS_MEMBER"));
   assert.ok(result.issues.some((entry) => entry.code === "UNSUPPORTED_GEOMETRY"));
