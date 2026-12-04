@@ -48,13 +48,37 @@ class CognitoAuthService {
 
   Future<void> signIn() async {
     _requireConfiguration();
-    final response = await _appAuth.authorizeAndExchangeCode(
-      AuthorizationTokenRequest(
+    // Send resource only to /oauth2/authorize. Cognito resource binding is
+    // defined on the authorization endpoint, not the authorization-code
+    // exchange request. AppAuth's combined helper forwards additional
+    // parameters to both endpoints, so keep the PKCE exchange explicit.
+    final authorization = await _appAuth.authorize(
+      AuthorizationRequest(
         _config.clientId,
         _config.redirectUri,
         issuer: _config.issuer,
         scopes: const ['openid', 'profile', 'email', 'offline_access'],
         additionalParameters: {'resource': _config.apiAudience},
+      ),
+    );
+    final authorizationCode = authorization.authorizationCode;
+    final codeVerifier = authorization.codeVerifier;
+    if (authorizationCode == null ||
+        authorizationCode.isEmpty ||
+        codeVerifier == null ||
+        codeVerifier.isEmpty) {
+      throw StateError('The identity provider returned an incomplete authorization response.');
+    }
+
+    final response = await _appAuth.token(
+      TokenRequest(
+        _config.clientId,
+        _config.redirectUri,
+        issuer: _config.issuer,
+        authorizationCode: authorizationCode,
+        codeVerifier: codeVerifier,
+        nonce: authorization.nonce,
+        scopes: const ['openid', 'profile', 'email', 'offline_access'],
       ),
     );
 
