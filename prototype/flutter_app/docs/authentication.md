@@ -16,6 +16,8 @@ The login request sends the API audience as the OAuth resource parameter to the 
 
 ## Native callback registration
 
+The secure-storage dependency requires Android API 23 or later. Set the generated Android app's minSdk to 23. Disable Android app backup for the authentication storage, or explicitly exclude the plugin's secure-storage preferences from both cloud backup and device transfer. The CI workflow applies minSdk 23 and sets `android:allowBackup="false"` to the generated runner before building.
+
 Choose a reverse-domain custom URI scheme owned by the application. Register the exact URI as an allowed callback URL in the Cognito app client.
 
 - Android: configure the AppAuth redirect scheme in the generated Android app's Gradle configuration.
