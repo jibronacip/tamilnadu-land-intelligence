@@ -40,16 +40,17 @@ class IoApiTransport implements ApiTransport {
     String? body,
   }) async {
     final request = await _client.openUrl(method, uri);
-    headers.forEach(request.headers.set);
+    headers.forEach((name, value) => request.headers.set(name, value));
     if (body != null) request.write(body);
     final response = await request.close();
     final responseBody = await response.transform(utf8.decoder).join();
+    final responseHeaders = <String, String>{};
+    response.headers.forEach((name, values) {
+      responseHeaders[name.toLowerCase()] = values.join(',');
+    });
     return ApiTransportResponse(
       statusCode: response.statusCode,
-      headers: {
-        for (final name in response.headers)
-          name.toLowerCase(): response.headers.value(name) ?? '',
-      },
+      headers: responseHeaders,
       body: responseBody,
     );
   }
@@ -95,13 +96,11 @@ class ApiNetworkException implements Exception {
 
 class ApiClient {
   ApiClient({
-    ApiConfig config = ApiConfig.fromEnvironment,
-    required Future<String?> Function() readAccessToken,
+    this._config = ApiConfig.fromEnvironment,
+    required this._readAccessToken,
     ApiTransport? transport,
     Future<void> Function(Duration)? wait,
-  })  : _config = config,
-        _readAccessToken = readAccessToken,
-        _transport = transport ?? IoApiTransport(),
+  })  : _transport = transport ?? IoApiTransport(),
         _wait = wait ?? Future<void>.delayed;
 
   final ApiConfig _config;
