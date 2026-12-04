@@ -47,14 +47,14 @@ jobs:
           if re.search(r'android:allowBackup="[^"]+"', content):
               content = re.sub(r'android:allowBackup="[^"]+"', 'android:allowBackup="false"', content, count=1)
           else:
-              content = re.sub(r"<application\\b", '<application android:allowBackup="false"', content, count=1)
+              content = re.sub(r"<application\b", '<application android:allowBackup="false"', content, count=1)
           manifest.write_text(content)
 
           for build_file in (Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")):
               if build_file.exists():
                   content = build_file.read_text()
-                  content = re.sub(r"minSdk\\s*=\\s*flutter.minSdkVersion", "minSdk = 23", content)
-                  content = re.sub(r"minSdkVersion\\s+flutter.minSdkVersion", "minSdkVersion 23", content)
+                  content = re.sub(r"minSdk\s*=\s*flutter.minSdkVersion", "minSdk = 23", content)
+                  content = re.sub(r"minSdkVersion\s+flutter.minSdkVersion", "minSdkVersion 23", content)
                   build_file.write_text(content)
           PY
       - name: Resolve packages
