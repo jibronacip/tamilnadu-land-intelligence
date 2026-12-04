@@ -124,7 +124,7 @@ Key rules:
 
 ## Security work required before citizen data
 
-- Integrate an external OIDC identity provider. Store issuer and subject, not passwords.
+- Select and integrate an external OIDC identity provider. Store issuer and subject, not passwords. Follow `backend/docs/identity-and-access-management.md` for provider onboarding, native PKCE requirements, account suspension and token invalidation.
 - Resolve the authenticated principal to `app.users` on the server.
 - Enforce case membership and role checks on every API request.
 - Keep PostgreSQL and object storage private. Use TLS and managed secrets.
@@ -135,7 +135,7 @@ Key rules:
 
 ## Next implementation slices
 
-1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant.
+1. Select and configure an OIDC provider, then verify issuer, audience, JWKS rotation and token lifecycle against its test tenant. Provider-neutral token validation and account lifecycle enforcement are implemented; provider tenant and native login flow are not.
 2. Add source-document attachment and richer provenance for identifier review and correlation records.
 3. Define and implement backup-retention expiry, then run integration tests against a real private S3-compatible bucket and ClamAV daemon.
 4. Add durable background job processing for page rendering and OCR.
