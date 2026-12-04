@@ -75,3 +75,27 @@ test("PostGIS validates synthetic polygon topology", {
     await client.end();
   }
 });
+
+test("PostGIS validator requires an explicit positive source SRID", async () => {
+  const client = { query: async () => { throw new Error("Database query should not run"); } };
+  await assert.rejects(
+    inspectPolygonalGeometry({
+      client,
+      geometry: { type: "Polygon", coordinates: [] },
+      sourceSrid: 0
+    }),
+    RangeError
+  );
+});
+
+test("PostGIS validator rejects non-polygon geometry before querying", async () => {
+  const client = { query: async () => { throw new Error("Database query should not run"); } };
+  await assert.rejects(
+    inspectPolygonalGeometry({
+      client,
+      geometry: { type: "Point", coordinates: [10, 10] },
+      sourceSrid: 4326
+    }),
+    TypeError
+  );
+});
