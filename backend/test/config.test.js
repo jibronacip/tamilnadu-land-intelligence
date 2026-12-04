@@ -32,6 +32,23 @@ test("configuration accepts complete OIDC settings", () => {
     OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json"
   });
   assert.equal(config.oidc.audience, "land-intelligence-api");
+  assert.equal(config.oidc.expectedTokenUse, undefined);
+  assert.equal(config.oidc.clientId, undefined);
+});
+
+test("configuration enables strict Cognito access-token checks only as a pair", () => {
+  const config = loadConfig({
+    ...base,
+    OIDC_ISSUER: "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_example",
+    OIDC_AUDIENCE: "https://api.tamilnadu-land-intelligence.example",
+    OIDC_JWKS_URL: "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_example/.well-known/jwks.json",
+    OIDC_EXPECTED_TOKEN_USE: "access",
+    OIDC_CLIENT_ID: "example-mobile-client"
+  });
+  assert.equal(config.oidc.expectedTokenUse, "access");
+  assert.equal(config.oidc.clientId, "example-mobile-client");
+  assert.throws(() => loadConfig({ ...base, OIDC_EXPECTED_TOKEN_USE: "access" }), /must be configured together/);
+  assert.throws(() => loadConfig({ ...base, OIDC_CLIENT_ID: "example-mobile-client" }), /must be configured together/);
 });
 
 test("configuration rejects local filesystem storage in production", () => {
