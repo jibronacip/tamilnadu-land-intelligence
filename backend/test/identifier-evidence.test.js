@@ -224,3 +224,49 @@ test("page and extracted-field provenance must belong to the cited source versio
   assert.match(check.sql, /field\.document_page_id = \$3/);
   assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.parcel_identifier_correlations")), false);
 });
+
+
+test("identifier review page and field provenance must belong to the cited document version", async () => {
+  const statements = [];
+  const client = {
+    query: async (sql, values = []) => {
+      statements.push({ sql, values });
+      if (sql.includes("SELECT cm.role, pi.id")) return { rowCount: 1, rows: [{ role: "reviewer", id: identifierId }] };
+      if (sql.includes("SELECT dv.id")) return { rowCount: 0, rows: [] };
+      return { rows: [], rowCount: 1 };
+    },
+    release: () => {}
+  };
+  const versionId = "bd6e3a7e-3b8e-4f1b-9d2e-1c4f5a6b7c8d";
+  const pageId = "d9f5d7c2-3e4f-4a1e-9d5f-6f5f7a9d2e11";
+  const fieldId = "e1a6c3b8-8f4d-4a0e-a2b1-7c9d5e6f0a12";
+  const response = await request(appWith({ connect: async () => client }))
+    .post(`/api/v1/cases/${caseId}/parcels/${parcelId}/identifiers/${identifierId}/reviews`)
+    .send({
+      action: "corrected",
+      submittedValue: "142/3A",
+      reason: "Compared with the source document",
+      sourceDocumentVersionId: versionId,
+      sourceDocumentPageId: pageId,
+      sourceFieldExtractionId: fieldId
+    });
+
+  assert.equal(response.status, 404);
+  const check = statements.find((entry) => entry.sql.includes("SELECT dv.id"));
+  assert.deepEqual(check.values, [versionId, caseId, pageId, fieldId]);
+  assert.match(check.sql, /field\.document_page_id = \$3/);
+  assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.parcel_identifier_review_events")), false);
+  assert.equal(statements.at(-1).sql, "ROLLBACK");
+});
+
+test("identifier review rejects page provenance without a document version", async () => {
+  const response = await request(appWith({ connect: async () => { throw new Error("should not connect"); } }))
+    .post(`/api/v1/cases/${caseId}/parcels/${parcelId}/identifiers/${identifierId}/reviews`)
+    .send({
+      action: "confirmed",
+      sourceDocumentPageId: "d9f5d7c2-3e4f-4a1e-9d5f-6f5f7a9d2e11"
+    });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error.code, "VALIDATION_ERROR");
+});
