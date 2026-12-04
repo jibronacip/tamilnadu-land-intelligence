@@ -61,6 +61,36 @@ jobs:
         run: |
           grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
           grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle.kts 2>/dev/null || grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle 2>/dev/null
+      - name: Configure AppAuth redirect scheme for Android build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          kotlin = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kotlin.exists():
+              source = kotlin.read_text()
+              line = '        manifestPlaceholders["appAuthRedirectScheme"] = providers.gradleProperty("appAuthRedirectScheme").orElse("com.example.tamilnadu_land_intelligence").get()'
+              if "appAuthRedirectScheme" not in source:
+                  source, count = re.subn(r"(defaultConfig\\s*\\{)", r"\\1\\n" + line, source, count=1)
+                  if count != 1:
+                      raise SystemExit("Could not configure the Android AppAuth redirect scheme.")
+                  kotlin.write_text(source)
+          elif groovy.exists():
+              source = groovy.read_text()
+              line = '        manifestPlaceholders += [appAuthRedirectScheme: (project.findProperty("appAuthRedirectScheme") ?: "com.example.tamilnadu_land_intelligence")]'
+              if "appAuthRedirectScheme" not in source:
+                  source, count = re.subn(r"(defaultConfig\\s*\\{)", r"\\1\\n" + line, source, count=1)
+                  if count != 1:
+                      raise SystemExit("Could not configure the Android AppAuth redirect scheme.")
+                  groovy.write_text(source)
+          else:
+              raise SystemExit("Android Gradle build file not found.")
+          PY
+      - name: Verify AppAuth redirect scheme
+        run: |
+          grep -R -q 'appAuthRedirectScheme' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve packages
         run: flutter pub get
       - name: Format Dart source
