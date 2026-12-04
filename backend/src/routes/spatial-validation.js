@@ -5,7 +5,7 @@ import { z } from "zod";
 const uuid = z.string().uuid();
 const checksum = z.string().regex(/^[a-f0-9]{64}$/);
 const featureSchema = z.object({
-  featureId: z.string().trim().min(1).max(160),
+  featureId: z.string().min(1).max(160).refine((value) => value.trim().length > 0),
   status: z.enum(["valid", "invalid"]),
   geometryType: z.string().max(40).nullable(),
   srid: z.number().int().positive().nullable(),
@@ -268,7 +268,7 @@ export function createSpatialValidationRouter({ pool }) {
         return;
       }
       const features = access.rows[0].report.features;
-      const feature = features.find((item) => item.featureId === featureId.data);
+      const feature = features.find((item) => item.featureId === parsed.data.featureId);
       if (!feature || feature.status !== "invalid") {
         await client.query("ROLLBACK");
         sendNotFound(response);
