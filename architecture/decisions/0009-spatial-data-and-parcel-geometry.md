@@ -89,6 +89,20 @@ Use ST_Covers or an explicitly defined boundary rule for point-in-polygon questi
 - Do not expose private parcel geometry through public map tiles or unscoped endpoints.
 - Make geometry export an explicit, audited action when it includes private case data.
 
+## Tamil Nadu source discovery
+
+The initial official-source review found useful starting points, but not yet a production-ready parcel geometry feed:
+
+- TNGIS publishes GIS layers and describes WMS/WFS/API integration. Each layer still needs its own authority, scale, metadata, license, update cadence and access review: https://tngis.tn.gov.in/faq.html
+- The Tamil Nadu IT Policy 2025-26 describes geo-referenced cadastral boundaries linked with Tamil Nilam for rural areas and registered downloads for selected common layers. Treat this as programme-level evidence. Verify actual layer coverage and terms before ingestion: https://it.tn.gov.in/sites/default/files/2025-08/it_e_pn_2025_26.pdf
+- TNGIS warns that maps and datasets are dynamic and should be checked against primary sources: https://tngis.tn.gov.in/data.html
+- The Tamil Nadu State GIS Portal describes 1:50,000-scale base-map data. Use it for regional context, not parcel-boundary determination: https://stategisportal.nic.in/stategisportal/Home/State/33
+- The official TamilNilam Geo-Info app provides a useful citizen-facing reference for map navigation and survey/subdivision lookup, but it does not establish an API contract or permission to automate access: https://play.google.com/store/apps/details?id=org.tnega.tamil.nilam
+- TNGLMS describes planned/ongoing linkage of revenue, cadastral, registration, encumbrance, property-tax and court information. Verify each live connector and data custodian before relying on it: https://tnglms.in/
+- TiNAI explicitly says its datasets are not at ground or cadastral scale and are not for site-specific or legal ownership decisions: https://tnslurb.tn.gov.in/tinai-new/
+
+Maintain the detailed source and access notes in [the official source register](../../research/official-source-register.md).
+
 ## PostGIS adoption gate
 
 Before adding PostGIS extension creation to migrations:
