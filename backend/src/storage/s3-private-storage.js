@@ -6,7 +6,6 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   ListObjectVersionsCommand,
-  ListObjectsV2Command
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 
@@ -108,21 +107,37 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
         throw new Error("Unsupported private storage inventory prefix");
       }
       const safeLimit = Math.max(1, Math.min(Number(maxKeys) || 500, 1000));
-      const listed = await client.send(new ListObjectsV2Command({
+      let marker = {};
+      if (continuationToken) {
+        try {
+          marker = JSON.parse(continuationToken);
+        } catch {
+          throw new Error("Invalid private storage inventory cursor");
+        }
+      }
+      const listed = await client.send(new ListObjectVersionsCommand({
         Bucket: bucket,
         Prefix: prefix,
-        ContinuationToken: continuationToken ?? undefined,
+        KeyMarker: marker.keyMarker,
+        VersionIdMarker: marker.versionIdMarker,
         MaxKeys: safeLimit
       }));
-      const objects = (listed.Contents ?? []).filter((entry) => entry.Key).map((entry) => ({
+      const latestEntries = [
+        ...(listed.Versions ?? []),
+        ...(listed.DeleteMarkers ?? [])
+      ].filter((entry) => entry.Key?.startsWith(prefix) && entry.IsLatest);
+      const objects = latestEntries.map((entry) => ({
         key: entry.Key,
         lastModified: entry.LastModified ? new Date(entry.LastModified).toISOString() : new Date(0).toISOString(),
         byteSize: Number(entry.Size ?? 0)
       }));
-      return Object.freeze({
-        objects,
-        nextToken: listed.IsTruncated ? listed.NextContinuationToken ?? null : null
-      });
+      const nextToken = listed.IsTruncated
+        ? JSON.stringify({
+            keyMarker: listed.NextKeyMarker ?? null,
+            versionIdMarker: listed.NextVersionIdMarker ?? null
+          })
+        : null;
+      return Object.freeze({ objects, nextToken });
     },
 
     async statObject(key) {
