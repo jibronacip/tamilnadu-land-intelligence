@@ -108,6 +108,19 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 - Logs must not include document contents, OCR text, Aadhaar/PAN values, credentials or signed URLs.
 - The API is a modular monolith foundation. OCR and other long-running workloads will move to separately managed workers when those workflows are implemented.
 
+## Spatial data preflight
+
+The initial spatial ingestion proof of concept is deliberately limited to synthetic GeoJSON. It does not download, scrape or connect to TNGIS, Tamil Nilam, Collabland or TNGLMS.
+
+- `src/spatial/geojson-preflight.js` checks a GeoJSON FeatureCollection, stable feature IDs, Polygon/MultiPolygon structure, coordinate ranges and closed rings.
+- The dataset manifest must identify the source, authority, access timestamp, CRS and explicit rights for access, commercial use, storage, derivative creation and display.
+- Non-synthetic datasets require a written approval reference. A missing or false permission blocks preflight.
+- The first validator accepts RFC 7946 longitude/latitude coordinates tagged as `OGC:CRS84`. Other CRSs need a separately documented and tested transformation process.
+- This is structural preflight only. It does not validate polygon topology, positional accuracy, cadastral authority, legal boundaries or ownership. Those checks require an approved dataset and PostGIS-backed integration tests.
+- See [Spatial Data Access Assessment](../research/spatial-data-access-assessment.md) and [ADR 0009: Spatial Data and Parcel Geometry](../architecture/decisions/0009-spatial-data-and-parcel-geometry.md).
+
+Run the backend tests with `npm test` and syntax checks with `npm run check`.
+
 ## Data model
 
 The PostgreSQL migrations cover user identity references, case ownership and membership, parcel identifiers, immutable document versions, page derivatives, OCR runs, extracted fields, human review events, comparison findings and metadata-only audit events. Migration 0002 adds append-only identifier review events and case-scoped identifier correlation proposals with review history. Migration 0003 adds idempotent upload reservations and a transactional document-processing outbox. Migration 0004 aligns upload-session deletion with document deletion. Migration 0005 adds scan-worker lease tokens and stale-claim recovery. Migration 0006 adds durable document deletion jobs with lease recovery and retry state. Migration 0007 adds delayed orphan cleanup jobs and resumable private-object inventory checkpoints. Migration 0008 adds durable case deletion orchestration. Migration 0009 adds account lifecycle and token invalidation fields. Migration 0010 adds exact source-page and extracted-field provenance to identifier correlations. Migration 0011 adds the same provenance references to parcel-identifier review events.
