@@ -44,10 +44,20 @@ const identifierSchema = z.object({
 const identifierReviewSchema = z.object({
   action: z.enum(["confirmed", "corrected", "rejected", "unreadable"]),
   submittedValue: z.string().max(120).optional(),
-  reason: z.string().trim().max(1000).optional()
+  reason: z.string().trim().max(1000).optional(),
+  sourceDocumentVersionId: uuidSchema.optional(),
+  sourceDocumentPageId: uuidSchema.optional(),
+  sourceFieldExtractionId: uuidSchema.optional()
 }).strict().superRefine((value, context) => {
   if (value.action === "corrected" && !value.submittedValue?.trim()) {
     context.addIssue({ code: "custom", path: ["submittedValue"], message: "A corrected value is required" });
+  }
+  if ((value.sourceDocumentPageId || value.sourceFieldExtractionId) && !value.sourceDocumentVersionId) {
+    context.addIssue({
+      code: "custom",
+      path: ["sourceDocumentVersionId"],
+      message: "A source document version is required for page or field provenance"
+    });
   }
 });
 
@@ -135,6 +145,9 @@ export function createParcelRouter({ pool }) {
                               'submittedValue', review.submitted_value,
                               'reason', review.reason,
                               'reviewerUserId', review.reviewer_user_id,
+                              'sourceDocumentVersionId', review.source_document_version_id,
+                              'sourceDocumentPageId', review.source_document_page_id,
+                              'sourceFieldExtractionId', review.source_field_extraction_id,
                               'createdAt', review.created_at
                             ) ORDER BY review.created_at, review.id
                           ),
@@ -385,16 +398,58 @@ export function createParcelRouter({ pool }) {
       }
 
       const value = parsed.data;
+      if (value.sourceDocumentVersionId) {
+        const source = await client.query(
+          `SELECT dv.id
+           FROM app.document_versions dv
+           JOIN app.documents d ON d.id = dv.document_id
+           WHERE dv.id = $1 AND d.case_id = $2
+             AND (
+               $3::uuid IS NULL OR EXISTS (
+                 SELECT 1 FROM app.document_pages page
+                 WHERE page.id = $3 AND page.document_version_id = dv.id
+               )
+             )
+             AND (
+               $4::uuid IS NULL OR EXISTS (
+                 SELECT 1
+                 FROM app.field_extractions field
+                 JOIN app.extraction_runs run ON run.id = field.extraction_run_id
+                 WHERE field.id = $4
+                   AND run.document_version_id = dv.id
+                   AND ($3::uuid IS NULL OR field.document_page_id = $3)
+               )
+             )`,
+          [
+            value.sourceDocumentVersionId, request.caseId,
+            value.sourceDocumentPageId ?? null, value.sourceFieldExtractionId ?? null
+          ]
+        );
+        if (source.rowCount === 0) {
+          await client.query("ROLLBACK");
+          notFound(response);
+          return;
+        }
+      }
+
       const event = await client.query(
         `INSERT INTO app.parcel_identifier_review_events
-           (parcel_identifier_id, reviewer_user_id, action, submitted_value, reason)
-         VALUES ($1, $2, $3, $4, $5)
+           (parcel_identifier_id, reviewer_user_id, action, submitted_value, reason,
+            source_document_version_id, source_document_page_id, source_field_extraction_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING id, parcel_identifier_id AS "identifierId",
                    action, submitted_value AS "submittedValue",
-                   reason, created_at AS "createdAt"`,
+                   reason,
+                   source_document_version_id AS "sourceDocumentVersionId",
+                   source_document_page_id AS "sourceDocumentPageId",
+                   source_field_extraction_id AS "sourceFieldExtractionId",
+                   created_at AS "createdAt"`,
         [
           identifierId.data, request.auth.userId, value.action,
-          value.submittedValue ?? null, value.reason ?? null
+          value.submittedValue ?? null, value.reason ?? null,
+          value.sourceDocumentVersionId ?? null,
+          value.sourceDocumentPageId ?? null,
+          value.sourceFieldExtractionId ?? null
         ]
       );
       await client.query(
