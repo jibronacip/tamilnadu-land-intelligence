@@ -75,6 +75,7 @@ const reportSchema = z.object({
 });
 
 const reviewSchema = z.object({
+  featureId: z.string().min(1).max(160).refine((value) => value.trim().length > 0),
   decision: z.enum(["confirmed_issue", "source_data_check", "not_actionable", "deferred"]),
   reason: z.string().trim().min(1).max(2000)
 }).strict();
@@ -230,11 +231,10 @@ export function createSpatialValidationRouter({ pool }) {
     }
   });
 
-  router.post("/:reportId/features/:featureId/reviews", async (request, response, next) => {
+  router.post("/:reportId/reviews", async (request, response, next) => {
     const reportId = uuid.safeParse(request.params.reportId);
-    const featureId = z.string().trim().min(1).max(160).safeParse(request.params.featureId);
     const parsed = reviewSchema.safeParse(request.body);
-    if (!reportId.success || !featureId.success) {
+    if (!reportId.success) {
       sendNotFound(response);
       return;
     }
@@ -289,7 +289,7 @@ export function createSpatialValidationRouter({ pool }) {
          VALUES ($1, $2, 'spatial_validation.feature_reviewed',
                  'spatial_validation_report', $3, $4::jsonb)`,
         [request.caseId, request.auth.userId, reportId.data,
-          JSON.stringify({ featureId: featureId.data, decision: parsed.data.decision })]
+          JSON.stringify({ featureId: parsed.data.featureId, decision: parsed.data.decision })]
       );
       await client.query("COMMIT");
       response.status(201).json({ data: inserted.rows[0] });
