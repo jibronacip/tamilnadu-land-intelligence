@@ -37,6 +37,14 @@ export function createOidcAuthentication({ config, pool }) {
       });
       payload = verified.payload;
     } catch (error) {
+      const providerUnavailable = error.code === "ERR_JWKS_TIMEOUT"
+        || error.code === "ERR_JWKS_FETCH_FAILED"
+        || error instanceof TypeError;
+      if (providerUnavailable) {
+        request.log?.warn({ authFailure: error.code ?? "JWKS_UNAVAILABLE" }, "OIDC signing-key service is unavailable");
+        sendAuthError(response, 503, "IDENTITY_PROVIDER_UNAVAILABLE", "The identity provider is temporarily unavailable.");
+        return;
+      }
       request.log?.info({ authFailure: error.code ?? "TOKEN_REJECTED" }, "Bearer access token rejected");
       sendAuthError(response, 401, "UNAUTHENTICATED", "The bearer access token is invalid or expired.");
       return;
