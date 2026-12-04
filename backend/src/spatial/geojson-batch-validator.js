@@ -53,16 +53,17 @@ export async function validatePolygonalBatch({
 
   validateBatchInput({ features, sourceSrid, maxFeatures });
 
-  const payload = features.map((feature) => ({
+  const payload = features.map((feature, index) => ({
+    feature_index: index,
     feature_id: String(feature.id),
     geometry: feature.geometry
   }));
 
   const result = await client.query(
     `WITH input AS (
-       SELECT feature_id, geometry
+       SELECT feature_index, feature_id, geometry
        FROM jsonb_to_recordset($1::jsonb)
-         AS item(feature_id text, geometry jsonb)
+         AS item(feature_index integer, feature_id text, geometry jsonb)
      ),
      candidates AS (
        SELECT
@@ -72,6 +73,7 @@ export async function validatePolygonalBatch({
      ),
      findings AS (
        SELECT
+         feature_index,
          feature_id,
          ST_GeometryType(geom) AS geometry_type,
          ST_SRID(geom) AS srid,
@@ -81,6 +83,7 @@ export async function validatePolygonalBatch({
        FROM candidates
      )
      SELECT
+       feature_index,
        feature_id,
        geometry_type,
        srid,
@@ -88,9 +91,13 @@ export async function validatePolygonalBatch({
        is_valid,
        validity_reason
      FROM findings
-     ORDER BY feature_id`,
+     ORDER BY feature_index`,
     [JSON.stringify(payload), sourceSrid]
   );
+
+  if (result.rows.length !== features.length) {
+    throw new Error("PostGIS returned an incomplete batch validation result.");
+  }
 
   const results = result.rows.map((row) => {
     const valid = !row.is_empty && row.is_valid;
