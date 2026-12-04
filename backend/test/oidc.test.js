@@ -66,13 +66,14 @@ async function authenticate({ jwt, query = async () => ({
     pool: { query }
   });
   const response = responseCapture();
+  const logs = [];
   const request = {
     headers: jwt ? { authorization: `Bearer ${jwt}` } : {},
-    log: { info() {}, warn() {}, error() {} }
+    log: { info(value) { logs.push(value); }, warn(value) { logs.push(value); }, error(value) { logs.push(value); } }
   };
   let nextCalled = false;
   await middleware(request, response, () => { nextCalled = true; });
-  return { request, response, nextCalled };
+  return { request, response, nextCalled, logs };
 }
 
 test("OIDC accepts a valid short-lived access token and resolves the local user", async () => {
@@ -177,7 +178,7 @@ test("OIDC reports signing-key service outages as dependency failures", async ()
       jwksEndpoint: `http://127.0.0.1:${address.port}/jwks`
     });
     assert.equal(result.nextCalled, false);
-    assert.equal(result.response.statusCode, 503);
+    assert.equal(result.response.statusCode, 503, JSON.stringify(result.logs));
     assert.equal(result.response.body.error.code, "IDENTITY_PROVIDER_UNAVAILABLE");
   } finally {
     await new Promise((resolve, reject) => unavailable.close((error) => error ? reject(error) : resolve()));
