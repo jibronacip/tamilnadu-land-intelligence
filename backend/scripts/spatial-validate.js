@@ -54,7 +54,7 @@ async function main() {
   });
 
   try {
-    await pool.query("CREATE EXTENSION IF NOT EXISTS postgis");
+    await pool.query("SELECT PostGIS_Full_Version()");
     const report = await validatePolygonalBatch({
       client: pool,
       features: featureCollection.features,
