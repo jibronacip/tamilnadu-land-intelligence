@@ -110,14 +110,15 @@ The initial schema uses `gen_random_uuid()` and targets PostgreSQL 13 or later. 
 
 ## Spatial data preflight
 
-The initial spatial ingestion proof of concept is deliberately limited to synthetic GeoJSON. It does not download, scrape or connect to TNGIS, Tamil Nilam, Collabland or TNGLMS.
+The initial spatial ingestion proof of concept is deliberately limited to synthetic GeoJSON. It does not download, scrape or connect to TNGIS, Tamil Nilam, Collabland or TNGLMS. Local development and backend CI use the PostGIS-enabled `postgis/postgis:17-3.5` image.
 
 - `src/spatial/geojson-preflight.js` checks a GeoJSON FeatureCollection, stable feature IDs, Polygon/MultiPolygon structure, coordinate ranges and closed rings.
 - The dataset manifest must identify the source, authority, access timestamp, CRS, exact source-file SHA-256 checksum and explicit rights for access, commercial use, storage, derivative creation and display. The CLI hashes the raw input bytes and blocks a mismatch.
 - Non-synthetic datasets require a written approval reference. A missing or false permission blocks preflight.
 - The first validator accepts RFC 7946 longitude/latitude coordinates tagged as `OGC:CRS84`. Other CRSs need a separately documented and tested transformation process.
-- This is structural preflight only. It does not validate polygon topology, positional accuracy, cadastral authority, legal boundaries or ownership. Those checks require an approved dataset and PostGIS-backed integration tests.
-- Run the sample using `npm run spatial:preflight -- --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson`. The fixture is synthetic and does not represent a real parcel. Recompute `sourceSha256` whenever the source file changes.
+- The structural preflight does not validate polygon topology, positional accuracy, cadastral authority, legal boundaries or ownership. A separate PostGIS integration test exercises `ST_IsValid` and `ST_IsValidReason` against synthetic valid polygons, self-intersections and invalid holes. The integration test runs in CI and is skipped locally unless `SPATIAL_TEST_DATABASE_URL` is set.
+- Run the sample using `npm run spatial:preflight -- --manifest test/fixtures/spatial/synthetic-manifest.json --geojson test/fixtures/spatial/synthetic-parcels.geojson`. The fixture is synthetic and does not represent a real parcel.
+- To run the PostGIS test locally, start the database from the repository root with `docker compose up -d postgres`, then run from `backend/`: `SPATIAL_TEST_DATABASE_URL=postgresql://landintel:<your-local-password>@127.0.0.1:5432/land_intelligence npm test -- --test-name-pattern="PostGIS validates"`. Recompute `sourceSha256` whenever the source file changes.
 - See [Spatial Data Access Assessment](../research/spatial-data-access-assessment.md) and [ADR 0009: Spatial Data and Parcel Geometry](../architecture/decisions/0009-spatial-data-and-parcel-geometry.md).
 
 Run the backend tests with `npm test` and syntax checks with `npm run check`.
