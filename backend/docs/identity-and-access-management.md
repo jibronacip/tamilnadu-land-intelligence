@@ -104,8 +104,8 @@ Before setting production OIDC values:
 
 ## Operational controls and limitations
 
-- No provider tenant is connected yet.
-- No login, registration, password reset, MFA or social-login UI exists yet.
+- No Cognito user pool or provider tenant is connected yet.
+- The Flutter client contains an unconfigured managed-login PKCE foundation. Registration, password-reset and MFA screens remain provider-hosted and are not yet integrated into the app UI.
 - Account suspension and reactivation are currently controlled operator procedures, not public API endpoints.
 - deletion_pending is reserved for a future account deletion workflow. It is not a completed personal-data deletion process.
 - The API validates access tokens. It does not implement the mobile OIDC authorization-code exchange or refresh-token storage.
