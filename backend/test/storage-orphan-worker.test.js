@@ -101,7 +101,7 @@ test("orphan worker rechecks references and skips a now-referenced object", asyn
   });
   assert.equal(processed, true);
   assert.equal(deleted, false);
-  assert.equal(statements.some((entry) => entry.sql.includes("SET status = 'skipped'")), true);
+  assert.equal(statements.some((entry) => entry.values[0] === "skipped"), true);
 });
 
 test("orphan worker removes an unreferenced object", async () => {
@@ -114,7 +114,7 @@ test("orphan worker removes an unreferenced object", async () => {
   });
   assert.equal(processed, true);
   assert.deepEqual(deleted, ["quarantine/orphan-1"]);
-  assert.equal(statements.some((entry) => entry.sql.includes("SET status = 'completed'")), true);
+  assert.equal(statements.some((entry) => entry.values[0] === "completed"), true);
 });
 
 test("orphan worker retries storage failures", async () => {
