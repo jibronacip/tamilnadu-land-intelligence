@@ -20,6 +20,7 @@ test("batch validator returns feature-level results and aggregate counts", async
       return {
         rows: [
           {
+            feature_index: 0,
             feature_id: "parcel-a",
             geometry_type: "ST_Polygon",
             srid: 4326,
@@ -28,6 +29,7 @@ test("batch validator returns feature-level results and aggregate counts", async
             validity_reason: "Valid Geometry"
           },
           {
+            feature_index: 1,
             feature_id: "parcel-b",
             geometry_type: "ST_Polygon",
             srid: 4326,
@@ -115,5 +117,27 @@ test("batch validator rejects an unverified SRID", async () => {
       sourceSrid: 0
     }),
     RangeError
+  );
+});
+
+test("batch validator propagates database failures", async () => {
+  await assert.rejects(
+    validatePolygonalBatch({
+      client: { query: async () => { throw new Error("PostGIS unavailable"); } },
+      features: [valid],
+      sourceSrid: 4326
+    }),
+    /PostGIS unavailable/
+  );
+});
+
+test("batch validator rejects incomplete database results", async () => {
+  await assert.rejects(
+    validatePolygonalBatch({
+      client: { query: async () => ({ rows: [] }) },
+      features: [valid],
+      sourceSrid: 4326
+    }),
+    /incomplete or out-of-order/
   );
 });
