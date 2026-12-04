@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { preflightGeoJsonImport } from "../src/spatial/geojson-preflight.js";
 
 function argument(name) {
@@ -13,13 +14,15 @@ async function main() {
     throw new Error("Usage: npm run spatial:preflight -- --manifest <manifest.json> --geojson <data.geojson>");
   }
 
-  const [manifestText, geoJsonText] = await Promise.all([
+  const [manifestText, geoJsonBytes] = await Promise.all([
     readFile(manifestPath, "utf8"),
-    readFile(geoJsonPath, "utf8")
+    readFile(geoJsonPath)
   ]);
+  const sourceSha256 = createHash("sha256").update(geoJsonBytes).digest("hex");
   const result = preflightGeoJsonImport({
     manifest: JSON.parse(manifestText),
-    featureCollection: JSON.parse(geoJsonText)
+    featureCollection: JSON.parse(geoJsonBytes.toString("utf8")),
+    sourceSha256
   });
 
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
