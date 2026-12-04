@@ -38,7 +38,7 @@ Early product-definition and domain-research stage. The repository contains the 
 | `product/` | Requirements, personas, and roadmap |
 | `domain/` | Land-record types, glossary, and authority map |
 | `legal/` | Legal research framework and source-verification rules |
-| `research/` | Official-source register and verification cautions |
+| `research/` | Official-source register, verification cautions and [identity provider evaluation](research/identity-provider-evaluation.md) |
 | `scenarios/` | Scenario catalogue, template, and real-world examples |
 | `workflows/` | Citizen investigation, document review, and patta-transfer guidance |
 | `architecture/` | System, data, AI, API, and decision records |
@@ -53,7 +53,7 @@ Early product-definition and domain-research stage. The repository contains the 
 - The e-Sevai service catalogue lists separate services for full-field patta transfer, joint patta transfer, and subdivision.
 - Historical CLA guidance contains references to older GOs and appeal/timeline instructions. The project explicitly avoids treating those historical details as current until checked against later orders and current rules.
 
-See `research/official-source-register.md` for source links and limitations.
+See `research/official-source-register.md` for source links and limitations. The identity-provider comparison is in `research/identity-provider-evaluation.md`; Cognito is the current recommendation for review, not yet a selected or connected provider.
 
 ## Legal and safety boundary
 
