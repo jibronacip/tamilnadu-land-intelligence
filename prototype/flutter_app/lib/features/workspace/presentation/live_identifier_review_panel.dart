@@ -302,7 +302,9 @@ class _LiveIdentifierReviewPanelState
                       onChanged: (value) =>
                           setDialogState(() => toId = value),
                       validator: (value) {
-                        if (value == null) return 'Select a target identifier.';
+                        if (value == null) {
+                          return 'Select a target identifier.';
+                        }
                         if (value == fromId) {
                           return 'Choose two different identifiers.';
                         }
@@ -322,7 +324,9 @@ class _LiveIdentifierReviewPanelState
                         DropdownMenuItem(value: 'uncertain', child: Text('Uncertain')),
                       ],
                       onChanged: (value) {
-                        if (value != null) setDialogState(() => relation = value);
+                        if (value != null) {
+                          setDialogState(() => relation = value);
+                        }
                       },
                     ),
                     const SizedBox(height: 12),
@@ -372,7 +376,9 @@ class _LiveIdentifierReviewPanelState
             ),
             FilledButton(
               onPressed: () {
-                if (!formKey.currentState!.validate()) return;
+                if (!formKey.currentState!.validate()) {
+                  return;
+                }
                 Navigator.pop(dialogContext, {
                   'fromIdentifierId': fromId!,
                   'toIdentifierId': toId!,
@@ -391,7 +397,9 @@ class _LiveIdentifierReviewPanelState
 
     summary.dispose();
     reference.dispose();
-    if (result == null || !mounted) return;
+    if (result == null || !mounted) {
+      return;
+    }
 
     setState(() => _busy = true);
     try {
@@ -408,7 +416,9 @@ class _LiveIdentifierReviewPanelState
     } catch (error) {
       _showMessage('Proposal failed: $error');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -443,7 +453,9 @@ class _LiveIdentifierReviewPanelState
                     ),
                   ],
                   onChanged: (value) {
-                    if (value != null) setDialogState(() => status = value);
+                    if (value != null) {
+                      setDialogState(() => status = value);
+                    }
                   },
                 ),
                 const SizedBox(height: 12),
@@ -500,7 +512,7 @@ class _LiveIdentifierReviewPanelState
     try {
       await ref.read(identifierCorrelationRepositoryProvider).reviewCorrelation(
             caseId: caseId,
-            correlationId: item.id as String,
+            correlationId: item.id,
             status: result['status']!,
             reason: result['reason']!,
           );
@@ -514,7 +526,9 @@ class _LiveIdentifierReviewPanelState
   }
 
   void _showMessage(String message) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
@@ -597,7 +611,7 @@ class _CorrelationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = item.status as String;
+    final status = item.status;
     final tone = status == 'accepted'
         ? StatusTone.success
         : status == 'rejected'
@@ -625,7 +639,7 @@ class _CorrelationCard extends StatelessWidget {
             children: [
               StatusPill(label: status.replaceAll('_', ' '), tone: tone),
               Text(
-                (item.relation as String).replaceAll('_', ' '),
+                item.relation.replaceAll('_', ' '),
                 style: const TextStyle(
                   color: AppColors.forest,
                   fontSize: 10,
@@ -643,7 +657,7 @@ class _CorrelationCard extends StatelessWidget {
           Text(to, style: const TextStyle(fontSize: 11, color: AppColors.ink)),
           const SizedBox(height: 9),
           Text(
-            item.evidenceSummary as String,
+            item.evidenceSummary,
             style: const TextStyle(
               color: AppColors.muted,
               fontSize: 11,
@@ -661,7 +675,7 @@ class _CorrelationCard extends StatelessWidget {
               ),
             ),
           ],
-          if ((item.reviewEvents as List).isNotEmpty) ...[
+          if (item.reviewEvents.isNotEmpty) ...[
             const SizedBox(height: 10),
             const Text(
               'Review history',
@@ -675,7 +689,7 @@ class _CorrelationCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  '${event.newStatus.toString().replaceAll('_', ' ')} · '
+                  '${event.newStatus.replaceAll('_', ' ')} · '
                   '${event.reason}',
                   style: const TextStyle(
                     color: AppColors.muted,
