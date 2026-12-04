@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_client_provider.dart';
 import '../../../core/network/api_config.dart';
+import '../../../core/network/api_client_provider.dart';
 import '../../../features/auth/presentation/auth_providers.dart';
 import '../../../features/cases/domain/land_case.dart';
 import '../../../features/cases/presentation/case_api_providers.dart';
 import '../../../features/parcels/domain/land_parcel.dart';
+import '../../../features/parcels/domain/identifier_correlation.dart';
 import '../../../features/parcels/presentation/identifier_correlation_providers.dart';
 import '../../../features/parcels/presentation/parcel_api_providers.dart';
 import '../../../theme/app_theme.dart';
@@ -272,8 +273,10 @@ class _LiveIdentifierReviewPanelState
                             ),
                           ),
                       ],
-                      onChanged: (value) =>
-                          setDialogState(() => fromId = value),
+                      onChanged: (value) => setDialogState(() {
+                        fromId = value;
+                        toId = null;
+                      }),
                       validator: (value) =>
                           value == null ? 'Select a source identifier.' : null,
                     ),
@@ -409,7 +412,7 @@ class _LiveIdentifierReviewPanelState
     }
   }
 
-  Future<void> _review(String caseId, dynamic item) async {
+  Future<void> _review(String caseId, IdentifierCorrelation item) async {
     final reason = TextEditingController();
     var status = 'needs_more_evidence';
     final result = await showDialog<Map<String, String>>(
@@ -446,6 +449,7 @@ class _LiveIdentifierReviewPanelState
                 const SizedBox(height: 12),
                 TextField(
                   controller: reason,
+                  onChanged: (_) => setDialogState(() {}),
                   minLines: 2,
                   maxLines: 4,
                   maxLength: 2000,
@@ -587,7 +591,7 @@ class _CorrelationCard extends StatelessWidget {
     required this.onReview,
   });
 
-  final dynamic item;
+  final IdentifierCorrelation item;
   final bool busy;
   final VoidCallback onReview;
 
@@ -667,7 +671,7 @@ class _CorrelationCard extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            for (final event in item.reviewEvents)
+            for (final IdentifierCorrelationReviewEvent event in item.reviewEvents)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
