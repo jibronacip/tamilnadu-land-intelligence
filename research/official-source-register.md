@@ -225,6 +225,33 @@ For every source:
   - Lists distinct custodians for pre-UDR FMB, Old Settlement Register, RSR, original Town Survey records, UDR records, A-Register, Chitta, village maps, FMB, TSLR and Natham records. Verify current custody locally.
 
 
+## Spatial data, cadastral mapping and GIS platforms
+
+- Tamil Nadu Geographical Information System (TNGIS): https://tngis.tn.gov.in/
+  - Official state GIS portal. Its FAQ describes administrative boundaries, transport, education, health and forest layers, WMS/WFS/API access, and an open-source PostgreSQL, QGIS and GeoServer architecture. Confirm each layer's owner, scale, update date, license, endpoint and access terms before use.
+- TNGIS data portal: https://tngis.tn.gov.in/data.html
+  - Lists spatial assets and includes a disclaimer that users should consult primary sources and account for maps/data being continuously maintained, corrected and updated. Capture the dataset version and access date.
+- TNGIS FAQ: https://tngis.tn.gov.in/faq.html
+  - Describes WMS/WFS/API use in web/mobile applications and QGIS/ArcGIS integration. The FAQ's general platform description is not a guarantee that a specific cadastral layer is openly downloadable or has a stable public API.
+- Tamil Nadu Directorate of e-Governance, TNGIS overview: https://deg.tn.gov.in/ddg3.html
+  - Describes state GIS integration and land-information use cases, including cadastral map integration. Check the current TNGIS portal and access policy for actual data.
+- Tamil Nadu IT Policy 2025-26, TNGIS section: https://it.tn.gov.in/sites/default/files/2025-08/it_e_pn_2025_26.pdf
+  - Describes more than 400 spatial layers and over 200 shared datasets, with approximately 27 commonly used layers available for download after registration. It also states geo-referenced cadastral boundaries are linked with Tamil Nilam for rural areas. These are programme-level statements; verify actual layer availability, locality coverage, metadata, license and current version.
+- Tamil Nadu State GIS Portal / Bharat Maps: https://stategisportal.nic.in/stategisportal/Home/State/33
+  - Describes a multi-layer base map using 1:50,000-scale reference data from Survey of India, ISRO, FSI, RGI and other sources. Useful for regional context, not a substitute for parcel-scale FMB or cadastral geometry.
+- Tamil Nadu Geo-Info mobile app, Department of Survey and Settlement: https://play.google.com/store/apps/details?id=org.tnega.tamil.nilam
+  - Official app description says users can view A-Register, FMB sketches and Patta details by map or survey/subdivision navigation. Use as a validation reference for citizen-facing map behavior, not as an API contract or permission to scrape.
+- Tamil Nadu Government Land Management System (TNGLMS / GLMS): https://tnglms.in/
+  - Commissionerate of Land Administration portal describes linking RoR, cadastral maps/FMB, registration deeds and encumbrances, building records, property tax and court cases. Treat described integrations and datasets as programme scope until the live service, data authority, update cadence and access permissions are verified.
+- Tamil Nadu e-Services Integrated Land Record (ILR): https://eservices.tn.gov.in/
+  - Tamil Nadu NIC announcement dated 4 March 2026 describes ILR as a digitized document combining textual Record of Rights, FMB/maps and Chitta. Check the actual service response, parcel coverage, record date and authenticity for each use.
+- Cuddalore District Administration, e-Services Land: https://cuddalore.nic.in/service/e-services-anytime-anywhere-land/
+  - Lists FMB sketch, TSLR, A-Register, Patta and verification services. District page confirms service discovery, not machine-readable spatial access.
+- Tamil Nadu State Land Use Research Board, TiNAI: https://tnslurb.tn.gov.in/tinai-new/
+  - Its disclaimer says the platform's spatial data is not at ground or cadastral scale and must not be used for site-specific decisions, legal claims, land ownership determination or regulatory enforcement. Preserve this distinction when using research/planning layers.
+- Tamil Nadu NIC, Additional Land Record Services launch, 4 March 2026: https://cdnbbsr.s3waas.gov.in/s3b5f1e8fb36cd7fbeb7988e8639ac79e9/uploads/2026/03/2026032722.pdf
+  - Announces ILR and Patta Transfer History. The announcement does not establish open APIs or unrestricted bulk data access.
+
 ## Tamil OCR, Unicode and document processing sources
 
 - Tesseract OCR documentation and trained-data comparison: https://tesseract-ocr.github.io/tessdoc/ and https://tesseract-ocr.github.io/tessdoc/Data-Files.html
