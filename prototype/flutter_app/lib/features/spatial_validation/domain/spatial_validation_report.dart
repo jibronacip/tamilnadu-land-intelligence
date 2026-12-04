@@ -122,7 +122,6 @@ class SpatialValidationReportDetail {
   factory SpatialValidationReportDetail.fromJson(Map<String, Object?> json) {
     final report = _map(json['report'], 'report');
     final counts = _map(report['counts'], 'report.counts');
-    final dataset = _map(report['dataset'], 'report.dataset');
     final features = _list(report['features'], 'report.features')
         .map((item) => SpatialValidationFeature.fromJson(_map(item, 'feature')))
         .toList(growable: false);
