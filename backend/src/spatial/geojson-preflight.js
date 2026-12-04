@@ -16,7 +16,14 @@ function validTimestamp(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/.exec(value);
   if (!match) return false;
 
-  const [, yearText, monthText, dayText, hourText, minuteText, secondText, , , offsetHourText, offsetMinuteText] = match;
+  const yearText = match[1];
+  const monthText = match[2];
+  const dayText = match[3];
+  const hourText = match[4];
+  const minuteText = match[5];
+  const secondText = match[6];
+  const offsetHourText = match[8];
+  const offsetMinuteText = match[9];
   const year = Number(yearText);
   const month = Number(monthText);
   const day = Number(dayText);
