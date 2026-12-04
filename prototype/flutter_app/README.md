@@ -74,6 +74,14 @@ See [Android and iOS engineering standards](../../architecture/mobile-engineerin
 
 A GitHub Actions workflow formats Dart source, then runs analysis, widget tests and platform builds: [Flutter mobile quality](../../.github/workflows/flutter-mobile.yml).
 
+## Authentication foundation
+
+The unconfigured Cognito client lives in `lib/features/auth/data/cognito_auth_service.dart`. It uses `flutter_appauth 13.1.0` for system-browser Authorization Code + PKCE and `flutter_secure_storage 11.2.0` for Android Keystore-backed and iOS Keychain-backed token storage.
+
+The client requests only the `openid` scope. It requests the API audience as a Cognito resource on the authorization endpoint, then exchanges the authorization code separately with the PKCE verifier and nonce. It stores access and refresh tokens only, refreshes near expiry and coalesces concurrent refresh attempts. The ID token is discarded. Login remains disabled until build-time Cognito settings and native callback registration are supplied.
+
+See [Mobile authentication setup](docs/authentication.md) and [ADR 0007](../../architecture/decisions/0007-identity-provider.md). No AWS resources or paid services are provisioned by this code.
+
 ## Document viewer foundation
 
 The viewer architecture and acceptance criteria are defined before adding a native PDF dependency:
