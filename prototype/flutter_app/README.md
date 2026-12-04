@@ -4,7 +4,7 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The domain now includes provenance-aware OCR contracts, bounded PDF and raster-image page renderers, and private page-derivative storage. No production OCR engine, backend, authentication, cloud upload, map provider or 3D renderer is connected.
+Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The domain now includes provenance-aware OCR contracts, bounded PDF and raster-image page renderers, and private page-derivative storage. No production OCR engine, backend, cloud upload, map provider or 3D renderer is connected. A provider-configurable Cognito OIDC client foundation now supports browser-based PKCE login and secure token storage, but remains disabled until a development user pool and native callback configuration are supplied.
 
 ## Screens included
 
