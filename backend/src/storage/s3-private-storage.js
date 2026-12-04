@@ -102,6 +102,48 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
       // Do not issue DeleteObject here, because versioned buckets would create a new marker.
     },
 
+    async listObjects({ prefix, continuationToken = null, maxKeys = 500 }) {
+      if (!["quarantine/", "derivatives/"].includes(prefix)) {
+        throw new Error("Unsupported private storage inventory prefix");
+      }
+      const safeLimit = Math.max(1, Math.min(Number(maxKeys) || 500, 1000));
+      let marker = {};
+      if (continuationToken) {
+        try {
+          marker = JSON.parse(continuationToken);
+        } catch {
+          throw new Error("Invalid private storage inventory cursor");
+        }
+      }
+      const listed = await client.send(new ListObjectVersionsCommand({
+        Bucket: bucket,
+        Prefix: prefix,
+        KeyMarker: marker.keyMarker,
+        VersionIdMarker: marker.versionIdMarker,
+        MaxKeys: safeLimit
+      }));
+      const byKey = new Map();
+      for (const entry of [...(listed.Versions ?? []), ...(listed.DeleteMarkers ?? [])]) {
+        if (!entry.Key || !entry.Key.startsWith(prefix)) continue;
+        const previous = byKey.get(entry.Key);
+        const modified = entry.LastModified ? new Date(entry.LastModified) : new Date(0);
+        if (!previous || modified > new Date(previous.lastModified)) {
+          byKey.set(entry.Key, {
+            key: entry.Key,
+            lastModified: modified.toISOString(),
+            byteSize: Number(entry.Size ?? 0)
+          });
+        }
+      }
+      const nextToken = listed.IsTruncated
+        ? JSON.stringify({
+            keyMarker: listed.NextKeyMarker ?? null,
+            versionIdMarker: listed.NextVersionIdMarker ?? null
+          })
+        : null;
+      return Object.freeze({ objects: [...byKey.values()], nextToken });
+    },
+
     async statObject(key) {
       validateKey(key);
       const result = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
