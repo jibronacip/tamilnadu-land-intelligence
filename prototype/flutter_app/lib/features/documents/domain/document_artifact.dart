@@ -140,8 +140,6 @@ class DocumentPage {
     this.intrinsicRotationDegrees = 0,
   })  : assert(artifactId != ''),
         assert(pageNumber > 0),
-        assert(width > 0),
-        assert(height > 0),
         assert(intrinsicRotationDegrees == 0 ||
             intrinsicRotationDegrees == 90 ||
             intrinsicRotationDegrees == 180 ||
