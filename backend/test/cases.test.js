@@ -98,3 +98,60 @@ test("case routes fail closed when OIDC is not configured", async () => {
   assert.equal(response.status, 503);
   assert.equal(response.body.error.code, "AUTHENTICATION_NOT_CONFIGURED");
 });
+
+
+test("case owner can request deletion and queues every document version", async () => {
+  const statements = [];
+  const client = {
+    async query(sql, values = []) {
+      statements.push({ sql, values });
+      if (sql.includes("SELECT c.owner_user_id")) {
+        return { rowCount: 1, rows: [{ owner_user_id: principal.userId, status: "active", role: "owner" }] };
+      }
+      if (sql.includes("SELECT id, status FROM app.case_deletion_jobs")) return { rowCount: 0, rows: [] };
+      if (sql.includes("INSERT INTO app.case_deletion_jobs")) {
+        return { rowCount: 1, rows: [{ id: "case-delete-job", status: "pending" }] };
+      }
+      return { rowCount: 1, rows: [] };
+    },
+    release() {}
+  };
+  const app = createApp({
+    config, pool: { connect: async () => client }, logger,
+    storage: { deleteObject: async () => {} }, authenticate
+  });
+  const response = await request(app).delete("/api/v1/cases/6b8c18c0-7b9e-4c1b-8f14-9d67a4d8a8a1");
+  assert.equal(response.status, 202);
+  assert.equal(response.body.data.deletionJobId, "case-delete-job");
+  assert.equal(statements.some((entry) => entry.sql.includes("status = 'deletion_pending'")), true);
+  assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.document_deletion_jobs")), true);
+  assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.case_deletion_jobs")), true);
+});
+
+test("case viewer cannot request case deletion", async () => {
+  const statements = [];
+  const client = {
+    async query(sql) {
+      statements.push(sql);
+      if (sql.includes("SELECT c.owner_user_id")) {
+        return { rowCount: 1, rows: [{ owner_user_id: principal.userId, status: "active", role: "viewer" }] };
+      }
+      return { rowCount: 0, rows: [] };
+    },
+    release() {}
+  };
+  const app = createApp({
+    config, pool: { connect: async () => client }, logger,
+    storage: { deleteObject: async () => {} }, authenticate
+  });
+  const response = await request(app).delete("/api/v1/cases/6b8c18c0-7b9e-4c1b-8f14-9d67a4d8a8a1");
+  assert.equal(response.status, 403);
+  assert.equal(statements.some((sql) => sql.includes("INSERT INTO app.case_deletion_jobs")), false);
+});
+
+test("case deletion fails closed when private storage is unavailable", async () => {
+  const app = appWith({ connect: async () => { throw new Error("Database should not be reached"); } });
+  const response = await request(app).delete("/api/v1/cases/6b8c18c0-7b9e-4c1b-8f14-9d67a4d8a8a1");
+  assert.equal(response.status, 503);
+  assert.equal(response.body.error.code, "DOCUMENT_STORAGE_UNAVAILABLE");
+});
