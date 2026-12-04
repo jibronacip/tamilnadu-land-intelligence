@@ -57,7 +57,7 @@ class CognitoAuthService {
         _config.clientId,
         _config.redirectUri,
         issuer: _config.issuer,
-        scopes: const ['openid', 'profile', 'email'],
+        scopes: const ['openid'],
         additionalParameters: {'resource': _config.apiAudience},
       ),
     );
@@ -78,7 +78,7 @@ class CognitoAuthService {
         authorizationCode: authorizationCode,
         codeVerifier: codeVerifier,
         nonce: authorization.nonce,
-        scopes: const ['openid', 'profile', 'email'],
+        scopes: const ['openid'],
       ),
     );
 
@@ -137,7 +137,7 @@ class CognitoAuthService {
         _config.redirectUri,
         issuer: _config.issuer,
         refreshToken: refreshToken,
-        scopes: const ['openid', 'profile', 'email'],
+        scopes: const ['openid'],
       ),
     );
 
