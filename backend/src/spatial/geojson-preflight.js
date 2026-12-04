@@ -74,7 +74,7 @@ function validateGeometry(geometry, path, issues) {
   issues.push(issue("UNSUPPORTED_GEOMETRY", `${path}.type`, "Only Polygon and MultiPolygon are accepted for parcel-boundary candidates."));
 }
 
-export function preflightGeoJsonImport({ featureCollection, manifest }) {
+export function preflightGeoJsonImport({ featureCollection, manifest, sourceSha256 }) {
   const issues = [];
 
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
@@ -93,6 +93,12 @@ export function preflightGeoJsonImport({ featureCollection, manifest }) {
     }
     if (!validTimestamp(manifest.accessedAt)) {
       issues.push(issue("INVALID_ACCESS_TIMESTAMP", "manifest.accessedAt", "An ISO timestamp is required."));
+    }
+    if (typeof manifest.sourceSha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(manifest.sourceSha256)) {
+      issues.push(issue("SOURCE_CHECKSUM_REQUIRED", "manifest.sourceSha256", "A lowercase SHA-256 checksum of the exact source file bytes is required."));
+    } else if (sourceSha256 !== manifest.sourceSha256) {
+      issues.push(issue("SOURCE_CHECKSUM_MISMATCH", "manifest.sourceSha256", "The source file bytes do not match the manifest checksum."));
     }
     if (manifest.sourceCrs !== "OGC:CRS84") {
       issues.push(issue("UNSUPPORTED_SOURCE_CRS", "manifest.sourceCrs", "Preflight accepts RFC 7946 longitude/latitude GeoJSON only. Transform other CRSs in a separately documented process."));
