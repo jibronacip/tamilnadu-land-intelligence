@@ -51,7 +51,9 @@ class CasesPage extends ConsumerWidget {
 
     final cases = ref.watch(casesProvider);
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(casesProvider.future),
+      onRefresh: () async {
+        await ref.refresh(casesProvider.future);
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
