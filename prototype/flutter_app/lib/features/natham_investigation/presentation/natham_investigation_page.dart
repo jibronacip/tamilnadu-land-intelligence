@@ -248,6 +248,8 @@ class _NathamInvestigationDialogState
   }
 
   Future<void> _preview() async {
+    FocusScope.of(context).unfocus();
+    final input = _buildInput();
     setState(() {
       _isPreviewing = true;
       _error = null;
@@ -256,7 +258,7 @@ class _NathamInvestigationDialogState
     try {
       final result = await ref
           .read(nathamInvestigationRepositoryProvider)
-          .preview(caseId: widget.caseId, input: _buildInput());
+          .preview(caseId: widget.caseId, input: input);
       if (mounted) setState(() => _preview = result);
     } catch (_) {
       if (mounted) setState(() => _error = AppLocalizations.of(context).previewFailed);
@@ -302,7 +304,9 @@ class _NathamInvestigationDialogState
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
-          child: Column(
+          child: AbsorbPointer(
+            absorbing: _isPreviewing || _isSaving,
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -469,6 +473,7 @@ class _NathamInvestigationDialogState
                   ),
               ],
             ],
+            ),
           ),
         ),
       ),
