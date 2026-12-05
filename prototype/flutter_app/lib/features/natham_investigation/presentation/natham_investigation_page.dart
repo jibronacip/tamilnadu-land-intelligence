@@ -299,8 +299,8 @@ class _NathamInvestigationDialogState
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(l10n.newNathamInvestigation),
-      content: SizedBox(
-        width: 560,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
