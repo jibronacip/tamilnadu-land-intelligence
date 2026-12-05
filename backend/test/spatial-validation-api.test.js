@@ -165,3 +165,29 @@ test("review payload preserves survey identifiers containing slashes", async () 
   assert.equal(response.status, 201);
   assert.equal(response.body.data.featureId, "142/3A");
 });
+
+test("report registration rejects geometry or unknown fields instead of storing them", async () => {
+  const response = await request(appWith({
+    connect: async () => { throw new Error("must not connect"); }
+  }))
+    .post(`/api/v1/cases/${caseId}/spatial-validation-reports`)
+    .send({
+      ...report,
+      features: [
+        ...report.features,
+        {
+          featureId: "unsafe",
+          status: "invalid",
+          geometryType: "ST_Polygon",
+          srid: 4326,
+          isEmpty: false,
+          reason: "Geometry should not be stored",
+          reviewState: "pending_review",
+          geometry: { type: "Polygon", coordinates: [] }
+        }
+      ],
+      counts: { totalFeatures: 4, valid: 1, invalid: 3, preflightIssues: 0 }
+    });
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error.code, "VALIDATION_ERROR");
+});
