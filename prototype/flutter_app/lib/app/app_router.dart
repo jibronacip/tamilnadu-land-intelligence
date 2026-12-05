@@ -57,6 +57,19 @@ final appRouter = GoRouter(
       ],
     ),
     GoRoute(
+      path: '/cases/:caseId/natham/:investigationId',
+      builder: (context, state) => NathamInvestigationDetailPage(
+        caseId: state.pathParameters['caseId']!,
+        investigationId: state.pathParameters['investigationId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/cases/:caseId/natham',
+      builder: (context, state) => NathamInvestigationPage(
+        caseId: state.pathParameters['caseId']!,
+      ),
+    ),
+    GoRoute(
       path: '/document/:documentId',
       builder: (context, state) => DocumentViewerPage(
         documentId: state.pathParameters['documentId']!,
