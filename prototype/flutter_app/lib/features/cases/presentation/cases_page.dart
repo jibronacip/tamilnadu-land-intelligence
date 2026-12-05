@@ -109,9 +109,9 @@ class CasesPage extends ConsumerWidget {
                   for (final item in items)
                     _CaseCard(
                       item: item,
-                      onTap: () => context.push(
-                        '/cases/${item.id}/natham',
-                      ),
+                      onTap: item.status == 'active'
+                          ? () => context.push('/cases/${item.id}/natham')
+                          : null,
                     ),
                 ],
               );
