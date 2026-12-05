@@ -4,7 +4,7 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The domain now includes provenance-aware OCR contracts, bounded PDF and raster-image page renderers, and private page-derivative storage. No production OCR engine, backend, cloud upload, map provider or 3D renderer is connected. A provider-configurable Cognito OIDC client foundation now supports browser-based PKCE login and secure token storage, but remains disabled until a development user pool and native callback configuration are supplied.
+Mobile prototype with synthetic workspace data, native local document import and PDF/image viewing. The evidence workspace now lists case-scoped spatial validation reports, imports geometry-free CLI JSON reports and records reviewer decisions through the backend API when authentication and API configuration are supplied. The domain now includes provenance-aware OCR contracts, bounded PDF and raster-image page renderers, and private page-derivative storage. No production OCR engine, backend, cloud upload, map provider or 3D renderer is connected. A provider-configurable Cognito OIDC client foundation now supports browser-based PKCE login and secure token storage, but remains disabled until a development user pool and native callback configuration are supplied.
 
 ## Screens included
 
@@ -48,14 +48,14 @@ Do not commit generated signing files, local provisioning profiles or machine-sp
 
 ## Important notes
 
-- The sample case, survey reference, patta reference, dates and extents are invented demonstration values. Imported files remain local to the app sandbox and are not uploaded to a server.
+- The sample case, survey reference, patta reference, dates and extents are invented demonstration values. Property documents remain local to the app sandbox. Spatial validation JSON reports are sent to the configured case API only after an owner/editor explicitly registers them.
 - The locator graphic is decorative. It is not a map, survey plan or parcel boundary.
 - The discrepancy content is illustrative. It is not a legal or title assessment.
 - Imported files are copied to app-private application-support storage. The import flow checks the file signature, enforces a 50 MB limit and records a SHA-256 digest. This is local integrity metadata, not authenticity verification.
 - Original bytes are kept separate from previews and OCR derivatives. OCR result contracts preserve exact text, engine provenance and source-page polygons. A render planner caps output to 4096 pixels per edge, 8 million pixels and 32 MB of raw RGBA working memory. The PDF and JPEG/PNG/WebP page-render pipelines create bounded PNG derivatives with source provenance and SHA-256 integrity checks. Raster decoding uses EXIF-corrected dimensions and a canonical orientation-aware coordinate frame. A pluggable multi-engine OCR benchmark runner now feeds the same rendered page to candidate adapters and records per-engine timing and validation outcomes. No production OCR engine is selected or connected by default. OCR result persistence, source-field overlays, cloud upload and government submission are not implemented yet.
 - The current environment did not have the Flutter/Dart SDK available for local execution. GitHub Actions is configured to run `dart format`, `flutter analyze`, `flutter test` and Android/iOS builds. Device-level Tamil font and accessibility validation remains outstanding.
 
-## Next implementation slices
+## Spatial validation report import and review\n\nThe Evidence screen accepts a JSON report created with the backend CLI `npm run spatial:validate -- --manifest <manifest.json> --geojson <data.geojson> --report <report.json>`. Choose the report in the spatial validation panel, inspect its dataset ID, outcome, feature counts and source checksum, then register it to the selected case. The app enforces a 900 KB file limit and an allow-list of report fields. Unknown fields, including geometry, are rejected before transmission. The API also uses strict schemas to reject geometry and unknown fields. Only case owners and editors can register reports. Reviewers, editors and owners can record decisions on invalid features.\n\nRegistration stores the submitted report and claimed source checksum. It does not upload or verify the original GeoJSON, independently recompute its checksum, rerun PostGIS, or certify source authority, parcel identity, positional accuracy, title or legal boundaries. Use synthetic data until source access and commercial/storage/display permissions are documented.\n\n## Next implementation slices
 
 1. Split the shared workspace components into focused component files.
 2. Add API-backed repositories, secure persistence and explicit offline behaviour.
