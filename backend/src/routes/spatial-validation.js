@@ -12,7 +12,7 @@ const featureSchema = z.object({
   isEmpty: z.boolean().nullable(),
   reason: z.string().max(500).nullable(),
   reviewState: z.enum(["pending_review", "not_required"])
-}).passthrough();
+}).strict();
 
 const reportSchema = z.object({
   schemaVersion: z.string().min(1).max(20),
@@ -27,7 +27,7 @@ const reportSchema = z.object({
     accessedAt: z.string().max(80).nullable(),
     sourceCrs: z.string().max(80).nullable(),
     approvalReference: z.string().max(500).nullable()
-  }).passthrough(),
+  }).strict(),
   outcome: z.enum(["valid", "review_required", "blocked"]),
   stage: z.enum(["preflight", "topology"]),
   counts: z.object({
@@ -40,10 +40,10 @@ const reportSchema = z.object({
     code: z.string().max(100),
     path: z.string().max(300),
     message: z.string().max(300)
-  }).passthrough()).max(100),
+  }).strict()).max(100),
   features: z.array(featureSchema).max(1000),
   limitations: z.array(z.string().max(500)).max(20)
-}).passthrough().superRefine((report, context) => {
+}).strict().superRefine((report, context) => {
   const ids = new Set();
   for (const [index, feature] of report.features.entries()) {
     if (ids.has(feature.featureId)) {
