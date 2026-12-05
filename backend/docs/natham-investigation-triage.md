@@ -21,7 +21,12 @@ The request captures:
 - Records reported as available.
 - The issue being investigated and evidence states such as online no-result,
   missing holder, reported patta, possible public-use reference, conditional
-  order, official correlation, G.O.Ms.No.221 citation and litigation.
+  order, official correlation, G.O.Ms.No.221 citation, the reported 2024
+  G.O.(Ms.)No.105 amendment and litigation.
+- For a cited Natham nomenclature order, the reported Chennai applicability
+  category: outside Chennai, old-Chennai exclusion area, post-2018-added
+  Chennai Revenue District area, or unknown. The caller's category is not
+  treated as verified.
 
 Raw classification text and identifier values are preserved. Do not normalize
 or translate the source text before sending it. Use `classificationEntries`
@@ -47,12 +52,19 @@ The status is an evidence-routing state. It is not a title score or a finding
 that a parcel is legally safe or unsafe. Reported patta, tax-receipt, official
 correlation and official GO evidence are also inferred from the supplied
 `recordsAvailable` inventory to reduce inconsistent flag combinations.
+The response keeps `classificationRuleApplication` disabled until the
+authenticated 2023 order, the 2024 amendment and exact locality applicability
+are verified.
 
 ## Guardrails
 
 The rules are grounded in the Natham investigation research module. They do not
-apply a classification table from G.O.Ms.No.221. The authenticated official
-order is still required before implementing its operative table.
+apply a classification table from G.O.Ms.No.221. A reproduced copy of
+G.O.Ms.No.221 dated 4 May 2023 was found on the Tamil Nadu Revenue Officers'
+Association website, not on a government domain. A 2024 copy of
+G.O.(Ms.)No.105 dated 13 March 2024 was found on Scribd, not on a government
+domain. The authenticated copies and Annexure I are still required before
+implementing the operative table or territorial scope.
 
 The triage logic:
 
@@ -79,6 +91,10 @@ record system, date and issue.
 - It does not select a specific officer or statutory appeal forum. It asks the
   product/user to identify the original record custodian and competent
   authority from the parcel's jurisdiction and the source order.
+- The reproduced G.O.(Ms.)No.105 text appears to replace the blanket "except
+  Chennai City" wording in G.O.Ms.No.221 with an exclusion for the old Chennai
+  District before 4 January 2018, identified as 10 taluks and 55 villages in
+  Annexure I. The list has not been authenticated or encoded.
 - The rule set is an initial deterministic implementation of the eight
   Natham acceptance scenarios. It needs review against more synthetic cases
   before any wider legal-administrative use.
