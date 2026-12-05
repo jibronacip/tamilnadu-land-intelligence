@@ -64,5 +64,9 @@ jobs:
         run: npm run db:migrate
       - name: Run backend tests
         run: npm test
+      - name: Verify local PostgreSQL backup and restore
+        run: npm run backup:drill
+        env:
+          LOCAL_BACKUP_DRILL_CONFIRM: synthetic-schema-only
       - name: Check JavaScript syntax
         run: npm run check
