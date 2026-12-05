@@ -247,8 +247,8 @@ class SpatialValidationReportImport {
     }
     final generatedAt = report['generatedAt'];
     if (generatedAt is! String ||
-        !RegExp(r'(Z|[+-]\\d{2}:\\d{2})
-      throw const FormatException('The report generation date is invalid.');
+        !RegExp(r'(Z|[+-][0-9]{2}:[0-9]{2})$').hasMatch(generatedAt) ||
+        DateTime.tryParse(generatedAt) == null) {
     }
     final dataset = _strictMap(report['dataset'], 'dataset', {
       'datasetId',
@@ -263,7 +263,7 @@ class SpatialValidationReportImport {
     final datasetId = dataset['datasetId'];
     final sourceSha256 = dataset['sourceSha256'];
     if (datasetId is! String ||
-        !RegExp(r'^[a-z0-9][a-z0-9._-]{2,79}
+        !RegExp(r'^[a-z0-9][a-z0-9._-]{2,79}$').hasMatch(datasetId)) {
       throw const FormatException('The dataset identifier is invalid.');
     }
     if (sourceSha256 is! String ||
