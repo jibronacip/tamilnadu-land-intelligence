@@ -129,7 +129,7 @@ The initial spatial ingestion proof of concept is deliberately limited to synthe
 - Spatial report registration is available at `POST /api/v1/cases/:caseId/spatial-validation-reports`; listing and detail are available at `GET /api/v1/cases/:caseId/spatial-validation-reports` and `GET /api/v1/cases/:caseId/spatial-validation-reports/:reportId`. Owners and editors can register reports. Migration 0013 adds database triggers that reject direct updates and deletes of spatial report snapshots and review events. Parent-driven case-deletion cascades remain allowed. Review events are scoped to a case, report ID, exact source checksum and feature ID. A new source checksum creates a separate report version. The registration endpoint validates report structure and the claimed checksum format, but does not receive the original GeoJSON, independently verify its bytes or rerun PostGIS. Review reasons must not contain personal identity numbers, credentials or private document text.
 - See [Spatial Data Access Assessment](../research/spatial-data-access-assessment.md) and [ADR 0009: Spatial Data and Parcel Geometry](../architecture/decisions/0009-spatial-data-and-parcel-geometry.md).
 
-Run the backend tests with `npm test` and syntax checks with `npm run check`.
+Run the backend tests with `npm test` and syntax checks with `npm run check`. Run the disposable local PostgreSQL backup/restore drill with `LOCAL_BACKUP_DRILL_CONFIRM=synthetic-schema-only npm run backup:drill`. It creates and drops temporary databases and requires local PostgreSQL client tools. See [Backup, Restore and Retention Policy](docs/backup-restore-retention.md) for scope and limitations.
 
 ## Data model
 
