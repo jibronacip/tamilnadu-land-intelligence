@@ -4,6 +4,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 const MAX_BYTES = 50 * 1024 * 1024;
+const MAX_UPLOAD_DURATION_MS = 15 * 60 * 1000;
 const reservationSchema = z.object({
   originalFilename: z.string().trim().min(1).max(180),
   declaredMediaType: z.enum(["application/pdf", "image/jpeg", "image/png"]),
@@ -253,7 +254,9 @@ export function createDocumentRouter({ pool, storage }) {
         return;
       }
       await client.query(
-        "UPDATE app.document_upload_sessions SET status = 'uploading' WHERE id = $1",
+        "UPDATE app.document_upload_sessions
+         SET status = 'uploading', upload_started_at = now()
+         WHERE id = $1",
         [uploadId.data]
       );
       await client.query("COMMIT");
@@ -266,6 +269,9 @@ export function createDocumentRouter({ pool, storage }) {
     client.release();
     client = null;
 
+    const uploadTimeout = setTimeout(() => {
+      request.destroy(Object.assign(new Error("Upload exceeded the maximum transfer duration"), { code: "UPLOAD_TIMEOUT" }));
+    }, MAX_UPLOAD_DURATION_MS);
     const verifier = createVerifier({
       expectedBytes: Number(session.expected_byte_size),
       declaredMediaType: session.declared_media_type
@@ -328,7 +334,8 @@ export function createDocumentRouter({ pool, storage }) {
       );
       await client.query(
         `UPDATE app.document_upload_sessions
-         SET status = 'received', document_id = $1, document_version_id = $2, uploaded_at = now()
+         SET status = 'received', upload_started_at = NULL,
+             document_id = $1, document_version_id = $2, uploaded_at = now()
          WHERE id = $3`,
         [document.rows[0].id, version.rows[0].id, uploadId.data]
       );
@@ -352,7 +359,7 @@ export function createDocumentRouter({ pool, storage }) {
       if (client) await client.query("ROLLBACK").catch(() => {});
       await storage.deleteObject(session.private_storage_key).catch(() => {});
       await pool.query(
-        "UPDATE app.document_upload_sessions SET status = 'failed' WHERE id = $1 AND status = 'uploading'",
+        "UPDATE app.document_upload_sessions SET status = 'failed', upload_started_at = NULL WHERE id = $1 AND status = 'uploading'",
         [uploadId.data]
       ).catch(() => {});
       if (error.code === "UPLOAD_SIZE_MISMATCH" || error.code === "FILE_SIGNATURE_MISMATCH") {
@@ -361,6 +368,7 @@ export function createDocumentRouter({ pool, storage }) {
       }
       next(error);
     } finally {
+      clearTimeout(uploadTimeout);
       client?.release();
     }
   });
