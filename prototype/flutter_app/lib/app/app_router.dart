@@ -25,6 +25,14 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: '/cases',
+              builder: (context, state) => const CasesPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
               path: '/documents',
               builder: (context, state) => const DocumentsPage(),
             ),
