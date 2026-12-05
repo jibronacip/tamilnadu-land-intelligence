@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../cases/presentation/case_api_providers.dart';
-import '../data/api_natham_investigation_repository.dart';
 import '../domain/natham_investigation.dart';
 import 'natham_investigation_providers.dart';
 
