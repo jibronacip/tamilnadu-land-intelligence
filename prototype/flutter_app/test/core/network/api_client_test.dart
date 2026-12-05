@@ -148,6 +148,30 @@ void main() {
     expect(transport.requests, hasLength(2));
   });
 
+  test('sends a PATCH request with its JSON body and bearer token', () async {
+    final transport = FakeApiTransport([
+      response(200, body: '{"data":{"revision":2}}'),
+    ]);
+    final client = ApiClient(
+      config: config,
+      readAccessToken: () async => 'access-token',
+      transport: transport,
+    );
+
+    final result = await client.patchJson(
+      'cases/case-1/natham-investigation/investigation-1',
+      body: {'expectedVersion': 1},
+    );
+
+    expect(result, {'data': {'revision': 2}});
+    expect(transport.requests.single.method, 'PATCH');
+    expect(transport.requests.single.body, '{"expectedVersion":1}');
+    expect(
+      transport.requests.single.headers[HttpHeaders.authorizationHeader],
+      'Bearer access-token',
+    );
+  });
+
   test('does not retry a POST request', () async {
     final transport = FakeApiTransport([
       response(503),
