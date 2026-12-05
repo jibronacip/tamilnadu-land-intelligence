@@ -9,6 +9,11 @@ abstract interface class SpatialValidationRepository {
     required String reportId,
   });
 
+  Future<void> registerReport({
+    required String caseId,
+    required SpatialValidationReportImport report,
+  });
+
   Future<void> submitReview({
     required String caseId,
     required String reportId,
@@ -56,6 +61,18 @@ class ApiSpatialValidationRepository implements SpatialValidationRepository {
       'cases/$caseId/spatial-validation-reports/$reportId',
     ));
     return SpatialValidationReportDetail.fromJson(_asMap(envelope['data']));
+  }
+
+  @override
+  Future<void> registerReport({
+    required String caseId,
+    required SpatialValidationReportImport report,
+  }) async {
+    _validateUuid(caseId, 'caseId');
+    await _api.postJson(
+      'cases/$caseId/spatial-validation-reports',
+      body: report.payload,
+    );
   }
 
   @override
