@@ -184,7 +184,7 @@ class _CaseCard extends StatelessWidget {
   const _CaseCard({required this.item, required this.onTap});
 
   final LandCase item;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
