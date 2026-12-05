@@ -163,8 +163,7 @@ class CasesPage extends ConsumerWidget {
     try {
       await ref.read(caseRepositoryProvider).createCase(
             title: title,
-            preferredLanguage:
-                Localizations.localeOf(context).languageCode == 'ta' ? 'ta' : 'en',
+            preferredLanguage: preferredLanguage,
           );
       ref.invalidate(casesProvider);
       if (context.mounted) {
