@@ -215,15 +215,15 @@ class _NathamInvestigationDialogState
     final page = int.tryParse(_sourcePage.text.trim());
     final classificationEntries = <Map<String, Object?>>[];
     if (rawClassification.isNotEmpty) {
-      classificationEntries.add({
+      final entry = <String, Object?>{
         'rawText': rawClassification,
         'documentType': _documentType,
-        if (year != null) 'recordYear': year,
-        if (_sourceColumn.text.trim().isNotEmpty)
-          'columnOrRemark': _sourceColumn.text.trim(),
-        if (page != null) 'sourcePage': page,
+        'recordYear': year,
+        'columnOrRemark': _sourceColumn.text.trim(),
+        'sourcePage': page,
         'sourceState': 'unknown',
-      });
+      }..removeWhere((key, value) => value == null || value == '');
+      classificationEntries.add(entry);
     }
 
     return {
@@ -263,7 +263,7 @@ class _NathamInvestigationDialogState
     };
   }
 
-  Future<void> _preview() async {
+  Future<void> _runPreview() async {
     FocusScope.of(context).unfocus();
     final input = _buildInput();
     setState(() {
@@ -277,9 +277,13 @@ class _NathamInvestigationDialogState
           .preview(caseId: widget.caseId, input: input);
       if (mounted) setState(() => _preview = result);
     } catch (_) {
-      if (mounted) setState(() => _error = AppLocalizations.of(context).previewFailed);
+      if (mounted) {
+        setState(() => _error = AppLocalizations.of(context).previewFailed);
+      }
     } finally {
-      if (mounted) setState(() => _isPreviewing = false);
+      if (mounted) {
+        setState(() => _isPreviewing = false);
+      }
     }
   }
 
@@ -297,9 +301,13 @@ class _NathamInvestigationDialogState
           );
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
-      if (mounted) setState(() => _error = AppLocalizations.of(context).saveFailed);
+      if (mounted) {
+        setState(() => _error = AppLocalizations.of(context).saveFailed);
+      }
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -499,7 +507,7 @@ class _NathamInvestigationDialogState
           child: Text(l10n.cancel),
         ),
         OutlinedButton.icon(
-          onPressed: _isPreviewing || _isSaving ? null : _preview,
+          onPressed: _isPreviewing || _isSaving ? null : _runPreview,
           icon: _isPreviewing
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.preview_outlined),
