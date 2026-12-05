@@ -283,13 +283,17 @@ class _SpatialValidationReviewPanelState
           ),
         ],
       );
-      if (file == null || !mounted) return;
+      if (file == null || !mounted) {
+        return;
+      }
       final bytes = await file.readAsBytes();
       if (bytes.length > 900 * 1024) {
         throw const FormatException('The report exceeds the 900 KB import limit.');
       }
       final report = SpatialValidationReportImport.parseJson(utf8.decode(bytes));
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _pendingImport = report;
         _pendingFileName = file.name;
