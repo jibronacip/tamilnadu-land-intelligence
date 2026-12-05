@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class SpatialValidationReportSummary {
   const SpatialValidationReportSummary({
     required this.id,
@@ -193,4 +195,236 @@ DateTime _date(Map<String, Object?> json, String key) {
     throw FormatException('The API spatial response has no valid $key date.');
   }
   return parsed;
+}
+
+class SpatialValidationReportImport {
+  const SpatialValidationReportImport({
+    required this.payload,
+    required this.datasetId,
+    required this.sourceSha256,
+    required this.sourceTitle,
+    required this.sourceAuthority,
+    required this.outcome,
+    required this.stage,
+    required this.totalFeatures,
+    required this.validFeatures,
+    required this.invalidFeatures,
+    required this.preflightIssueCount,
+  });
+
+  final Map<String, Object?> payload;
+  final String datasetId;
+  final String sourceSha256;
+  final String? sourceTitle;
+  final String? sourceAuthority;
+  final String outcome;
+  final String stage;
+  final int totalFeatures;
+  final int validFeatures;
+  final int invalidFeatures;
+  final int preflightIssueCount;
+
+  static SpatialValidationReportImport parseJson(String source) {
+    final decoded = jsonDecode(source);
+    final report = _strictMap(decoded, 'report', {
+      'schemaVersion',
+      'reportType',
+      'generatedAt',
+      'dataset',
+      'outcome',
+      'stage',
+      'counts',
+      'preflightIssues',
+      'features',
+      'limitations',
+    });
+    if (report['reportType'] != 'spatial-geometry-validation') {
+      throw const FormatException('This is not a spatial validation report.');
+    }
+    final version = report['schemaVersion'];
+    if (version is! String || version.isEmpty || version.length > 20) {
+      throw const FormatException('The report schema version is invalid.');
+    }
+    final generatedAt = report['generatedAt'];
+    if (generatedAt is! String || DateTime.tryParse(generatedAt) == null) {
+      throw const FormatException('The report generation date is invalid.');
+    }
+    final dataset = _strictMap(report['dataset'], 'dataset', {
+      'datasetId',
+      'sourceType',
+      'sourceTitle',
+      'sourceAuthority',
+      'accessedAt',
+      'sourceCrs',
+      'sourceSha256',
+      'approvalReference',
+    });
+    final datasetId = dataset['datasetId'];
+    final sourceSha256 = dataset['sourceSha256'];
+    if (datasetId is! String ||
+        datasetId.trim().length < 3 ||
+        datasetId.length > 80) {
+      throw const FormatException('The dataset identifier is invalid.');
+    }
+    if (sourceSha256 is! String ||
+        !RegExp(r'^[a-f0-9]{64}$').hasMatch(sourceSha256)) {
+      throw const FormatException('The source SHA-256 checksum is invalid.');
+    }
+    for (final key in [
+      'sourceType',
+      'sourceTitle',
+      'sourceAuthority',
+      'accessedAt',
+      'sourceCrs',
+      'approvalReference',
+    ]) {
+      final value = dataset[key];
+      if (value != null && value is! String) {
+        throw FormatException('The dataset field $key is invalid.');
+      }
+    }
+    if ((dataset['sourceTitle'] as String?)?.length case final length?
+        when length > 300) {
+      throw const FormatException('The source title is too long.');
+    }
+    if ((dataset['sourceAuthority'] as String?)?.length case final length?
+        when length > 300) {
+      throw const FormatException('The source authority is too long.');
+    }
+    final counts = _strictMap(report['counts'], 'counts', {
+      'totalFeatures',
+      'valid',
+      'invalid',
+      'preflightIssues',
+    });
+    int count(String key, int maximum) {
+      final value = counts[key];
+      if (value is! int || value < 0 || value > maximum) {
+        throw FormatException('The report count $key is invalid.');
+      }
+      return value;
+    }
+    final total = count('totalFeatures', 1000);
+    final valid = count('valid', 1000);
+    final invalid = count('invalid', 1000);
+    final issueCount = count('preflightIssues', 100);
+    final rawFeatures = report['features'];
+    final rawIssues = report['preflightIssues'];
+    final rawLimitations = report['limitations'];
+    if (rawFeatures is! List ||
+        rawFeatures.length > 1000 ||
+        rawIssues is! List ||
+        rawIssues.length > 100 ||
+        rawLimitations is! List ||
+        rawLimitations.length > 20) {
+      throw const FormatException('The report contains too many findings.');
+    }
+    final seenIds = <String>{};
+    var actualValid = 0;
+    var actualInvalid = 0;
+    for (final raw in rawFeatures) {
+      final feature = _strictMap(raw, 'feature', {
+        'featureId',
+        'status',
+        'geometryType',
+        'srid',
+        'isEmpty',
+        'reason',
+        'reviewState',
+      });
+      final id = feature['featureId'];
+      final status = feature['status'];
+      if (id is! String ||
+          id.trim().isEmpty ||
+          id.length > 160 ||
+          !seenIds.add(id)) {
+        throw const FormatException('A feature identifier is invalid or duplicated.');
+      }
+      if (status != 'valid' && status != 'invalid') {
+        throw const FormatException('A feature validation status is invalid.');
+      }
+      if (feature['reviewState'] !=
+          (status == 'invalid' ? 'pending_review' : 'not_required')) {
+        throw const FormatException('A feature review state is inconsistent.');
+      }
+      final geometryType = feature['geometryType'];
+      final srid = feature['srid'];
+      final isEmpty = feature['isEmpty'];
+      final reason = feature['reason'];
+      if ((geometryType != null &&
+              (geometryType is! String || geometryType.length > 40)) ||
+          (srid != null && (srid is! int || srid < 1)) ||
+          (isEmpty != null && isEmpty is! bool) ||
+          (reason != null && (reason is! String || reason.length > 500))) {
+        throw const FormatException('A feature validation field is invalid.');
+      }
+      if (status == 'valid') {
+        actualValid++;
+      } else {
+        actualInvalid++;
+      }
+    }
+    for (final raw in rawIssues) {
+      final issue = _strictMap(raw, 'preflight issue', {
+        'code',
+        'path',
+        'message',
+      });
+      for (final key in ['code', 'path', 'message']) {
+        final value = issue[key];
+        final maximum = key == 'code' ? 100 : key == 'path' ? 300 : 300;
+        if (value is! String || value.length > maximum) {
+          throw FormatException('A preflight issue field $key is invalid.');
+        }
+      }
+    }
+    if (rawLimitations.any((value) => value is! String || value.length > 500)) {
+      throw const FormatException('A report limitation is invalid.');
+    }
+    if (total != rawFeatures.length ||
+        valid != actualValid ||
+        invalid != actualInvalid ||
+        issueCount != rawIssues.length) {
+      throw const FormatException('Report counts do not match its findings.');
+    }
+    final stage = report['stage'];
+    final outcome = report['outcome'];
+    if ((stage != 'preflight' && stage != 'topology') ||
+        (outcome != 'blocked' &&
+            outcome != 'review_required' &&
+            outcome != 'valid') ||
+        (stage == 'preflight' &&
+            (outcome != 'blocked' || total != 0)) ||
+        (stage == 'topology' &&
+            outcome != (invalid > 0 ? 'review_required' : 'valid'))) {
+      throw const FormatException('The report stage and outcome are inconsistent.');
+    }
+    return SpatialValidationReportImport(
+      payload: report,
+      datasetId: datasetId,
+      sourceSha256: sourceSha256,
+      sourceTitle: dataset['sourceTitle'] as String?,
+      sourceAuthority: dataset['sourceAuthority'] as String?,
+      outcome: outcome as String,
+      stage: stage as String,
+      totalFeatures: total,
+      validFeatures: valid,
+      invalidFeatures: invalid,
+      preflightIssueCount: issueCount,
+    );
+  }
+}
+
+Map<String, Object?> _strictMap(
+  Object? value,
+  String field,
+  Set<String> allowedKeys,
+) {
+  final map = _map(value, field);
+  if (map.keys.any((key) => !allowedKeys.contains(key))) {
+    throw FormatException(
+      'The $field contains unsupported fields. Geometry and extra data are not accepted.',
+    );
+  }
+  return map;
 }
