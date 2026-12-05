@@ -63,8 +63,9 @@ function makeClient(role = "owner") {
           expires_at: new Date(Date.now() + 60_000).toISOString()
         }] };
       }
-      if (sql.includes("UPDATE app.document_upload_sessions SET status = 'uploading'")) {
+      if (sql.includes("SET status = 'uploading'")) {
         state.session.status = "uploading";
+        state.session.uploadStartedAt = true;
         return { rowCount: 1, rows: [] };
       }
       if (sql.includes("SELECT status FROM app.document_upload_sessions") || sql.includes("SELECT session.status")) {
@@ -156,6 +157,10 @@ test("streamed PDF is signature-checked, hashed and kept quarantined pending sca
     assert.equal(response.body.data.status, "quarantined");
     assert.equal(response.body.data.malwareScanStatus, "pending");
     assert.equal(state.session.status, "received");
+    const startUpdate = state.statements.find((entry) => entry.sql.includes("SET status = 'uploading'"));
+    const receivedUpdate = state.statements.find((entry) => entry.sql.includes("'received'"));
+    assert.match(startUpdate.sql, /upload_started_at = now\\(\\)/);
+    assert.match(receivedUpdate.sql, /upload_started_at = NULL/);
     assert.equal(state.statements.some((entry) => entry.sql.includes("INSERT INTO app.document_processing_outbox")), true);
     const versionInsert = state.statements.find((entry) => entry.sql.includes("INSERT INTO app.document_versions"));
     assert.equal(versionInsert.values[3], bytes.length);
