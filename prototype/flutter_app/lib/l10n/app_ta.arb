@@ -179,5 +179,21 @@
   "spatialReviewSaveFailed": "மதிப்பாய்வைச் சேமிக்க முடியவில்லை.",
   "spatialReviewPending": "மதிப்பாய்வு நிலுவையில்",
   "spatialReviewNoReason": "வடிவியல் காரணம் வழங்கப்படவில்லை.",
-  "spatialReviewHistory": "மதிப்பாய்வு வரலாறு"
+  "spatialReviewHistory": "மதிப்பாய்வு வரலாறு",
+  "spatialImportTitle": "சரிபார்ப்பு அறிக்கையைப் பதிவு செய்க",
+  "spatialImportDescription": "நில வடிவ சரிபார்ப்பு CLI உருவாக்கிய JSON அறிக்கையைத் தேர்ந்தெடுக்கவும். அனுப்புவதற்கு முன் அதன் கட்டமைப்பைச் சரிபார்த்து வடிவியல் தரவை நீக்குகிறோம்.",
+  "spatialImportChooseFile": "JSON அறிக்கையைத் தேர்ந்தெடுக்கவும்",
+  "spatialImportPermission": "வழக்கு உரிமையாளர்கள் மற்றும் திருத்துநர்கள் மட்டுமே அறிக்கையைப் பதிவு செய்யலாம்.",
+  "spatialImportSelected": "தேர்ந்தெடுக்கப்பட்ட அறிக்கை",
+  "spatialImportCancel": "தேர்வை நீக்கவும்",
+  "spatialImportRegister": "அறிக்கையைப் பதிவு செய்க",
+  "spatialImportRegistering": "பதிவு செய்கிறது…",
+  "spatialImportRegistered": "சரிபார்ப்பு அறிக்கை பதிவு செய்யப்பட்டது.",
+  "spatialImportFailed": "அறிக்கையை இறக்குமதி செய்ய முடியவில்லை.",
+  "spatialImportRegisterFailed": "அறிக்கையைப் பதிவு செய்ய முடியவில்லை.",
+  "spatialReviewDataset": "தரவுத்தொகுப்பு",
+  "spatialReviewOutcome": "முடிவு",
+  "spatialReviewFeatures": "அம்சங்கள்",
+  "spatialReviewSourceTitle": "மூலத் தலைப்பு",
+  "spatialReviewAuthority": "மூல அதிகாரம்"
 }
