@@ -269,5 +269,14 @@
   "previewFailed": "முன்னோட்டத்தை உருவாக்க முடியவில்லை.",
   "saveFailed": "விசாரணையைச் சேமிக்க முடியவில்லை.",
   "caseOpen": "திறந்துள்ளது",
-  "caseArchived": "காப்பகப்படுத்தப்பட்டது"
+  "caseArchived": "காப்பகப்படுத்தப்பட்டது",
+  "sourceDocumentType": "மூல ஆவண வகை",
+  "identifierSystem": "அடையாள எண் முறை",
+  "recordYear": "பதிவு ஆண்டு",
+  "sourcePage": "மூலப் பக்க எண்",
+  "sourceColumn": "பத்தி அல்லது குறிப்பு",
+  "issuingOffice": "வழங்கிய அலுவலகம்",
+  "present": "உள்ளது",
+  "missing": "இல்லை",
+  "notKnown": "தெரியவில்லை"
 }
