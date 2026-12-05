@@ -17,7 +17,10 @@ export function buildNathamInvestigation(input) {
   const officialCorrelationPresent = input.officialCorrelationPresent ||
     input.recordsAvailable.includes("official_correlation_statement");
   const officialGoCopyPresent = input.officialGoCopyPresent ||
-    input.recordsAvailable.includes("go_copy");
+    input.recordsAvailable.includes("go221_copy");
+  const officialGo105CopyPresent = input.officialGo105CopyPresent ||
+    input.recordsAvailable.includes("go105_amendment_copy");
+  const nathamOrderReferenced = input.go221Cited || input.go105AmendmentCited;
   const hasUrbanIdentifiers =
     ["town", "municipality", "corporation", "chennai_city"].includes(input.localityType) ||
     input.identifiers.some((identifier) => URBAN_IDENTIFIER_SYSTEMS.has(identifier.system));
@@ -129,15 +132,38 @@ export function buildNathamInvestigation(input) {
       "Identify the source and legal basis of the patta entry before interpreting it.");
   }
 
-  if (input.go221Cited && !officialGoCopyPresent) {
+  if (nathamOrderReferenced && !officialGoCopyPresent) {
     findings.push({
       code: "GO221_OFFICIAL_COPY_MISSING",
       severity: "warning",
-      message: "G.O.Ms.No.221 dated 4 May 2023 is cited, but an authenticated official copy is not reported. Do not apply a classification table from a secondary reproduction."
+      message: "G.O.Ms.No.221 dated 4 May 2023 is referenced, but an authenticated government copy is not reported. Do not apply its classification table from an association or third-party reproduction."
     });
     addRequest(evidenceRequests, "VERIFY_GO221_OFFICIAL_SOURCE",
       ["authenticated Government Order", "effective date and applicability", "exact source classification entry and record year"],
       "Confirm the operative text and applicability with an official Tamil Nadu source before encoding or applying the order.");
+  }
+
+  if (input.go105AmendmentCited && !officialGo105CopyPresent) {
+    findings.push({
+      code: "GO105_AMENDMENT_COPY_MISSING",
+      severity: "warning",
+      message: "G.O.(Ms.)No.105 dated 13 March 2024 is cited as an amendment to G.O.Ms.No.221, but only a non-government reproduction was located in this research pass. Its amendment text and Annexure I must be authenticated before use."
+    });
+    addRequest(evidenceRequests, "VERIFY_GO105_AMENDMENT",
+      ["authenticated G.O.(Ms.)No.105 dated 13 March 2024", "complete Annexure I", "official pre-2018 Chennai District boundary/locality reference"],
+      "Verify the amendment's exact territorial scope and annexure from the issuing department before deciding whether G.O.Ms.No.221 applies.");
+  }
+
+  if (nathamOrderReferenced && input.chennaiAreaApplicability !== "outside_chennai" &&
+      (input.chennaiAreaApplicability === "unknown" || !officialGo105CopyPresent)) {
+    findings.push({
+      code: "CHENNAI_NATHAM_ORDER_SCOPE_UNVERIFIED",
+      severity: "warning",
+      message: "The territorial scope of the Natham nomenclature order is not verified. A reproduced 2024 amendment appears to replace the broad 'except Chennai City' wording with an exclusion for the old Chennai District before 4 January 2018, listed in Annexure I as 10 taluks and 55 villages. Do not apply this boundary without an authenticated amendment and exact locality match."
+    });
+    addRequest(evidenceRequests, "VERIFY_CHENNAI_NATHAM_ORDER_SCOPE",
+      ["authenticated G.O.(Ms.)No.105 dated 13 March 2024", "Annexure I with all 10 taluks and 55 villages", "official revenue-village/taluk identity and boundary record"],
+      "Confirm whether the exact locality falls inside the old-Chennai exclusion or a later-added Chennai Revenue District area.");
   }
 
   if (input.competingClaim || input.courtCasePresent || input.stayPresent) {
@@ -203,6 +229,11 @@ export function buildNathamInvestigation(input) {
     issue: input.issue,
     onlineSearch: input.onlineSearch ?? null,
     classificationEntries: input.classificationEntries,
+    nathamOrderScope: {
+      reportedAreaCategory: input.chennaiAreaApplicability,
+      verified: false
+    },
+    classificationRuleApplication: "disabled_pending_authenticated_order_and_scope_verification",
     findings,
     evidenceRequests,
     nextSteps,
@@ -217,6 +248,7 @@ export function buildNathamInvestigation(input) {
       "A missing online result does not establish that no manual or departmental record exists.",
       "A patta or tax receipt alone does not establish conclusive civil title.",
       "A raw classification term is not interpreted without the applicable authenticated source and record context.",
+      "The 2024 amendment's old-Chennai territorial exclusion is not applied without its authenticated copy and exact Annexure I locality match.",
       "No title verdict, encroachment finding, fraud finding or purchase-safety score is produced."
     ],
     disclaimer: "This is an evidence-routing aid, not legal advice, title certification or a government determination. Verify current records and applicable rules with the competent authority and qualified professionals."
