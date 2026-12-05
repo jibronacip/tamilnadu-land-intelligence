@@ -159,7 +159,7 @@ test("streamed PDF is signature-checked, hashed and kept quarantined pending sca
     assert.equal(state.session.status, "received");
     const startUpdate = state.statements.find((entry) => entry.sql.includes("SET status = 'uploading'"));
     const receivedUpdate = state.statements.find((entry) => entry.sql.includes("'received'"));
-    assert.match(startUpdate.sql, /upload_started_at = now\\(\\)/);
+    assert.match(startUpdate.sql, /upload_started_at = now[(][)]/);
     assert.match(receivedUpdate.sql, /upload_started_at = NULL/);
     assert.equal(state.statements.some((entry) => entry.sql.includes("INSERT INTO app.document_processing_outbox")), true);
     const versionInsert = state.statements.find((entry) => entry.sql.includes("INSERT INTO app.document_versions"));
