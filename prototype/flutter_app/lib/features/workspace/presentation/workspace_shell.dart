@@ -336,7 +336,7 @@ class _TopBar extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                l10n.demoData,
+                authState.isSignedIn ? l10n.liveData : l10n.demoData,
                 style: const TextStyle(
                   fontSize: 9,
                   letterSpacing: 1,
