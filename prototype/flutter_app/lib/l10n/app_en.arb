@@ -279,5 +279,6 @@
   "present": "Present",
   "missing": "Missing",
   "notKnown": "Not known",
-  "signIn": "Sign in"
+  "signIn": "Sign in",
+  "liveData": "LIVE DATA"
 }
