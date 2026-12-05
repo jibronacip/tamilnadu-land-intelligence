@@ -254,9 +254,9 @@ export function createDocumentRouter({ pool, storage }) {
         return;
       }
       await client.query(
-        "UPDATE app.document_upload_sessions
+        `UPDATE app.document_upload_sessions
          SET status = 'uploading', upload_started_at = now()
-         WHERE id = $1",
+         WHERE id = $1`,
         [uploadId.data]
       );
       await client.query("COMMIT");
