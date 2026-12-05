@@ -128,6 +128,8 @@ class CasesPage extends ConsumerWidget {
     AppLocalizations l10n,
   ) async {
     final controller = TextEditingController();
+    final preferredLanguage =
+        Localizations.localeOf(context).languageCode == 'ta' ? 'ta' : 'en';
     final title = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
