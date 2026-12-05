@@ -53,7 +53,8 @@ class NathamInvestigationPage extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          await ref.refresh(nathamInvestigationsProvider(caseId).future);
+          ref.invalidate(nathamInvestigationsProvider(caseId));
+          await ref.read(nathamInvestigationsProvider(caseId).future);
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
