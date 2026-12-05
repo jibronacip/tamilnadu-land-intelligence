@@ -61,6 +61,90 @@ function appWith(pool) {
   return createApp({ config, pool, logger, authenticate });
 }
 
+function makeInvestigationPool({ role = "owner", member = true, currentVersion = 1, exists = true } = {}) {
+  const statements = [];
+  const investigationId = "d1e5a9c3-7b2f-4a6d-8c1e-5f9a3b7d2c6e";
+  const client = {
+    async query(sql, values = []) {
+      statements.push({ sql, values });
+      if (sql.includes("SELECT cm.role")) {
+        return { rowCount: member ? 1 : 0, rows: member ? [{ role }] : [] };
+      }
+      if (sql.includes("SELECT id, title, revision")) {
+        return {
+          rowCount: exists ? 1 : 0,
+          rows: exists ? [{ id: investigationId, title: "Natham review", revision: currentVersion }] : []
+        };
+      }
+      if (sql.includes("INSERT INTO app.natham_investigations")) {
+        return {
+          rowCount: 1,
+          rows: [{
+            id: investigationId,
+            title: values[2],
+            issue: values[3],
+            status: values[4],
+            revision: 1,
+            input: JSON.parse(values[5]),
+            result: JSON.parse(values[6]),
+            createdAt: "2026-12-06T00:00:00.000Z",
+            updatedAt: "2026-12-06T00:00:00.000Z"
+          }]
+        };
+      }
+      if (sql.includes("UPDATE app.natham_investigations")) {
+        return {
+          rowCount: 1,
+          rows: [{
+            id: investigationId,
+            title: values[3],
+            issue: values[4],
+            status: values[5],
+            revision: values[2] + 1,
+            input: JSON.parse(values[6]),
+            result: JSON.parse(values[7]),
+            createdAt: "2026-12-06T00:00:00.000Z",
+            updatedAt: "2026-12-06T00:01:00.000Z"
+          }]
+        };
+      }
+      return { rowCount: 1, rows: [] };
+    },
+    release() {}
+  };
+  return {
+    pool: {
+      connect: async () => client,
+      async query(sql, values = []) {
+        statements.push({ sql, values });
+        if (sql.includes("SELECT cm.role")) {
+          return { rowCount: member ? 1 : 0, rows: member ? [{ role }] : [] };
+        }
+        if (sql.includes("FROM app.natham_investigations")) {
+          return { rowCount: 1, rows: [{
+            id: investigationId,
+            title: "Natham review",
+            issue: "record_access",
+            status: "evidence_collection",
+            revision: currentVersion,
+            input: baseInput(),
+            result: { schemaVersion: "natham-investigation-v1", status: "evidence_collection" },
+            createdAt: "2026-12-06T00:00:00.000Z",
+            updatedAt: "2026-12-06T00:01:00.000Z"
+          }] };
+        }
+        if (sql.includes("FROM app.natham_investigation_revisions")) {
+          return { rowCount: 1, rows: [{ revision: currentVersion, createdAt: "2026-12-06T00:01:00.000Z" }] };
+        }
+        return { rowCount: 0, rows: [] };
+      }
+    },
+    client,
+    statements,
+    investigationId
+  };
+}
+
 test("Natham online no-result does not become a finding that no record exists", () => {
   const result = buildNathamInvestigation(baseInput({ onlineRecordResult: "no_result" }));
   assert.equal(result.status, "evidence_collection");
@@ -237,6 +321,101 @@ test("raw classification text and source metadata are preserved without a title 
   assert.deepEqual(result.classificationEntries, [entry]);
   assert.equal(Object.hasOwn(result, "titleVerdict"), false);
   assert.equal(Object.hasOwn(result, "purchaseSafetyScore"), false);
+});
+
+test("case owners and editors can save a Natham investigation with an immutable first revision", async () => {
+  const { pool, statements, investigationId } = makeInvestigationPool({ role: "editor" });
+  const response = await request(appWith(pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/`)
+    .send({ title: "Gingee Natham review", input: baseInput() });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.data.id, investigationId);
+  assert.equal(response.body.data.revision, 1);
+  assert.equal(response.body.data.title, "Gingee Natham review");
+  assert.ok(statements.some((entry) => entry.sql.includes("INSERT INTO app.natham_investigation_revisions")));
+  const audit = statements.find((entry) => entry.sql.includes("INSERT INTO app.audit_events"));
+  assert.deepEqual(JSON.parse(audit.values[3]), {
+    issue: "record_access",
+    status: "ready_for_human_review",
+    revision: 1
+  });
+  assert.equal(audit.values[3].includes("Grama Natham"), false);
+  assert.equal(statements.at(-1).sql, "COMMIT");
+});
+
+test("viewers and non-members cannot create a Natham investigation", async () => {
+  const viewer = makeInvestigationPool({ role: "viewer" });
+  const denied = await request(appWith(viewer.pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/`)
+    .send({ input: baseInput() });
+  assert.equal(denied.status, 403);
+  assert.equal(viewer.statements.some((entry) => entry.sql.includes("INSERT INTO app.natham_investigations")), false);
+
+  const outsider = makeInvestigationPool({ member: false });
+  const hidden = await request(appWith(outsider.pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/`)
+    .send({ input: baseInput() });
+  assert.equal(hidden.status, 404);
+  assert.equal(outsider.statements.some((entry) => entry.sql.includes("INSERT INTO app.natham_investigations")), false);
+});
+
+test("case members can list and read saved Natham investigation revisions", async () => {
+  const { pool, investigationId } = makeInvestigationPool({ role: "viewer", currentVersion: 3 });
+  const list = await request(appWith(pool))
+    .get(`/api/v1/cases/${caseId}/natham-investigation/`);
+  assert.equal(list.status, 200);
+  assert.equal(list.body.data[0].revision, 3);
+
+  const detail = await request(appWith(pool))
+    .get(`/api/v1/cases/${caseId}/natham-investigation/${investigationId}`);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.body.data.input.district, "Villupuram");
+  assert.equal(detail.body.data.result.schemaVersion, "natham-investigation-v1");
+  assert.equal(detail.body.data.history[0].revision, 3);
+});
+
+test("owner/editor updates append a new Natham revision using optimistic concurrency", async () => {
+  const { pool, statements, investigationId } = makeInvestigationPool({ role: "owner", currentVersion: 1 });
+  const response = await request(appWith(pool))
+    .patch(`/api/v1/cases/${caseId}/natham-investigation/${investigationId}`)
+    .send({
+      expectedVersion: 1,
+      title: "Updated Natham review",
+      input: baseInput({ onlineRecordResult: "no_result" })
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.revision, 2);
+  assert.equal(response.body.data.title, "Updated Natham review");
+  const revision = statements.find((entry) => entry.sql.includes("INSERT INTO app.natham_investigation_revisions"));
+  assert.equal(revision.values[1], 2);
+  assert.ok(statements.some((entry) => entry.sql.includes("UPDATE app.natham_investigations")));
+  assert.equal(statements.at(-1).sql, "COMMIT");
+});
+
+test("stale Natham investigation updates return a version conflict without writing", async () => {
+  const { pool, statements, investigationId } = makeInvestigationPool({ currentVersion: 2 });
+  const response = await request(appWith(pool))
+    .patch(`/api/v1/cases/${caseId}/natham-investigation/${investigationId}`)
+    .send({ expectedVersion: 1, input: baseInput() });
+
+  assert.equal(response.status, 409);
+  assert.equal(response.body.error.code, "VERSION_CONFLICT");
+  assert.equal(response.body.error.currentVersion, 2);
+  assert.equal(statements.some((entry) => entry.sql.includes("UPDATE app.natham_investigations")), false);
+  assert.equal(statements.at(-1).sql, "ROLLBACK");
+});
+
+test("reviewers cannot change a saved Natham investigation input", async () => {
+  const { pool, statements, investigationId } = makeInvestigationPool({ role: "reviewer" });
+  const response = await request(appWith(pool))
+    .patch(`/api/v1/cases/${caseId}/natham-investigation/${investigationId}`)
+    .send({ expectedVersion: 1, input: baseInput() });
+
+  assert.equal(response.status, 403);
+  assert.equal(statements.some((entry) => entry.sql.includes("UPDATE app.natham_investigations")), false);
+  assert.equal(statements.at(-1).sql, "ROLLBACK");
 });
 
 test("Natham triage endpoint requires active case membership and returns a stateless evidence plan", async () => {
