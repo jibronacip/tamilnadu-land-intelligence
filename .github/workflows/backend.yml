@@ -67,6 +67,6 @@ jobs:
       - name: Verify local PostgreSQL backup and restore
         run: npm run backup:drill
         env:
-          LOCAL_BACKUP_DRILL_CONFIRM: synthetic-schema-only
+          LOCAL_BACKUP_DRILL_CONFIRM: synthetic-local-roundtrip
       - name: Check JavaScript syntax
         run: npm run check
