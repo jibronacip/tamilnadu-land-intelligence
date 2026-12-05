@@ -47,6 +47,9 @@ function baseInput(overrides = {}) {
     officialCorrelationPresent: false,
     go221Cited: false,
     officialGoCopyPresent: false,
+    go105AmendmentCited: false,
+    officialGo105CopyPresent: false,
+    chennaiAreaApplicability: "outside_chennai",
     competingClaim: false,
     courtCasePresent: false,
     stayPresent: false,
@@ -147,9 +150,56 @@ test("official correlation and an official GO copy are inferred from the evidenc
   const go = buildNathamInvestigation(baseInput({
     go221Cited: true,
     officialGoCopyPresent: false,
-    recordsAvailable: ["go_copy"]
+    recordsAvailable: ["go221_copy"]
   }));
   assert.equal(go.findings.some((item) => item.code === "GO221_OFFICIAL_COPY_MISSING"), false);
+});
+
+test("a Chennai-area G.O.221 reference requires the 2024 territorial amendment and exact locality verification", () => {
+  const result = buildNathamInvestigation(baseInput({
+    go221Cited: true,
+    officialGoCopyPresent: true,
+    chennaiAreaApplicability: "unknown"
+  }));
+  assert.ok(result.findings.some((item) => item.code === "CHENNAI_NATHAM_ORDER_SCOPE_UNVERIFIED"));
+  assert.ok(result.evidenceRequests.some((item) => item.code === "VERIFY_CHENNAI_NATHAM_ORDER_SCOPE"));
+  assert.equal(result.nathamOrderScope.verified, false);
+  assert.equal(result.classificationRuleApplication, "disabled_pending_authenticated_order_and_scope_verification");
+});
+
+test("G.O.(Ms.)No.105 amendment citation remains blocked without its authenticated copy", () => {
+  const result = buildNathamInvestigation(baseInput({
+    go221Cited: true,
+    officialGoCopyPresent: true,
+    go105AmendmentCited: true,
+    officialGo105CopyPresent: false,
+    chennaiAreaApplicability: "post_2018_added_chennai_area"
+  }));
+  assert.ok(result.findings.some((item) => item.code === "GO105_AMENDMENT_COPY_MISSING"));
+  assert.ok(result.findings.some((item) => item.code === "CHENNAI_NATHAM_ORDER_SCOPE_UNVERIFIED"));
+  assert.ok(result.evidenceRequests.some((item) => item.code === "VERIFY_GO105_AMENDMENT"));
+});
+
+test("a reported old-Chennai exclusion is not treated as verified without an authenticated amendment", () => {
+  const result = buildNathamInvestigation(baseInput({
+    go221Cited: true,
+    officialGoCopyPresent: true,
+    chennaiAreaApplicability: "old_chennai_district_exempt_area",
+    officialGo105CopyPresent: false
+  }));
+  assert.ok(result.findings.some((item) => item.code === "CHENNAI_NATHAM_ORDER_SCOPE_UNVERIFIED"));
+  assert.equal(result.nathamOrderScope.verified, false);
+});
+
+test("an authenticated amendment copy still does not verify a parcel locality by itself", () => {
+  const result = buildNathamInvestigation(baseInput({
+    go221Cited: true,
+    officialGoCopyPresent: true,
+    officialGo105CopyPresent: true,
+    chennaiAreaApplicability: "old_chennai_district_exempt_area"
+  }));
+  assert.equal(result.nathamOrderScope.verified, false);
+  assert.equal(result.findings.some((item) => item.code === "CHENNAI_NATHAM_ORDER_SCOPE_UNVERIFIED"), false);
 });
 
 test("competing claims, court cases and stays trigger professional review", () => {
