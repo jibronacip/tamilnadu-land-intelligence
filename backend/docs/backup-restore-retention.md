@@ -71,6 +71,29 @@ Until these values are approved, production launch remains blocked. A case delet
 9. Obtain sign-off before switching traffic or promoting the recovered environment.
 10. Record actual recovery time, data-loss window, gaps and follow-up actions.
 
+## Local PostgreSQL recovery drill
+
+The repository includes a disposable schema-and-data round-trip drill. It is a CI verification tool, not a production backup service.
+
+From `backend/`, with the local PostGIS PostgreSQL service running and the usual local database environment configured:
+
+```bash
+LOCAL_BACKUP_DRILL_CONFIRM=synthetic-schema-only npm run backup:drill
+```
+
+The drill:
+
+1. Requires an explicit confirmation value, rejects production mode, and accepts only a loopback database host with TLS disabled.
+2. Creates two uniquely named temporary databases. It never restores over the configured application database.
+3. Applies the repository migrations to the temporary source database.
+4. Inserts one synthetic sentinel row with no user or land-record data.
+5. Creates a PostgreSQL custom-format dump, restores it into the second temporary database, and compares migration checksums, installed extensions, application/public table names and the sentinel row.
+6. Removes both temporary databases and the temporary dump directory on completion.
+
+The drill requires PostgreSQL client tools `pg_dump` and `pg_restore`, plus permission to create and drop databases. CI runs it against its disposable PostGIS service after applying migrations and running the test suite.
+
+This verifies a local PostgreSQL schema-and-data round trip only. It does not back up or restore document objects, encrypt backups, test remote storage, implement retention, verify deletion-ledger replay, or establish an RPO/RTO. Do not point it at production or a database containing citizen data.
+
 ## Required recurring tests
 
 - Run a restore drill before production launch and at a documented recurring cadence thereafter.
@@ -95,5 +118,5 @@ Until these values are approved, production launch remains blocked. A case delet
 
 - Application-level per-version and case deletion orchestration exists.
 - Delayed orphan reconciliation exists for private storage objects.
-- Backup creation, backup retention expiry, deletion-ledger replay and restore automation are not implemented or verified.
+- A disposable local PostgreSQL schema-and-synthetic-row backup/restore drill is implemented and run in backend CI. Production backup creation, backup retention expiry, deletion-ledger replay, object-storage recovery and production restore automation are not implemented or verified.
 - No production cloud account or storage provider is connected.
