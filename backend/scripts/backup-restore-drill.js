@@ -1,13 +1,16 @@
 import "dotenv/config";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, chmod } from "node:fs/promises";
+import { cp, mkdtemp, rm, chmod } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { Readable } from "node:stream";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { createLocalPrivateStorage } from "../src/storage/local-private-storage.js";
 import pg from "pg";
 import { loadConfig } from "../src/config/env.js";
 
-const confirmation = "synthetic-schema-only";
+const confirmation = "synthetic-local-roundtrip";
 if (process.env.LOCAL_BACKUP_DRILL_CONFIRM !== confirmation) {
   throw new Error(`Set LOCAL_BACKUP_DRILL_CONFIRM=${confirmation} to run this disposable local recovery drill.`);
 }
@@ -27,6 +30,12 @@ const restoreDatabase = `landintel_backup_restore_${suffix}`;
 const workDirectory = await mkdtemp(join(tmpdir(), "landintel-backup-drill-"));
 await chmod(workDirectory, 0o700);
 const dumpPath = join(workDirectory, "synthetic-schema.dump");
+const sourceStorageRoot = join(workDirectory, "source-storage");
+const backupStorageRoot = join(workDirectory, "backup-storage");
+const restoredStorageRoot = join(workDirectory, "restored-storage");
+const syntheticObjectKey = "quarantine/backup-drill/synthetic-document.bin";
+const syntheticObjectBytes = Buffer.from("Synthetic backup drill object " + suffix, "utf8");
+const syntheticObjectHash = createHash("sha256").update(syntheticObjectBytes).digest("hex");
 const admin = new pg.Client({
   ...config.database,
   database: "postgres",
@@ -82,7 +91,7 @@ async function snapshotState(database) {
       "SELECT table_schema, table_name FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema IN ('app', 'public') AND table_name <> 'schema_migrations' ORDER BY table_schema, table_name"
     );
     const sentinel = await client.query(
-      "SELECT id, marker FROM public.backup_drill_sentinel ORDER BY id"
+      "SELECT id, marker, object_key, byte_size, sha256 FROM public.backup_drill_sentinel ORDER BY id"
     );
     return {
       migrations: migrations.rows,
@@ -113,17 +122,28 @@ try {
   };
   await runCommand(process.execPath, ["scripts/migrate.js"], migrationEnv);
 
+  const sourceStorage = createLocalPrivateStorage({ root: sourceStorageRoot });
+  const storedObject = await sourceStorage.putStream(syntheticObjectKey, Readable.from([syntheticObjectBytes]));
+  if (storedObject.byteSize !== syntheticObjectBytes.length || storedObject.sha256 !== syntheticObjectHash) {
+    throw new Error("Synthetic source object failed its initial checksum verification.");
+  }
+  await cp(sourceStorageRoot, backupStorageRoot, { recursive: true, errorOnExist: true, force: false });
+  await cp(backupStorageRoot, restoredStorageRoot, { recursive: true, errorOnExist: true, force: false });
+
   const source = await connectDatabase(sourceDatabase);
   try {
     await source.query(`
       CREATE TABLE public.backup_drill_sentinel (
         id integer PRIMARY KEY,
-        marker text NOT NULL
+        marker text NOT NULL,
+        object_key text NOT NULL,
+        byte_size bigint NOT NULL,
+        sha256 char(64) NOT NULL
       )
     `);
     await source.query(
-      "INSERT INTO public.backup_drill_sentinel (id, marker) VALUES (1, $1)",
-      [`synthetic-backup-drill-${suffix}`]
+      "INSERT INTO public.backup_drill_sentinel (id, marker, object_key, byte_size, sha256) VALUES (1, $1, $2, $3, $4)",
+      ["synthetic-backup-drill-" + suffix, syntheticObjectKey, storedObject.byteSize, storedObject.sha256]
     );
   } finally {
     await source.end();
@@ -167,11 +187,33 @@ try {
     throw new Error("Restored database state does not match the synthetic source snapshot.");
   }
 
-  console.info("Local PostgreSQL backup and restore drill passed.");
+  const restoredStorage = createLocalPrivateStorage({ root: restoredStorageRoot });
+  const restoredObjectDetails = await restoredStorage.statObject(syntheticObjectKey);
+  const restoredObjectStream = await restoredStorage.openReadStream(syntheticObjectKey);
+  const restoredObjectDigest = createHash("sha256");
+  let restoredObjectBytes = 0;
+  for await (const chunk of restoredObjectStream) {
+    restoredObjectDigest.update(chunk);
+    restoredObjectBytes += chunk.length;
+  }
+  const restoredObjectHash = restoredObjectDigest.digest("hex");
+  const restoredObjectReference = restoredState.sentinel[0];
+  if (
+    restoredObjectDetails.byteSize !== syntheticObjectBytes.length ||
+    restoredObjectBytes !== Number(restoredObjectReference.byte_size) ||
+    restoredObjectHash !== restoredObjectReference.sha256.trim() ||
+    restoredObjectHash !== syntheticObjectHash ||
+    restoredObjectReference.object_key !== syntheticObjectKey
+  ) {
+    throw new Error("Restored synthetic object bytes do not match the database object reference.");
+  }
+
+  console.info("Local PostgreSQL and private-object backup/restore drill passed.");
   console.info(`Migrations verified: ${restoredState.migrations.length}`);
   console.info(`Extensions verified: ${restoredState.extensions.length}`);
   console.info(`Application/public tables verified: ${restoredState.tables.length}`);
-  console.info("Synthetic sentinel row and schema state match after restore.");
+  console.info("Synthetic database record and schema state match after restore.");
+  console.info("Synthetic private-object bytes and database checksum reference match after restore.");
 } catch (error) {
   failure = error;
 } finally {
