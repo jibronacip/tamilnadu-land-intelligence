@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,6 +30,8 @@ class _SpatialValidationReviewPanelState
   String? _selectedCaseId;
   String? _selectedReportId;
   bool _busy = false;
+  SpatialValidationReportImport? _pendingImport;
+  String? _pendingFileName;
 
   @override
   Widget build(BuildContext context) {
@@ -135,11 +140,195 @@ class _SpatialValidationReviewPanelState
               ),
             ),
             const SizedBox(height: 14),
+            _buildImportSection(selectedCase, l10n),
+            const SizedBox(height: 12),
             _buildReports(selectedCase, l10n),
           ],
         );
       },
     );
+  }
+
+
+  Widget _buildImportSection(LandCase selectedCase, AppLocalizations l10n) {
+    final canRegister = const {'owner', 'editor'}.contains(selectedCase.role);
+    final pending = _pendingImport;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.spatialImportTitle,
+            style: const TextStyle(
+              color: AppColors.ink,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            l10n.spatialImportDescription,
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 10,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _busy || !canRegister ? null : () => _pickReport(l10n),
+            icon: const Icon(Icons.file_open_outlined, size: 17),
+            label: Text(l10n.spatialImportChooseFile),
+          ),
+          if (!canRegister)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l10n.spatialImportPermission,
+                style: const TextStyle(color: AppColors.muted, fontSize: 10),
+              ),
+            ),
+          if (pending != null) ...[
+            const Divider(height: 20),
+            Text(
+              _pendingFileName ?? l10n.spatialImportSelected,
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            _ImportMetadataLine(
+              label: l10n.spatialReviewDataset,
+              value: pending.datasetId,
+            ),
+            _ImportMetadataLine(
+              label: l10n.spatialReviewOutcome,
+              value: pending.outcome.replaceAll('_', ' '),
+            ),
+            _ImportMetadataLine(
+              label: l10n.spatialReviewFeatures,
+              value: '${pending.totalFeatures} · ${pending.validFeatures} ${l10n.spatialReviewValid} · ${pending.invalidFeatures} ${l10n.spatialReviewInvalid}',
+            ),
+            _ImportMetadataLine(
+              label: l10n.spatialReviewChecksum,
+              value: '${pending.sourceSha256.substring(0, 16)}…',
+            ),
+            if (pending.sourceTitle != null)
+              _ImportMetadataLine(
+                label: l10n.spatialReviewSourceTitle,
+                value: pending.sourceTitle!,
+              ),
+            if (pending.sourceAuthority != null)
+              _ImportMetadataLine(
+                label: l10n.spatialReviewAuthority,
+                value: pending.sourceAuthority!,
+              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                            _pendingImport = null;
+                            _pendingFileName = null;
+                          }),
+                  child: Text(l10n.spatialImportCancel),
+                ),
+                const Spacer(),
+                FilledButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _registerReport(selectedCase.id, l10n),
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.cloud_upload_outlined, size: 16),
+                  label: Text(
+                    _busy
+                        ? l10n.spatialImportRegistering
+                        : l10n.spatialImportRegister,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickReport(AppLocalizations l10n) async {
+    try {
+      final file = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'Spatial validation report',
+            extensions: ['json'],
+            mimeTypes: ['application/json'],
+          ),
+        ],
+      );
+      if (file == null || !mounted) return;
+      final bytes = await file.readAsBytes();
+      if (bytes.length > 900 * 1024) {
+        throw const FormatException('The report exceeds the 900 KB import limit.');
+      }
+      final report = SpatialValidationReportImport.parseJson(utf8.decode(bytes));
+      if (!mounted) return;
+      setState(() {
+        _pendingImport = report;
+        _pendingFileName = file.name;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${l10n.spatialImportFailed} $error')),
+      );
+    }
+  }
+
+  Future<void> _registerReport(
+    String caseId,
+    AppLocalizations l10n,
+  ) async {
+    final report = _pendingImport;
+    if (report == null) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(spatialValidationRepositoryProvider).registerReport(
+            caseId: caseId,
+            report: report,
+          );
+      if (!mounted) return;
+      setState(() {
+        _pendingImport = null;
+        _pendingFileName = null;
+      });
+      ref.invalidate(spatialValidationReportsProvider(caseId));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.spatialImportRegistered)),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${l10n.spatialImportRegisterFailed} $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Widget _buildReports(LandCase selectedCase, AppLocalizations l10n) {
@@ -722,4 +911,38 @@ String _formatDate(DateTime value) {
   final month = local.month.toString().padLeft(2, '0');
   final day = local.day.toString().padLeft(2, '0');
   return '${local.year}-$month-$day';
+}
+
+class _ImportMetadataLine extends StatelessWidget {
+  const _ImportMetadataLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 112,
+              child: Text(
+                label,
+                style: const TextStyle(color: AppColors.muted, fontSize: 10),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                style: const TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }
