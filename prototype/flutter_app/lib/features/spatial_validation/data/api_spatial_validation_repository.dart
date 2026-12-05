@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/network/json_api.dart';
 import '../domain/spatial_validation_report.dart';
 
@@ -69,6 +71,9 @@ class ApiSpatialValidationRepository implements SpatialValidationRepository {
     required SpatialValidationReportImport report,
   }) async {
     _validateUuid(caseId, 'caseId');
+    if (utf8.encode(jsonEncode(report.payload)).length > 900 * 1024) {
+      throw const FormatException('The encoded report exceeds the 900 KB registration limit.');
+    }
     await _api.postJson(
       'cases/$caseId/spatial-validation-reports',
       body: report.payload,
