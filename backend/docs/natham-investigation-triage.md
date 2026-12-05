@@ -1,12 +1,44 @@
 # Natham investigation triage API
 
-## Endpoint
+## Endpoints
+
+Preview without saving:
 
 `POST /api/v1/cases/:caseId/natham-investigation/triage`
 
-Requires an authenticated user with active membership in the case. The endpoint
-is stateless. It does not create a legal opinion, mutate parcel records, submit
-a filing, or store the supplied evidence inventory.
+Save a new case investigation:
+
+`POST /api/v1/cases/:caseId/natham-investigation/`
+
+List saved investigations:
+
+`GET /api/v1/cases/:caseId/natham-investigation/`
+
+Read one investigation and its revision history:
+
+`GET /api/v1/cases/:caseId/natham-investigation/:investigationId`
+
+Update an investigation using optimistic concurrency:
+
+`PATCH /api/v1/cases/:caseId/natham-investigation/:investigationId`
+
+All endpoints require an authenticated user with active case membership.
+All case members may preview and read. Only owners and editors may create or
+update saved investigations. Reviewers and viewers are read-only for this
+workspace.
+
+The saved workflow stores a private input snapshot and generated evidence plan
+in the case database. Each create/update appends an immutable revision. The
+metadata-only audit event records issue, status and revision, not raw
+classification text, parcel identifiers or search details. Investigation
+revisions are immutable. Direct investigation deletion is blocked; approved
+parent-case deletion cascades through investigation and revision records.
+
+Updates require `expectedVersion`. A stale version returns HTTP 409 with the
+current version. The client must reload before retrying.
+
+These endpoints do not create a legal opinion, mutate parcel records, submit a
+filing, or independently verify supplied evidence.
 
 ## Input
 
@@ -87,7 +119,8 @@ record system, date and issue.
 
 - Triage input is supplied by the caller. The endpoint does not inspect uploaded
   documents or independently verify a portal search.
-- It does not persist the triage result or evidence inventory.
+- Saved investigations preserve supplied evidence snapshots and revisions, but
+  they do not yet link each classification entry to a stored document version.
 - It does not select a specific officer or statutory appeal forum. It asks the
   product/user to identify the original record custodian and competent
   authority from the parcel's jurisdiction and the source order.
