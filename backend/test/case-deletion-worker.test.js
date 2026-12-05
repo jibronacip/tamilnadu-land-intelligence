@@ -66,8 +66,8 @@ test("case deletion waits for document deletion and removes residual upload obje
   assert.equal(statements.some((entry) => entry.sql.includes("status = 'completed'")), true);
   const claim = statements.find((entry) => entry.sql.includes("SELECT job.id"));
   const completion = statements.find((entry) => entry.sql.includes("AS has_active_uploads"));
-  assert.match(claim.sql, /session\\.upload_started_at > now\\(\\) - interval '20 minutes'/);
-  assert.match(completion.sql, /upload_started_at > now\\(\\) - interval '20 minutes'/);
+  assert.match(claim.sql, /session[.]upload_started_at > now[(][)] - interval '20 minutes'/);
+  assert.match(completion.sql, /upload_started_at > now[(][)] - interval '20 minutes'/);
 });
 
 test("case deletion job completes when the case row was already removed", async () => {
@@ -95,7 +95,7 @@ test("case deletion uses the transfer start lease, not the original reservation 
   });
   const claim = statements.find((entry) => entry.sql.includes("SELECT job.id"));
   const completion = statements.find((entry) => entry.sql.includes("AS has_active_uploads"));
-  assert.match(claim.sql, /upload_started_at > now\\(\\) - interval '20 minutes'/);
-  assert.doesNotMatch(claim.sql, /session\\.created_at > now\\(\\)/);
-  assert.match(completion.sql, /upload_started_at > now\\(\\) - interval '20 minutes'/);
+  assert.match(claim.sql, /session[.]upload_started_at > now[(][)] - interval '20 minutes'/);
+  assert.doesNotMatch(claim.sql, /session[.]created_at > now[(][)]/);
+  assert.match(completion.sql, /upload_started_at > now[(][)] - interval '20 minutes'/);
 });
