@@ -299,7 +299,9 @@ class _SpatialValidationReviewPanelState
         _pendingFileName = file.name;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('${l10n.spatialImportFailed} $error')),
       );
@@ -311,7 +313,9 @@ class _SpatialValidationReviewPanelState
     AppLocalizations l10n,
   ) async {
     final report = _pendingImport;
-    if (report == null) return;
+    if (report == null) {
+      return;
+    }
     setState(() => _busy = true);
     try {
       await ref.read(spatialValidationRepositoryProvider).registerReport(
