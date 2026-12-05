@@ -439,7 +439,8 @@ Map<String, Object?> _strictMap(
   Set<String> allowedKeys,
 ) {
   final map = _map(value, field);
-  if (map.keys.any((key) => !allowedKeys.contains(key))) {
+  if (map.length != allowedKeys.length ||
+      !map.keys.toSet().containsAll(allowedKeys)) {
     throw FormatException(
       'The $field contains unsupported fields. Geometry and extra data are not accepted.',
     );
