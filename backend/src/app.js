@@ -13,6 +13,7 @@ import { createDocumentRouter } from "./routes/documents.js";
 import { createDocumentDownloadRouter } from "./routes/document-downloads.js";
 import { createDocumentDeletionRouter } from "./routes/document-deletions.js";
 import { createExtractionRouter } from "./routes/extractions.js";
+import { createNathamInvestigationRouter } from "./routes/natham-investigation.js";
 import { createSpatialValidationRouter } from "./routes/spatial-validation.js";
 
 export function createApp({ config, pool, logger, storage = null, authenticate = createOidcAuthentication({ config, pool }) }) {
@@ -76,6 +77,7 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
     createExtractionRouter({ pool }),
     createDocumentRouter({ pool, storage })
   );
+  app.use("/api/v1/cases/:caseId/natham-investigation", authenticate, createNathamInvestigationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/identifier-correlations", authenticate, createIdentifierCorrelationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/spatial-validation-reports", authenticate, createSpatialValidationRouter({ pool }));
   app.use("/api/v1/cases/:caseId/parcels", authenticate, createParcelRouter({ pool }));
