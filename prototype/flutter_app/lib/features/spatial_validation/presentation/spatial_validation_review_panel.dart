@@ -286,6 +286,10 @@ class _SpatialValidationReviewPanelState
       if (file == null || !mounted) {
         return;
       }
+      final fileLength = await file.length();
+      if (fileLength > 900 * 1024) {
+        throw const FormatException('The report exceeds the 900 KB import limit.');
+      }
       final bytes = await file.readAsBytes();
       if (bytes.length > 900 * 1024) {
         throw const FormatException('The report exceeds the 900 KB import limit.');
