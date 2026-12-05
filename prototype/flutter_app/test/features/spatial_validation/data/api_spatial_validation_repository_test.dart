@@ -8,7 +8,6 @@ import 'package:tamilnadu_land_intelligence/features/spatial_validation/domain/s
 
 class _FakeJsonApi implements JsonApi {
   Object? getResponse;
-  Object? postResponse;
   String? lastGetPath;
   String? lastPostPath;
   Object? lastPostBody;
@@ -100,7 +99,7 @@ void main() {
         () => SpatialValidationReportImport.parseJson(
           jsonEncode(_importReport(includeGeometry: true)),
         ),
-        throwsFormatException,
+        throwsA(isA<FormatException>()),
       );
     });
 
