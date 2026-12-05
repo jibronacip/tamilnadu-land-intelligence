@@ -23,6 +23,7 @@ class WorkspaceShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final destinations = [
       _Destination(l10n.overview, Icons.grid_view_rounded),
+      _Destination(l10n.cases, Icons.folder_copy_outlined),
       _Destination(l10n.documents, Icons.folder_open_rounded),
       _Destination(l10n.evidence, Icons.account_tree_outlined),
       _Destination(l10n.actionPlan, Icons.checklist_rounded),
