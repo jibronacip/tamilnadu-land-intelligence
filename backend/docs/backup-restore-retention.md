@@ -78,7 +78,7 @@ The repository includes a disposable schema-and-data round-trip drill. It is a C
 From `backend/`, with the local PostGIS PostgreSQL service running and the usual local database environment configured:
 
 ```bash
-LOCAL_BACKUP_DRILL_CONFIRM=synthetic-schema-only npm run backup:drill
+LOCAL_BACKUP_DRILL_CONFIRM=synthetic-local-roundtrip npm run backup:drill
 ```
 
 The drill:
@@ -86,13 +86,15 @@ The drill:
 1. Requires an explicit confirmation value, rejects production mode, and accepts only a loopback database host with TLS disabled.
 2. Creates two uniquely named temporary databases. It never restores over the configured application database.
 3. Applies the repository migrations to the temporary source database.
-4. Inserts one synthetic sentinel row with no user or land-record data.
-5. Creates a PostgreSQL custom-format dump, restores it into the second temporary database, and compares migration checksums, installed extensions, application/public table names and the sentinel row.
-6. Removes both temporary databases and the temporary dump directory on completion.
+4. Writes one synthetic private-storage object and records its key, byte size and SHA-256 in a synthetic database sentinel row. No user or land-record data is used.
+5. Copies the synthetic private-storage directory to a backup directory and then to a separate restore directory.
+6. Creates a PostgreSQL custom-format dump, restores it into the second temporary database, and compares migration checksums, installed extensions, application/public table names and the sentinel row.
+7. Reads the restored object through the private-storage adapter and verifies its bytes, size, SHA-256 and database reference.
+8. Removes both temporary databases and the temporary working directory on completion.
 
 The drill requires PostgreSQL client tools `pg_dump` and `pg_restore`, plus permission to create and drop databases. CI runs it against its disposable PostGIS service after applying migrations and running the test suite.
 
-This verifies a local PostgreSQL schema-and-data round trip only. It does not back up or restore document objects, encrypt backups, test remote storage, implement retention, verify deletion-ledger replay, or establish an RPO/RTO. Do not point it at production or a database containing citizen data.
+This verifies a local PostgreSQL plus local-filesystem object round trip using synthetic data only. It does not encrypt backups, test S3-compatible or managed storage, implement retention, verify deletion-ledger replay, or establish an RPO/RTO. Do not point it at production or a database containing citizen data.
 
 ## Required recurring tests
 
