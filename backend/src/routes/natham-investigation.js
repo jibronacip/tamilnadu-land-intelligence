@@ -40,7 +40,7 @@ const triageSchema = z.object({
     "natham_a_register", "natham_chitta", "natham_adangal", "natham_patta",
     "settlement_or_assignment_order", "fmb_or_sketch", "town_survey_record",
     "registered_deed", "encumbrance_certificate", "tax_receipt",
-    "court_order", "official_correlation_statement", "go_copy", "other"
+    "court_order", "official_correlation_statement", "go221_copy", "go105_amendment_copy", "other"
   ])).max(20).default([]),
   issue: z.enum([
     "record_access", "missing_holder", "classification", "patta_transfer",
@@ -63,6 +63,12 @@ const triageSchema = z.object({
   officialCorrelationPresent: z.boolean().default(false),
   go221Cited: z.boolean().default(false),
   officialGoCopyPresent: z.boolean().default(false),
+  go105AmendmentCited: z.boolean().default(false),
+  officialGo105CopyPresent: z.boolean().default(false),
+  chennaiAreaApplicability: z.enum([
+    "outside_chennai", "old_chennai_district_exempt_area",
+    "post_2018_added_chennai_area", "unknown"
+  ]).default("unknown"),
   competingClaim: z.boolean().default(false),
   courtCasePresent: z.boolean().default(false),
   stayPresent: z.boolean().default(false)
