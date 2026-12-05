@@ -343,16 +343,16 @@ class _NathamInvestigationDialogState
               _dropdown(
                 label: l10n.sourceDocumentType,
                 value: _documentType,
-                items: const {
-                  'natham_a_register': 'Natham A-Register',
-                  'natham_chitta': 'Natham Chitta',
-                  'natham_adangal': 'Natham Adangal',
-                  'natham_patta': 'Natham Patta',
-                  'settlement_register': 'Settlement / assignment register',
-                  'fmb_or_sketch': 'FMB / sketch',
-                  'town_survey_record': 'Town Survey record',
-                  'deed': 'Registered deed',
-                  'other': 'Other',
+                items: {
+                  'natham_a_register': l10n.nathamARegister,
+                  'natham_chitta': l10n.nathamChitta,
+                  'natham_adangal': l10n.nathamAdangal,
+                  'natham_patta': l10n.nathamPatta,
+                  'settlement_register': l10n.settlementRegister,
+                  'fmb_or_sketch': l10n.fmbOrSketch,
+                  'town_survey_record': l10n.townSurveyRecord,
+                  'deed': l10n.registeredDeed,
+                  'other': l10n.other,
                 },
                 onChanged: (value) => setState(() {
                   _documentType = value;
@@ -367,17 +367,17 @@ class _NathamInvestigationDialogState
               _dropdown(
                 label: l10n.identifierSystem,
                 value: _identifierSystem,
-                items: const {
-                  'natham_survey': 'Natham survey',
-                  'old_survey': 'Old survey',
-                  'new_survey': 'New survey',
-                  'subdivision': 'Subdivision',
-                  'ward': 'Ward',
-                  'block': 'Block',
-                  'town_survey': 'Town Survey',
-                  'patta_number': 'Patta number',
-                  'document_number': 'Document number',
-                  'other': 'Other',
+                items: {
+                  'natham_survey': l10n.nathamSurvey,
+                  'old_survey': l10n.oldSurvey,
+                  'new_survey': l10n.newSurvey,
+                  'subdivision': l10n.subdivision,
+                  'ward': l10n.ward,
+                  'block': l10n.block,
+                  'town_survey': l10n.townSurvey,
+                  'patta_number': l10n.pattaNumber,
+                  'document_number': l10n.documentNumber,
+                  'other': l10n.other,
                 },
                 onChanged: (value) => setState(() {
                   _identifierSystem = value;
@@ -418,7 +418,7 @@ class _NathamInvestigationDialogState
                 }),
               ),
               _dropdown(
-                label: 'A-Register holder',
+                label: l10n.aRegisterHolder,
                 value: _aRegisterHolder,
                 items: {
                   'present': l10n.present,
@@ -431,7 +431,7 @@ class _NathamInvestigationDialogState
                 }),
               ),
               _dropdown(
-                label: 'Chitta holder',
+                label: l10n.chittaHolder,
                 value: _chittaHolder,
                 items: {
                   'present': l10n.present,
