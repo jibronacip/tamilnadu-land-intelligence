@@ -249,6 +249,7 @@ class SpatialValidationReportImport {
     if (generatedAt is! String ||
         !RegExp(r'(Z|[+-][0-9]{2}:[0-9]{2})$').hasMatch(generatedAt) ||
         DateTime.tryParse(generatedAt) == null) {
+      throw const FormatException('The report generation date is invalid.');
     }
     final dataset = _strictMap(report['dataset'], 'dataset', {
       'datasetId',
