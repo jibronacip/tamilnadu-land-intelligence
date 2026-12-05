@@ -96,8 +96,10 @@ async function snapshotState(database) {
 }
 
 let failure;
+let adminConnected = false;
 try {
   await admin.connect();
+  adminConnected = true;
   await runCommand("pg_dump", ["--version"]);
   await runCommand("pg_restore", ["--version"]);
   await createDatabase(sourceDatabase);
@@ -173,7 +175,7 @@ try {
 } catch (error) {
   failure = error;
 } finally {
-  if (admin._connected) {
+  if (adminConnected) {
     await dropDatabase(restoreDatabase).catch((error) => {
       failure ??= new Error(`Could not remove temporary restore database: ${error.message}`);
     });
