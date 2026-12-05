@@ -54,9 +54,12 @@ Until these values are approved, production launch remains blocked. A case delet
 - Live deletion jobs must remove originals, derivatives, OCR data, comparison outputs and other derived data covered by the case deletion graph.
 - Backups expire according to the approved retention schedule. Do not promise immediate physical erasure from immutable or offline backup media unless the chosen provider and configuration support it.
 - Maintain a minimal, access-controlled deletion ledger outside ordinary application content. It should contain only the identifiers required to reapply approved deletions after a restore, not document contents or unnecessary personal data.
-- After restoring a backup, keep the service isolated from users and integrations. Replay deletion requests committed after the backup timestamp before reopening access.
-- Re-run orphan reconciliation and integrity checks after recovery. Verify that deleted cases and documents have not reappeared.
-- Document the ledger's own retention, integrity protection and privacy review before implementing it.
+- The ledger must live outside the PostgreSQL backup and restore failure domain. A deletion-job table in the same database is not an independent recovery ledger.
+- Treat the external ledger's accepted deletion intent as authoritative. The API must not report acceptance until the ledger durably acknowledges an idempotent append. A reconciler must create missing application jobs if the subsequent database transaction fails.
+- Keep immutable ledger events separate from mutable deletion jobs and rebuildable restore-replay checkpoints.
+- After restoring a backup, keep the service isolated from users and integrations. Verify the ledger, replay accepted tombstones idempotently, then run orphan reconciliation and integrity checks before reopening access.
+- The proposed event format, acceptance protocol, replay process, failure handling and test gates are documented in [Deletion Ledger and Restore-Replay Design](deletion-ledger-design.md).
+- Do not implement the external ledger or replay worker until the provider, security controls, data fields and retention policy have been approved.
 
 ## Restore procedure
 
@@ -65,7 +68,7 @@ Until these values are approved, production launch remains blocked. A case delet
 3. Restore PostgreSQL into an isolated environment. Do not overwrite the live database during initial validation.
 4. Restore the matching object-storage backup or version set into a private recovery namespace.
 5. Verify migration state, referential integrity, object counts, byte sizes and SHA-256 checksums.
-6. Replay deletion-ledger entries committed after the backup timestamp.
+6. Verify the independent deletion ledger and replay every accepted deletion event idempotently. Stop on signature, chain or sequence errors.
 7. Run application smoke tests, authorization tests, document-download checks and worker health checks.
 8. Confirm no quarantined, rejected or unscanned document becomes available.
 9. Obtain sign-off before switching traffic or promoting the recovered environment.
@@ -110,15 +113,16 @@ This verifies a local PostgreSQL plus local-filesystem object round trip using s
 
 1. Select cloud region and managed PostgreSQL/object-storage services through a documented security, residency and cost review.
 2. Approve retention, RPO, RTO and deletion-expiry values.
-3. Implement infrastructure-as-code backup configuration and least-privilege backup/restore roles.
-4. Implement a minimal deletion ledger and restore-time replay process.
-5. Add automated backup verification and recurring restore drills.
-6. Add operational alerts and evidence of successful retention expiry.
-7. Update the production release checklist only after the full path has been tested.
+3. Select and approve an independent append-only deletion-ledger service, signing and key-custody model.
+4. Implement the idempotent deletion-intent acceptance protocol and reconciliation process.
+5. Implement isolated restore-time replay and traffic gating.
+6. Add infrastructure-as-code backup configuration and least-privilege backup/restore roles.
+7. Add automated backup verification, recurring restore drills and operational alerts.
+8. Update the production release checklist only after the full path has been tested.
 
 ## Current status
 
 - Application-level per-version and case deletion orchestration exists.
 - Delayed orphan reconciliation exists for private storage objects.
-- A disposable local PostgreSQL schema-and-synthetic-row backup/restore drill is implemented and run in backend CI. Production backup creation, backup retention expiry, deletion-ledger replay, object-storage recovery and production restore automation are not implemented or verified.
+- A disposable local PostgreSQL schema-and-synthetic-row backup/restore drill is implemented and run in backend CI. Production backup creation, backup retention expiry, independent deletion-ledger storage, deletion-ledger replay, object-storage recovery and production restore automation are not implemented or verified.
 - No production cloud account or storage provider is connected.
