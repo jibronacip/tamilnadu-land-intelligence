@@ -124,6 +124,13 @@ class ApiClient implements JsonApi {
       );
 
   @override
+  Future<Object?> patchJson(String path, {required Object body}) => _request(
+        method: 'PATCH',
+        path: path,
+        body: body,
+      );
+
+  @override
   Future<Object?> deleteJson(String path) => _request(
         method: 'DELETE',
         path: path,
