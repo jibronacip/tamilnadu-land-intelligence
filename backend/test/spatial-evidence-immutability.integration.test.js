@@ -17,14 +17,18 @@ test("spatial evidence rows reject direct updates and deletes but allow parent c
        WHERE NOT tgisinternal
          AND tgname IN (
            'spatial_validation_reports_immutable',
-           'spatial_validation_review_events_immutable'
+           'spatial_validation_review_events_immutable',
+           'natham_investigations_delete_guard',
+           'natham_investigation_revisions_immutable'
          )`
     );
     assert.deepEqual(
       triggers.rows.map((row) => row.tgname).sort(),
       [
         "spatial_validation_reports_immutable",
-        "spatial_validation_review_events_immutable"
+        "spatial_validation_review_events_immutable",
+        "natham_investigations_delete_guard",
+        "natham_investigation_revisions_immutable"
       ]
     );
 
