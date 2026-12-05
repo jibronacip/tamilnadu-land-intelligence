@@ -60,8 +60,12 @@ For every source:
   - Describes ILR contents and Patta Transfer History coverage. The announcement does not establish universal Natham record coverage. Confirm the live service for each land category and parcel.
 
 - G.O.Ms.No.221, Revenue & Disaster Management Department, Survey & Settlement Wing, dated 4 May 2023, concerning Natham classification nomenclature:
-  - A reproduced copy appears in non-government sources. The authentic official Government Order and any later amendment/supersession must be located before product rules are based on it.
-  - Do not rely on a third-party reproduction as the final legal source.
+  - A complete reproduced copy with a nine-row classification table is hosted by the Tamil Nadu Revenue Officers' Association, Salem District Centre: https://tnroaslm.com/admin/upload/rev_e_221_2023.pdf. The association is not the issuing Government department.
+  - The authentic government-hosted order and current status still need confirmation before product rules are based on it.
+- G.O.(Ms.)No.105 dated 13 March 2024, described as an amendment to G.O.Ms.No.221:
+  - A seven-page user-uploaded copy was located on Scribd: https://www.scribd.com/document/737344215/GO-MS-105. It appears to replace the broad Chennai City exclusion with an exclusion for the old Chennai District before 04.01.2018, listed as 10 taluks and 55 villages in Annexure I.
+  - The copy is not an authenticated government source and Annexure I contains OCR/transcription inconsistencies. Do not encode the locality list or apply the amendment until the authenticated order and complete Annexure I are obtained.
+  - The apparent change means current Chennai Revenue District boundaries must not be treated as identical to the old Chennai District exclusion. Exact taluk/village matching is required.
 
 
 ## Survey-number lineage and urban correlation
