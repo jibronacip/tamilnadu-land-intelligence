@@ -128,6 +128,8 @@ class _SpatialValidationReviewPanelState
                   : (value) => setState(() {
                         _selectedCaseId = value;
                         _selectedReportId = null;
+                        _pendingImport = null;
+                        _pendingFileName = null;
                       }),
             ),
             const SizedBox(height: 8),
