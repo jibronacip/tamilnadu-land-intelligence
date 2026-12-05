@@ -286,7 +286,12 @@ class _NathamInvestigationDialogState
   }
 
   void _invalidatePreview() {
-    if (_preview != null) setState(() => _preview = null);
+    if (_preview != null || _error != null) {
+      setState(() {
+        _preview = null;
+        _error = null;
+      });
+    }
   }
 
   @override
