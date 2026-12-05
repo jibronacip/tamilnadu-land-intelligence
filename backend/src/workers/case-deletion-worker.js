@@ -31,7 +31,7 @@ async function claimNextCaseDeletionJob(pool) {
                SELECT 1 FROM app.document_upload_sessions session
                WHERE session.case_id = c.id
                  AND session.status = 'uploading'
-                 AND session.created_at > now() - interval '1 hour'
+                 AND session.upload_started_at > now() - interval '20 minutes'
              )
              AND NOT EXISTS (
                SELECT 1 FROM app.document_deletion_jobs deletion_job
@@ -98,7 +98,7 @@ async function completeCaseDeletion(pool, job, uploadKeys) {
            EXISTS (
              SELECT 1 FROM app.document_upload_sessions
              WHERE case_id = $1 AND status = 'uploading'
-               AND created_at > now() - interval '1 hour'
+               AND upload_started_at > now() - interval '20 minutes'
            ) AS has_active_uploads,
            EXISTS (
              SELECT 1 FROM app.document_deletion_jobs
