@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import '../features/workspace/presentation/workspace_pages.dart';
 import '../features/workspace/presentation/workspace_shell.dart';
 import '../features/documents/presentation/document_viewer_page.dart';
-import '../features/cases/presentation/cases_page.dart';
 import '../features/natham_investigation/presentation/natham_investigation_page.dart';
 
 final appRouter = GoRouter(
