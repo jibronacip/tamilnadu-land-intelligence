@@ -153,7 +153,6 @@ class _NathamInvestigationDialogState
 
   String _localityType = 'village';
   String _documentType = 'natham_a_register';
-  String _identifierSource = 'natham_a_register';
   String _identifierSystem = 'natham_survey';
   String _issue = 'record_access';
   String _onlineResult = 'not_checked';
@@ -191,6 +190,15 @@ class _NathamInvestigationDialogState
   Map<String, Object?> _buildInput() {
     final rawClassification = _classification.text.trim();
     final survey = _surveyIdentifier.text.trim();
+    final identifierSource = switch (_documentType) {
+      'natham_chitta' => 'natham_chitta',
+      'natham_patta' => 'natham_patta',
+      'deed' => 'deed',
+      'fmb_or_sketch' => 'fmb',
+      'town_survey_record' => 'tslr',
+      'other' => 'other',
+      _ => 'natham_a_register',
+    };
     final records = <String>{};
     if (rawClassification.isNotEmpty) {
       records.add(switch (_documentType) {
@@ -228,7 +236,7 @@ class _NathamInvestigationDialogState
       'identifiers': [
         if (survey.isNotEmpty)
           {
-            'source': _identifierSource,
+            'source': identifierSource,
             'system': _identifierSystem,
             'rawValue': survey,
           }
