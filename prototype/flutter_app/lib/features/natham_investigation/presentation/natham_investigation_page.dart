@@ -29,20 +29,27 @@ class NathamInvestigationPage extends ConsumerWidget {
     }
 
     final investigations = ref.watch(nathamInvestigationsProvider(caseId));
+    final caseDetails = ref.watch(caseDetailProvider(caseId));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.nathamInvestigation)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final saved = await showDialog<bool>(
-            context: context,
-            builder: (_) => _NathamInvestigationDialog(caseId: caseId),
-          );
-          if (saved == true) {
-            ref.invalidate(nathamInvestigationsProvider(caseId));
-          }
-        },
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.newNathamInvestigation),
+      floatingActionButton: caseDetails.when(
+        data: (caseItem) => ['owner', 'editor'].contains(caseItem.role)
+            ? FloatingActionButton.extended(
+                onPressed: () async {
+                  final saved = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => _NathamInvestigationDialog(caseId: caseId),
+                  );
+                  if (saved == true) {
+                    ref.invalidate(nathamInvestigationsProvider(caseId));
+                  }
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.newNathamInvestigation),
+              )
+            : null,
+        loading: () => null,
+        error: (error, stack) => null,
       ),
       body: RefreshIndicator(
         onRefresh: () async {
