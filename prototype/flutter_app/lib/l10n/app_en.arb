@@ -269,5 +269,14 @@
   "previewFailed": "Could not generate the preview.",
   "saveFailed": "Could not save the investigation.",
   "caseOpen": "Open",
-  "caseArchived": "Archived"
+  "caseArchived": "Archived",
+  "sourceDocumentType": "Source document type",
+  "identifierSystem": "Identifier system",
+  "recordYear": "Record year",
+  "sourcePage": "Source page",
+  "sourceColumn": "Column or remark",
+  "issuingOffice": "Issuing office",
+  "present": "Present",
+  "missing": "Missing",
+  "notKnown": "Not known"
 }
