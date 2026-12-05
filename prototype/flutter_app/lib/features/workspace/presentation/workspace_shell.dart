@@ -72,6 +72,10 @@ class WorkspaceShell extends StatelessWidget {
                     label: l10n.overview,
                   ),
                   NavigationDestination(
+                    icon: const Icon(Icons.folder_copy_outlined),
+                    label: l10n.cases,
+                  ),
+                  NavigationDestination(
                     icon: const Icon(Icons.folder_open_rounded),
                     label: l10n.files,
                   ),
