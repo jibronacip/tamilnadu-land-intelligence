@@ -156,7 +156,7 @@ async function findReviewedSourceFields(queryable, caseId, fieldIds) {
             review.action AS "reviewAction",
             CASE WHEN review.action = 'corrected'
               THEN review.submitted_value
-              ELSE COALESCE(field.parsed_value, to_jsonb(field.raw_text))
+              ELSE COALESCE(field.normalized_value, field.parsed_value, to_jsonb(field.raw_text))
             END AS "reviewedValue",
             review.created_at AS "reviewedAt",
             run.engine_name AS "engineName",
@@ -213,7 +213,7 @@ async function listInvestigationSourceFields(queryable, investigationId, revisio
             review.action AS "reviewAction",
             CASE WHEN review.action = 'corrected'
               THEN review.submitted_value
-              ELSE COALESCE(field.parsed_value, to_jsonb(field.raw_text))
+              ELSE COALESCE(field.normalized_value, field.parsed_value, to_jsonb(field.raw_text))
             END AS "reviewedValue",
             review.created_at AS "reviewedAt",
             run.engine_name AS "engineName",
