@@ -467,3 +467,6 @@ role-based review was performed, unresolved follow-ups, and the next ready task
 - The first GitHub Actions run exposed one PostGIS integration-test fixture issue in the Natham composite foreign-key test. Its negative insert reused a review-event ID already linked in the same investigation revision, so the earlier unique constraint correctly failed before the intended composite foreign-key constraint was reached.
 - The first correction still collided with the primary key because it reused a field already linked in the revision. The fixture now adds a third synthetic OCR field and pairs it with the second review event, which belongs to a different field. This keeps both unique constraints clear and isolates the composite `(review_event_id, field_extraction_id)` foreign-key rule.
 - No production schema or application behavior changed. Re-run the backend suite and the GitHub PostGIS workflow after this test-only correction.
+
+
+- The first Android GitHub Actions job exposed a preflight mismatch: it required API 23 while the pinned Flutter 3.50.1 toolchain resolves `flutter.minSdkVersion` to API 24. Verified the built APK manifest reports `sdkVersion:24`. Kept the supported Flutter default and corrected CI preflight to require API 24 or the pinned Flutter default, rather than downgrading the app to an unsupported minimum.

@@ -42,7 +42,7 @@ jobs:
           grep -q 'android:usesCleartextTraffic="false"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:usesCleartextTraffic="true"' android/app/src/debug/AndroidManifest.xml
           grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
-          grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle.kts 2>/dev/null || grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle 2>/dev/null
+          grep -Eq 'minSdk = (24|flutter.minSdkVersion)|minSdkVersion 24' android/app/build.gradle.kts 2>/dev/null || grep -Eq 'minSdk = (24|flutter.minSdkVersion)|minSdkVersion 24' android/app/build.gradle 2>/dev/null
       - name: Verify AppAuth redirect scheme
         run: |
           grep -R -q 'appAuthRedirectScheme' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
@@ -67,7 +67,7 @@ jobs:
           assert profile_app is None or profile_app.get(android + 'usesCleartextTraffic') != 'true'
           gradle = Path('android/app/build.gradle.kts')
           source = gradle.read_text() if gradle.exists() else Path('android/app/build.gradle').read_text()
-          assert re.search(r'minSdk\s*=\s*23|minSdkVersion\s+23', source)
+          assert re.search(r'minSdk\s*=\s*(24|flutter\.minSdkVersion)|minSdkVersion\s+24', source)
           assert 'appAuthRedirectScheme' in source
           assert 'com.jibronacip.tamilnadulandintelligence' in source
           PY
