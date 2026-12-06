@@ -179,3 +179,52 @@ test("production OIDC requires HTTPS issuer and JWKS URLs", () => {
     /Production OIDC URLs must use HTTPS/
   );
 });
+
+
+test("OCR stays disabled until explicitly configured and exposes bounded defaults", () => {
+  const config = loadConfig(base);
+  assert.equal(config.ocr.provider, "disabled");
+  assert.equal(config.ocr.pageDpi, 200);
+  assert.equal(config.ocr.maxPages, 100);
+  assert.equal(config.ocr.maxPagePixels, 8_000_000);
+  assert.equal(config.ocr.maxTotalPixels, 100_000_000);
+  assert.equal(config.ocr.cpuThreads, 4);
+});
+
+test("OCR worker accepts the pinned provider and configurable processing limits", () => {
+  const config = loadConfig({
+    ...base,
+    DOCUMENT_OCR_PROVIDER: "paddleocr",
+    OCR_PAGE_DPI: "180",
+    OCR_MAX_PAGES: "25",
+    OCR_MAX_TOTAL_PIXELS: "50000000",
+    OCR_CPU_THREADS: "2"
+  });
+  assert.equal(config.ocr.provider, "paddleocr");
+  assert.equal(config.ocr.pageDpi, 180);
+  assert.equal(config.ocr.maxPages, 25);
+  assert.equal(config.ocr.maxTotalPixels, 50_000_000);
+  assert.equal(config.ocr.cpuThreads, 2);
+});
+
+test("OCR rejects a total pixel budget below the per-page budget", () => {
+  assert.throws(
+    () => loadConfig({
+      ...base,
+      OCR_MAX_PAGE_PIXELS: "8000000",
+      OCR_MAX_TOTAL_PIXELS: "4000000"
+    }),
+    /Total OCR pixel budget must be at least the per-page budget/
+  );
+});
+
+test("OCR rejects unsupported providers and excessive processing limits", () => {
+  assert.throws(
+    () => loadConfig({ ...base, DOCUMENT_OCR_PROVIDER: "external-cloud" }),
+    /DOCUMENT_OCR_PROVIDER/
+  );
+  assert.throws(
+    () => loadConfig({ ...base, OCR_MAX_PAGES: "101" }),
+    /OCR_MAX_PAGES/
+  );
+});

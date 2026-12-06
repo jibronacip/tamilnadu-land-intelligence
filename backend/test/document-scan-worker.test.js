@@ -78,6 +78,8 @@ test("worker makes a clean document available and completes its outbox event", a
   assert.equal(statements.some((entry) => entry.sql.includes("malware_scan_status = $1") && entry.values[0] === "clean"), true);
   assert.equal(statements.some((entry) => entry.sql.includes("SET status = 'completed'")), true);
   assert.equal(statements.some((entry) => entry.values.includes("document.scan_clean")), true);
+  const ocrEnqueue = statements.find((entry) => entry.sql.includes("process_document_ocr"));
+  assert.ok(ocrEnqueue, "clean scan must enqueue OCR in the same transaction");
 });
 
 test("worker rejects infected documents and never makes them available", async () => {
@@ -90,6 +92,7 @@ test("worker rejects infected documents and never makes them available", async (
   });
   assert.equal(statements.some((entry) => entry.sql.includes("malware_scan_status = $1") && entry.values[0] === "rejected"), true);
   assert.equal(statements.some((entry) => entry.values.includes("document.scan_rejected")), true);
+  assert.equal(statements.some((entry) => entry.sql.includes("process_document_ocr")), false);
 });
 
 test("scanner outages leave documents quarantined and schedule a retry", async () => {

@@ -361,3 +361,17 @@ For every source:
   - Describes RSO 31.8(A) appeal/revision route and withdrawal of second-revision powers to CLA by G.O.(Ms.)No.409 dated 2 July 2008. Its summary must be reconciled with authenticated Rules/notifications before deadline or forum advice.
 - Supreme Court official document discussing Tamil Nadu Patta Pass Book Rules Rule 4(4), civil title limits and referral where succession/ownership is contested: https://api.sci.gov.in/supremecourt/2017/1305/1305_2017_8_102_20263_Order_06-Feb-2020.pdf
   - Use the operative order and case context; do not generalise beyond its holding.
+
+
+## Reproduction and ingestion permissions (reviewed 6 December 2026)
+
+The source directory remains link-only until written permission is recorded for the exact content and intended use.
+
+- Tamil Nadu e-Sevai Terms & Conditions state that portal material may be reproduced after permission by email, accurately and with prominent acknowledgement. That permission does not extend to material identified as third-party copyright. Obtain separate authorisation from the department/copyright holder for third-party material: https://www.tnesevai.tn.gov.in/Pages/Terms.aspx
+- NIC's website policy similarly requires prior permission to reproduce NIC portal material and excludes third-party copyrighted material: https://www.nic.gov.in/website-policies-2/
+- A Tamil Nadu department portal example states that content is primarily owned by the contributing department and permission must be obtained from that organisation/department: https://ipms.tnrd.tn.gov.in/project/reports/public/public_links/website_policy.php
+- India Code announced migration from indiacode.nic.in to indiacode.gov.in. Reconfirm the canonical source URL and applicable policy before storing a copy: https://www.indiacode.nic.in/
+
+Do not infer that public visibility, a public PDF link, or permission to link implies permission for private storage, OCR, derivative creation, commercial display, automated access or redistribution. Track each scope separately. Third-party material embedded in an otherwise official portal requires its own permission.
+
+All six source entries are seeded as link-only. No source file has been downloaded or copied into product storage. See research/official-source-ingestion-governance.md for the controlled process and current engineering gates.

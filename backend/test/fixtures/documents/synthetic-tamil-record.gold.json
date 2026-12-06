@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "synthetic-tamil-record-v2",
+  "source": "synthetic-tamil-record.png",
+  "annotationMethod": "Fixture-author transcription of the synthetic SVG artwork, checked against the rendered PNG.",
+  "expectedRegions": [
+    "தமிழ்நாடு அரசு",
+    "பட்டா எண்: 12345",
+    "Survey No: 142/3A",
+    "Village: Senji",
+    "Extent: 0.25 acres"
+  ]
+}

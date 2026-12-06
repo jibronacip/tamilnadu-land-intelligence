@@ -1,5 +1,13 @@
 # Product Roadmap
 
+## Current delivery status
+
+- Stage 1 is in progress. Case-scoped document upload, malware-gated processing, human review APIs and private page previews are implemented in the development worktree. A configured identity provider and production private-storage/scanner deployment remain outstanding.
+- Stage 2 has a self-hosted Tamil-English OCR baseline using PaddleOCR 3.7.0 / PP-OCRv5. Real inference and upload-to-review integration pass on synthetic PNG/PDF fixtures. Representative Patta, Chitta, A-Register, FMB, TSLR, EC and registration scans still need an accuracy benchmark before pilot use.
+- OCR output remains raw, source-linked evidence. It does not certify ownership, title, parcel identity or legal status. Human review remains required.
+- Stage 3 comparisons are partially implemented in the development worktree and remain subject to human-decision persistence and migration validation.
+- Stage 4 is in progress: the Flutter prototype reads a bilingual, searchable official-source directory from a public backend registry when configured. Six curated official sources are seeded as metadata-only records. Stable source IDs, immutable metadata versions, a source-version history API, authority, checked/publication dates, links and scope cautions are implemented. Source-version-specific permission decisions, manual private-file ingestion, SHA-256 integrity, append-only scan events, a ClamAV source-scan worker, append-only revocation/deletion, permission-gated Tamil-English OCR, immutable page/region provenance and an internal checksum-verified page-evidence retrieval service with exact citation anchors are implemented. All six seeded sources remain link-only and ingestion is blocked until written permission is recorded. An authenticated exact-page OCR search endpoint returns checksum-verified matching regions with exact citations under explicit automated/commercial source permissions. It is not a global search index and does not generate answers. No seeded source currently grants the permissions needed to return content. A global permission-aware index, source freshness, authenticated human source review, bilingual retrieval evaluation and answer-safety evaluation remain release gates.
+
 ## Stage 0: Research foundation
 - Build verified source register.
 - Define land-record glossary and record schemas.

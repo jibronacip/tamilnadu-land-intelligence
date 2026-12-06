@@ -24,6 +24,17 @@ const envSchema = z.object({
   DOCUMENT_SCANNER_PROVIDER: z.enum(["disabled", "clamav"]).default("disabled"),
   CLAMAV_HOST: z.string().min(1).default("127.0.0.1"),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+  DOCUMENT_OCR_PROVIDER: z.enum(["disabled", "paddleocr"]).default("disabled"),
+  OCR_PYTHON_EXECUTABLE: z.string().min(1).default("python3"),
+  OCR_WORKER_SCRIPT: z.string().min(1).default("./ocr_worker/process_document.py"),
+  OCR_MODEL_CACHE_DIR: z.string().min(1).default("./.ocr-model-cache"),
+  OCR_TIMEOUT_MS: z.coerce.number().int().min(30_000).max(1_800_000).default(900_000),
+  OCR_PAGE_DPI: z.coerce.number().int().min(72).max(300).default(200),
+  OCR_MAX_PAGES: z.coerce.number().int().min(1).max(100).default(100),
+  OCR_MAX_SIDE: z.coerce.number().int().min(512).max(4096).default(4096),
+  OCR_MAX_PAGE_PIXELS: z.coerce.number().int().min(1_000_000).max(8_000_000).default(8_000_000),
+  OCR_MAX_TOTAL_PIXELS: z.coerce.number().int().min(8_000_000).max(100_000_000).default(100_000_000),
+  OCR_CPU_THREADS: z.coerce.number().int().min(1).max(16).default(4),
   OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
@@ -31,6 +42,9 @@ const envSchema = z.object({
   OIDC_EXPECTED_TOKEN_USE: z.preprocess((value) => value === "" ? undefined : value, z.enum(["access"]).optional()),
   OIDC_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional())
 }).superRefine((value, context) => {
+  if (value.OCR_MAX_TOTAL_PIXELS < value.OCR_MAX_PAGE_PIXELS) {
+    context.addIssue({ code: "custom", path: ["OCR_MAX_TOTAL_PIXELS"], message: "Total OCR pixel budget must be at least the per-page budget." });
+  }
   const configured = [value.OIDC_ISSUER, value.OIDC_AUDIENCE, value.OIDC_JWKS_URL]
     .filter((item) => item !== undefined && item.length > 0).length;
   if (value.NODE_ENV === "production" && value.DOCUMENT_STORAGE_PROVIDER === "local") {
@@ -111,6 +125,19 @@ export function loadConfig(source = process.env) {
       orphanScanIntervalMs: value.STORAGE_ORPHAN_SCAN_INTERVAL_MS
     }),
     scanner: Object.freeze({ provider: value.DOCUMENT_SCANNER_PROVIDER, host: value.CLAMAV_HOST, port: value.CLAMAV_PORT }),
+    ocr: Object.freeze({
+      provider: value.DOCUMENT_OCR_PROVIDER,
+      pythonExecutable: value.OCR_PYTHON_EXECUTABLE,
+      scriptPath: value.OCR_WORKER_SCRIPT,
+      modelCacheDir: value.OCR_MODEL_CACHE_DIR,
+      timeoutMs: value.OCR_TIMEOUT_MS,
+      pageDpi: value.OCR_PAGE_DPI,
+      maxPages: value.OCR_MAX_PAGES,
+      maxSide: value.OCR_MAX_SIDE,
+      maxPagePixels: value.OCR_MAX_PAGE_PIXELS,
+      maxTotalPixels: value.OCR_MAX_TOTAL_PIXELS,
+      cpuThreads: value.OCR_CPU_THREADS
+    }),
     corsOrigins: Object.freeze(
       value.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
     )

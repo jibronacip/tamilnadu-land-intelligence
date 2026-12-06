@@ -14,8 +14,7 @@ class DocumentViewerPage extends ConsumerStatefulWidget {
   final String documentId;
 
   @override
-  ConsumerState<DocumentViewerPage> createState() =>
-      _DocumentViewerPageState();
+  ConsumerState<DocumentViewerPage> createState() => _DocumentViewerPageState();
 }
 
 class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
@@ -24,10 +23,12 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final artifactAsync =
-        ref.watch(documentArtifactProvider(widget.documentId));
-    final pathAsync =
-        ref.watch(documentOriginalPathProvider(widget.documentId));
+    final artifactAsync = ref.watch(
+      documentArtifactProvider(widget.documentId),
+    );
+    final pathAsync = ref.watch(
+      documentOriginalPathProvider(widget.documentId),
+    );
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -50,9 +51,8 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
               true)
             IconButton(
               tooltip: l10n.rotateImage,
-              onPressed: () => setState(
-                () => _quarterTurns = (_quarterTurns + 1) % 4,
-              ),
+              onPressed: () =>
+                  setState(() => _quarterTurns = (_quarterTurns + 1) % 4),
               icon: const Icon(Icons.rotate_right),
             ),
         ],
@@ -100,9 +100,9 @@ class _DocumentViewerPageState extends ConsumerState<DocumentViewerPage> {
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) =>
                               _ViewerMessage(
-                            icon: Icons.broken_image_outlined,
-                            message: l10n.imageDisplayFailed,
-                          ),
+                                icon: Icons.broken_image_outlined,
+                                message: l10n.imageDisplayFailed,
+                              ),
                         ),
                       ),
                     ),
@@ -132,9 +132,7 @@ class _PdfViewerPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Expanded(
-          child: PdfViewer.file(path, controller: controller),
-        ),
+        Expanded(child: PdfViewer.file(path, controller: controller)),
         SafeArea(
           top: false,
           child: AnimatedBuilder(
@@ -188,10 +186,10 @@ class _PdfViewerPanel extends StatelessWidget {
                         tooltip: l10n.fitWidth,
                         onPressed: ready
                             ? () {
-                                final matrix =
-                                    controller.calcMatrixFitWidthForPage(
-                                  pageNumber: page,
-                                );
+                                final matrix = controller
+                                    .calcMatrixFitWidthForPage(
+                                      pageNumber: page,
+                                    );
                                 if (matrix != null) controller.goTo(matrix);
                               }
                             : null,
@@ -229,16 +227,16 @@ class _ViewerMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 36),
-              const SizedBox(height: 12),
-              Text(message, textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 36),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
 }

@@ -5,7 +5,12 @@ const uuid = z.string().uuid();
 const reviewSchema = z.object({
   action: z.enum(["confirmed", "corrected", "rejected", "unreadable"]),
   submittedValue: z.unknown().optional(),
-  reason: z.string().trim().min(1).max(1000).optional()
+  reason: z.string().trim().min(1).max(1000).optional(),
+  fieldKey: z.enum([
+    "ocr_text", "owner_name", "survey_number", "subdivision_number",
+    "extent", "document_date", "registration_number", "village",
+    "taluk", "district", "patta_number", "tslr_number"
+  ]).optional()
 }).strict().superRefine((value, context) => {
   const hasSubmittedValue = Object.hasOwn(value, "submittedValue");
   if (value.action === "corrected" && !hasSubmittedValue) {
@@ -131,6 +136,19 @@ export function createExtractionRouter({ pool }) {
          ORDER BY run.created_at DESC, run.id`,
         [request.documentVersionId]
       );
+      const pages = await pool.query(
+        `SELECT id, page_number AS "pageNumber",
+                source_width AS "sourceWidth",
+                source_height AS "sourceHeight",
+                dimension_unit AS "dimensionUnit",
+                intrinsic_rotation AS "intrinsicRotation",
+                processing_status AS "processingStatus",
+                (thumbnail_storage_key IS NOT NULL) AS "hasThumbnail"
+         FROM app.document_pages
+         WHERE document_version_id = $1
+         ORDER BY page_number`,
+        [request.documentVersionId]
+      );
       const fields = await pool.query(
         `SELECT field.id, field.extraction_run_id AS "extractionRunId",
                 field.document_page_id AS "documentPageId",
@@ -155,6 +173,7 @@ export function createExtractionRouter({ pool }) {
                     'previousValue', review.previous_value,
                     'submittedValue', review.submitted_value,
                     'reason', review.reason,
+                    'fieldKey', review.field_key,
                     'reviewerUserId', review.reviewer_user_id,
                     'createdAt', review.created_at
                   ) ORDER BY review.created_at, review.id)
@@ -169,7 +188,7 @@ export function createExtractionRouter({ pool }) {
          ORDER BY page.page_number, field.field_key, field.created_at, field.id`,
         [request.documentVersionId]
       );
-      response.json({ data: { runs: runs.rows, fields: fields.rows } });
+      response.json({ data: { runs: runs.rows, pages: pages.rows, fields: fields.rows } });
     } catch (error) {
       next(error);
     }
@@ -244,16 +263,17 @@ export function createExtractionRouter({ pool }) {
       const created = await client.query(
         `INSERT INTO app.field_review_events
            (field_extraction_id, reviewer_user_id, action,
-            previous_value, submitted_value, reason)
-         VALUES ($1, $2, $3, COALESCE($4::jsonb, to_jsonb($5::text)), $6::jsonb, $7)
+            previous_value, submitted_value, reason, field_key)
+         VALUES ($1, $2, $3, COALESCE($4::jsonb, to_jsonb($5::text)), $6::jsonb, $7, $8)
          RETURNING id, field_extraction_id AS "fieldExtractionId",
                    action, previous_value AS "previousValue",
-                   submitted_value AS "submittedValue", reason,
+                   submitted_value AS "submittedValue", reason, field_key AS "fieldKey",
                    reviewer_user_id AS "reviewerUserId",
                    created_at AS "createdAt"`,
         [fieldExtractionId.data, request.auth.userId, value.action,
           source.rows[0].parsedValue == null ? null : JSON.stringify(source.rows[0].parsedValue),
-          source.rows[0].rawText, submittedValue, value.reason ?? null]
+          source.rows[0].rawText, submittedValue, value.reason ?? null,
+          value.fieldKey ?? "ocr_text"]
       );
       await client.query(
         `INSERT INTO app.audit_events
@@ -261,7 +281,7 @@ export function createExtractionRouter({ pool }) {
          VALUES ($1, $2, 'document.field_reviewed',
                  'field_extraction', $3, $4::jsonb)`,
         [request.caseId, request.auth.userId, fieldExtractionId.data,
-          JSON.stringify({ action: value.action, fieldKey: source.rows[0].fieldKey })]
+          JSON.stringify({ action: value.action, fieldKey: value.fieldKey ?? source.rows[0].fieldKey })]
       );
       await client.query("COMMIT");
       response.status(201).json({ data: created.rows[0] });

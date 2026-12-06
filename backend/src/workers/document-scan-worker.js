@@ -22,7 +22,7 @@ async function claimNextJob(pool) {
          AND version.lifecycle_status = 'quarantined'
        ORDER BY outbox.available_at, outbox.created_at, outbox.id
        LIMIT 1
-       FOR UPDATE OF outbox SKIP LOCKED`,
+       FOR UPDATE OF outbox, version SKIP LOCKED`,
       [MAX_ATTEMPTS]
     );
     if (!selected.rowCount) {
@@ -73,7 +73,8 @@ async function recordScanResult(pool, job, status) {
     await client.query(
       `UPDATE app.document_versions
        SET malware_scan_status = $1,
-           lifecycle_status = CASE WHEN $1 = 'clean' THEN 'available' ELSE 'quarantined' END
+           lifecycle_status = CASE WHEN $1 = 'clean' THEN 'available' ELSE 'quarantined' END,
+           ocr_processing_status = CASE WHEN $1 = 'clean' THEN 'queued' ELSE 'skipped' END
        WHERE id = $2 AND lifecycle_status = 'quarantined'`,
       [clean ? "clean" : "rejected", job.document_version_id]
     );
@@ -84,6 +85,15 @@ async function recordScanResult(pool, job, status) {
        WHERE id = $1 AND lease_token = $2`,
       [job.id, job.lease_token]
     );
+    if (clean) {
+      await client.query(
+        `INSERT INTO app.document_processing_outbox
+           (case_id, document_version_id, event_type)
+         VALUES ($1, $2, 'process_document_ocr')
+         ON CONFLICT (document_version_id, event_type) DO NOTHING`,
+        [job.case_id, job.document_version_id]
+      );
+    }
     await client.query(
       `INSERT INTO app.audit_events
          (case_id, action_code, target_type, target_id, safe_metadata)

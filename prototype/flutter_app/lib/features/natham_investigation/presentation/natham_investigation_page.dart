@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../cases/presentation/case_api_providers.dart';
+import '../../documents/presentation/reviewed_document_fields_provider.dart';
 import '../domain/natham_investigation.dart';
 import 'natham_investigation_providers.dart';
 
@@ -31,7 +32,16 @@ class NathamInvestigationPage extends ConsumerWidget {
     final investigations = ref.watch(nathamInvestigationsProvider(caseId));
     final caseDetails = ref.watch(caseDetailProvider(caseId));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.nathamInvestigation)),
+      appBar: AppBar(
+        title: Text(l10n.nathamInvestigation),
+        actions: [
+          IconButton(
+            tooltip: l10n.caseDocuments,
+            onPressed: () => context.push('/cases/$caseId/documents'),
+            icon: const Icon(Icons.folder_open_outlined),
+          ),
+        ],
+      ),
       floatingActionButton: caseDetails.when(
         data: (caseItem) => ['owner', 'editor'].contains(caseItem.role)
             ? FloatingActionButton.extended(
@@ -113,9 +123,8 @@ class NathamInvestigationPage extends ConsumerWidget {
                             '${_statusLabel(l10n, item.status)} · ${l10n.revision} ${item.revision}',
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => context.push(
-                            '/cases/$caseId/natham/${item.id}',
-                          ),
+                          onTap: () =>
+                              context.push('/cases/$caseId/natham/${item.id}'),
                         ),
                       ),
                   ],
@@ -168,6 +177,7 @@ class _NathamInvestigationDialogState
   bool _competingClaim = false;
   bool _courtCase = false;
   bool _stay = false;
+  final Set<String> _selectedSourceFieldIds = {};
   bool _isPreviewing = false;
   bool _isSaving = false;
   String? _error;
@@ -226,9 +236,10 @@ class _NathamInvestigationDialogState
       classificationEntries.add(entry);
     }
 
+    final sourceFieldIds = _selectedSourceFieldIds.toList()..sort();
     return {
-      if (_district.text.trim().isNotEmpty)
-        'district': _district.text.trim(),
+      'sourceFieldIds': sourceFieldIds,
+      if (_district.text.trim().isNotEmpty) 'district': _district.text.trim(),
       if (_taluk.text.trim().isNotEmpty) 'taluk': _taluk.text.trim(),
       if (_village.text.trim().isNotEmpty) 'village': _village.text.trim(),
       'localityType': _localityType,
@@ -239,7 +250,7 @@ class _NathamInvestigationDialogState
             'source': identifierSource,
             'system': _identifierSystem,
             'rawValue': survey,
-          }
+          },
       ],
       'recordsAvailable': records.toList(),
       'issue': _issue,
@@ -294,7 +305,9 @@ class _NathamInvestigationDialogState
       _error = null;
     });
     try {
-      await ref.read(nathamInvestigationRepositoryProvider).createInvestigation(
+      await ref
+          .read(nathamInvestigationRepositoryProvider)
+          .createInvestigation(
             caseId: widget.caseId,
             input: _buildInput(),
             title: _title.text.trim().isEmpty ? null : _title.text.trim(),
@@ -323,6 +336,9 @@ class _NathamInvestigationDialogState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final reviewedSources = ref.watch(
+      reviewedDocumentFieldsProvider(widget.caseId),
+    );
     return AlertDialog(
       title: Text(l10n.newNathamInvestigation),
       content: ConstrainedBox(
@@ -331,192 +347,371 @@ class _NathamInvestigationDialogState
           child: AbsorbPointer(
             absorbing: _isPreviewing || _isSaving,
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _field(_title, l10n.caseTitle, onChanged: (_) => _invalidatePreview()),
-              _field(_district, l10n.district, onChanged: (_) => _invalidatePreview()),
-              _field(_taluk, l10n.taluk, onChanged: (_) => _invalidatePreview()),
-              _field(_village, l10n.revenueVillage, onChanged: (_) => _invalidatePreview()),
-              _dropdown(
-                label: l10n.localityType,
-                value: _localityType,
-                items: {
-                  'village': l10n.villageLocality,
-                  'town': l10n.townLocality,
-                  'municipality': l10n.municipalityLocality,
-                  'corporation': l10n.corporationLocality,
-                  'chennai_city': l10n.chennaiCityLocality,
-                  'unknown': l10n.unknown,
-                },
-                onChanged: (value) => setState(() {
-                  _localityType = value;
-                  _preview = null;
-                }),
-              ),
-              const Divider(height: 28),
-              Text(l10n.sourceDocumentType, style: Theme.of(context).textTheme.titleSmall),
-              _dropdown(
-                label: l10n.sourceDocumentType,
-                value: _documentType,
-                items: {
-                  'natham_a_register': l10n.nathamARegister,
-                  'natham_chitta': l10n.nathamChitta,
-                  'natham_adangal': l10n.nathamAdangal,
-                  'natham_patta': l10n.nathamPatta,
-                  'settlement_register': l10n.settlementRegister,
-                  'fmb_or_sketch': l10n.fmbOrSketch,
-                  'town_survey_record': l10n.townSurveyRecord,
-                  'deed': l10n.registeredDeed,
-                  'other': l10n.other,
-                },
-                onChanged: (value) => setState(() {
-                  _documentType = value;
-                  _preview = null;
-                }),
-              ),
-              _field(_classification, l10n.classificationTerm, maxLines: 2, onChanged: (_) => _invalidatePreview()),
-              _field(_recordYear, l10n.recordYear, keyboardType: TextInputType.number, onChanged: (_) => _invalidatePreview()),
-              _field(_sourcePage, l10n.sourcePage, keyboardType: TextInputType.number, onChanged: (_) => _invalidatePreview()),
-              _field(_sourceColumn, l10n.sourceColumn, onChanged: (_) => _invalidatePreview()),
-              _field(_surveyIdentifier, l10n.surveyIdentifier, onChanged: (_) => _invalidatePreview()),
-              _dropdown(
-                label: l10n.identifierSystem,
-                value: _identifierSystem,
-                items: {
-                  'natham_survey': l10n.nathamSurvey,
-                  'old_survey': l10n.oldSurvey,
-                  'new_survey': l10n.newSurvey,
-                  'subdivision': l10n.subdivision,
-                  'ward': l10n.ward,
-                  'block': l10n.block,
-                  'town_survey': l10n.townSurvey,
-                  'patta_number': l10n.pattaNumber,
-                  'document_number': l10n.documentNumber,
-                  'other': l10n.other,
-                },
-                onChanged: (value) => setState(() {
-                  _identifierSystem = value;
-                  _preview = null;
-                }),
-              ),
-              _dropdown(
-                label: l10n.issue,
-                value: _issue,
-                items: {
-                  'record_access': l10n.recordAccess,
-                  'missing_holder': l10n.missingHolder,
-                  'classification': l10n.classificationIssue,
-                  'patta_transfer': l10n.pattaTransfer,
-                  'survey_boundary': l10n.surveyBoundary,
-                  'identifier_mismatch': l10n.identifierMismatch,
-                  'public_use': l10n.publicUseIssue,
-                  'competing_claim': l10n.competingClaimIssue,
-                  'unknown': l10n.unknown,
-                },
-                onChanged: (value) => setState(() {
-                  _issue = value;
-                  _preview = null;
-                }),
-              ),
-              _dropdown(
-                label: l10n.onlineSearchResult,
-                value: _onlineResult,
-                items: {
-                  'not_checked': l10n.notChecked,
-                  'found': l10n.onlineFound,
-                  'no_result': l10n.onlineNoResult,
-                  'service_not_supported': l10n.serviceNotSupported,
-                },
-                onChanged: (value) => setState(() {
-                  _onlineResult = value;
-                  _preview = null;
-                }),
-              ),
-              _dropdown(
-                label: l10n.aRegisterHolder,
-                value: _aRegisterHolder,
-                items: {
-                  'present': l10n.present,
-                  'missing': l10n.missing,
-                  'unknown': l10n.notKnown,
-                },
-                onChanged: (value) => setState(() {
-                  _aRegisterHolder = value;
-                  _preview = null;
-                }),
-              ),
-              _dropdown(
-                label: l10n.chittaHolder,
-                value: _chittaHolder,
-                items: {
-                  'present': l10n.present,
-                  'missing': l10n.missing,
-                  'unknown': l10n.notKnown,
-                },
-                onChanged: (value) => setState(() {
-                  _chittaHolder = value;
-                  _preview = null;
-                }),
-              ),
-              const Divider(height: 28),
-              _check(l10n.pattaReported, _pattaPresent, (value) => _pattaPresent = value),
-              _check(l10n.taxReceiptOnly, _taxReceiptOnly, (value) => _taxReceiptOnly = value),
-              _check(l10n.possiblePublicUse, _publicUse, (value) => _publicUse = value),
-              _check(l10n.governmentClassification, _governmentClassification, (value) => _governmentClassification = value),
-              _check(l10n.conditionalOrder, _conditionalOrder, (value) => _conditionalOrder = value),
-              _check(l10n.go221Reference, _go221, (value) => _go221 = value),
-              _check(l10n.go105Reference, _go105, (value) => _go105 = value),
-              _check(l10n.competingClaim, _competingClaim, (value) => _competingClaim = value),
-              _check(l10n.courtCaseReported, _courtCase, (value) => _courtCase = value),
-              _check(l10n.stayReported, _stay, (value) => _stay = value),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ],
-              if (_preview != null) ...[
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _field(
+                  _title,
+                  l10n.caseTitle,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _district,
+                  l10n.district,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _taluk,
+                  l10n.taluk,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _village,
+                  l10n.revenueVillage,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _dropdown(
+                  label: l10n.localityType,
+                  value: _localityType,
+                  items: {
+                    'village': l10n.villageLocality,
+                    'town': l10n.townLocality,
+                    'municipality': l10n.municipalityLocality,
+                    'corporation': l10n.corporationLocality,
+                    'chennai_city': l10n.chennaiCityLocality,
+                    'unknown': l10n.unknown,
+                  },
+                  onChanged: (value) => setState(() {
+                    _localityType = value;
+                    _preview = null;
+                  }),
+                ),
                 const Divider(height: 28),
-                Text(l10n.findings, style: Theme.of(context).textTheme.titleSmall),
-                if (_preview!.findings.isEmpty) Text(l10n.noFindings),
-                for (final finding in _preview!.findings)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.info_outline_rounded),
-                    title: Text(finding['message'] as String? ?? ''),
+                Text(
+                  l10n.sourceDocumentType,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                _dropdown(
+                  label: l10n.sourceDocumentType,
+                  value: _documentType,
+                  items: {
+                    'natham_a_register': l10n.nathamARegister,
+                    'natham_chitta': l10n.nathamChitta,
+                    'natham_adangal': l10n.nathamAdangal,
+                    'natham_patta': l10n.nathamPatta,
+                    'settlement_register': l10n.settlementRegister,
+                    'fmb_or_sketch': l10n.fmbOrSketch,
+                    'town_survey_record': l10n.townSurveyRecord,
+                    'deed': l10n.registeredDeed,
+                    'other': l10n.other,
+                  },
+                  onChanged: (value) => setState(() {
+                    _documentType = value;
+                    _preview = null;
+                  }),
+                ),
+                _field(
+                  _classification,
+                  l10n.classificationTerm,
+                  maxLines: 2,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _recordYear,
+                  l10n.recordYear,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _sourcePage,
+                  l10n.sourcePage,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _sourceColumn,
+                  l10n.sourceColumn,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _field(
+                  _surveyIdentifier,
+                  l10n.surveyIdentifier,
+                  onChanged: (_) => _invalidatePreview(),
+                ),
+                _dropdown(
+                  label: l10n.identifierSystem,
+                  value: _identifierSystem,
+                  items: {
+                    'natham_survey': l10n.nathamSurvey,
+                    'old_survey': l10n.oldSurvey,
+                    'new_survey': l10n.newSurvey,
+                    'subdivision': l10n.subdivision,
+                    'ward': l10n.ward,
+                    'block': l10n.block,
+                    'town_survey': l10n.townSurvey,
+                    'patta_number': l10n.pattaNumber,
+                    'document_number': l10n.documentNumber,
+                    'other': l10n.other,
+                  },
+                  onChanged: (value) => setState(() {
+                    _identifierSystem = value;
+                    _preview = null;
+                  }),
+                ),
+                const Divider(height: 28),
+                Text(
+                  l10n.linkReviewedDocumentFields,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.reviewedDocumentFieldsIntro,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                reviewedSources.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
                   ),
-                Text(l10n.evidenceToRequest, style: Theme.of(context).textTheme.titleSmall),
-                if (_preview!.evidenceRequests.isEmpty) Text(l10n.noEvidenceRequests),
-                for (final request in _preview!.evidenceRequests)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.description_outlined),
-                    title: Text(request['code'] as String? ?? ''),
-                    subtitle: Text(request['reason'] as String? ?? ''),
+                  error: (error, stack) => Text(l10n.reviewedFieldsLoadFailed),
+                  data: (allFields) {
+                    final fields = allFields
+                        .where((field) => field.isReviewed)
+                        .toList();
+                    if (fields.isEmpty) {
+                      return Text(l10n.noReviewedDocumentFields);
+                    }
+                    return Column(
+                      children: [
+                        for (final source in fields)
+                          CheckboxListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            value: _selectedSourceFieldIds.contains(
+                              source.fieldExtractionId,
+                            ),
+                            title: Text(
+                              '${source.fieldKey} · ${l10n.pageNumber} ${source.pageNumber}',
+                            ),
+                            subtitle: Text(
+                              '${source.documentName}\n${source.rawText} → ${source.reviewedValueText} · ${source.reviewAction!.name}',
+                            ),
+                            onChanged: (selected) {
+                              final fieldId = source.fieldExtractionId;
+                              if (selected == true &&
+                                  !_selectedSourceFieldIds.contains(fieldId) &&
+                                  _selectedSourceFieldIds.length >= 50) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.maximumLinkedFields),
+                                  ),
+                                );
+                                return;
+                              }
+                              setState(() {
+                                if (selected == true) {
+                                  _selectedSourceFieldIds.add(fieldId);
+                                } else {
+                                  _selectedSourceFieldIds.remove(fieldId);
+                                }
+                                _preview = null;
+                                _error = null;
+                              });
+                            },
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                _dropdown(
+                  label: l10n.issue,
+                  value: _issue,
+                  items: {
+                    'record_access': l10n.recordAccess,
+                    'missing_holder': l10n.missingHolder,
+                    'classification': l10n.classificationIssue,
+                    'patta_transfer': l10n.pattaTransfer,
+                    'survey_boundary': l10n.surveyBoundary,
+                    'identifier_mismatch': l10n.identifierMismatch,
+                    'public_use': l10n.publicUseIssue,
+                    'competing_claim': l10n.competingClaimIssue,
+                    'unknown': l10n.unknown,
+                  },
+                  onChanged: (value) => setState(() {
+                    _issue = value;
+                    _preview = null;
+                  }),
+                ),
+                _dropdown(
+                  label: l10n.onlineSearchResult,
+                  value: _onlineResult,
+                  items: {
+                    'not_checked': l10n.notChecked,
+                    'found': l10n.onlineFound,
+                    'no_result': l10n.onlineNoResult,
+                    'service_not_supported': l10n.serviceNotSupported,
+                  },
+                  onChanged: (value) => setState(() {
+                    _onlineResult = value;
+                    _preview = null;
+                  }),
+                ),
+                _dropdown(
+                  label: l10n.aRegisterHolder,
+                  value: _aRegisterHolder,
+                  items: {
+                    'present': l10n.present,
+                    'missing': l10n.missing,
+                    'unknown': l10n.notKnown,
+                  },
+                  onChanged: (value) => setState(() {
+                    _aRegisterHolder = value;
+                    _preview = null;
+                  }),
+                ),
+                _dropdown(
+                  label: l10n.chittaHolder,
+                  value: _chittaHolder,
+                  items: {
+                    'present': l10n.present,
+                    'missing': l10n.missing,
+                    'unknown': l10n.notKnown,
+                  },
+                  onChanged: (value) => setState(() {
+                    _chittaHolder = value;
+                    _preview = null;
+                  }),
+                ),
+                const Divider(height: 28),
+                _check(
+                  l10n.pattaReported,
+                  _pattaPresent,
+                  (value) => _pattaPresent = value,
+                ),
+                _check(
+                  l10n.taxReceiptOnly,
+                  _taxReceiptOnly,
+                  (value) => _taxReceiptOnly = value,
+                ),
+                _check(
+                  l10n.possiblePublicUse,
+                  _publicUse,
+                  (value) => _publicUse = value,
+                ),
+                _check(
+                  l10n.governmentClassification,
+                  _governmentClassification,
+                  (value) => _governmentClassification = value,
+                ),
+                _check(
+                  l10n.conditionalOrder,
+                  _conditionalOrder,
+                  (value) => _conditionalOrder = value,
+                ),
+                _check(l10n.go221Reference, _go221, (value) => _go221 = value),
+                _check(l10n.go105Reference, _go105, (value) => _go105 = value),
+                _check(
+                  l10n.competingClaim,
+                  _competingClaim,
+                  (value) => _competingClaim = value,
+                ),
+                _check(
+                  l10n.courtCaseReported,
+                  _courtCase,
+                  (value) => _courtCase = value,
+                ),
+                _check(l10n.stayReported, _stay, (value) => _stay = value),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
+                ],
+                if (_preview != null) ...[
+                  const Divider(height: 28),
+                  Text(
+                    l10n.findings,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  if (_preview!.findings.isEmpty) Text(l10n.noFindings),
+                  for (final finding in _preview!.findings)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.info_outline_rounded),
+                      title: Text(finding['message'] as String? ?? ''),
+                    ),
+                  if (_preview!.sourceFields.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.linkedSourceFields,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    for (final source in _preview!.sourceFields)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.verified_outlined),
+                        title: Text(
+                          '${source['documentName'] ?? ''} · ${l10n.pageNumber} ${source['pageNumber'] ?? ''}',
+                        ),
+                        subtitle: Text(
+                          '${source['fieldKey'] ?? ''}: ${source['reviewedValue'] ?? source['rawText'] ?? ''}',
+                        ),
+                      ),
+                  ],
+                  Text(
+                    l10n.evidenceToRequest,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  if (_preview!.evidenceRequests.isEmpty)
+                    Text(l10n.noEvidenceRequests),
+                  for (final request in _preview!.evidenceRequests)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.description_outlined),
+                      title: Text(request['code'] as String? ?? ''),
+                      subtitle: Text(request['reason'] as String? ?? ''),
+                    ),
+                ],
               ],
-            ],
             ),
           ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: _isPreviewing || _isSaving ? null : () => Navigator.of(context).pop(false),
+          onPressed: _isPreviewing || _isSaving
+              ? null
+              : () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
         OutlinedButton.icon(
           onPressed: _isPreviewing || _isSaving ? null : _runPreview,
           icon: _isPreviewing
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Icon(Icons.preview_outlined),
           label: Text(l10n.preview),
         ),
         FilledButton(
-          onPressed: _preview == null || _isPreviewing || _isSaving ? null : _save,
+          onPressed: _preview == null || _isPreviewing || _isSaving
+              ? null
+              : _save,
           child: _isSaving
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : Text(l10n.saveInvestigation),
         ),
       ],
@@ -564,11 +759,7 @@ class _NathamInvestigationDialogState
     );
   }
 
-  Widget _check(
-    String label,
-    bool value,
-    ValueChanged<bool> update,
-  ) {
+  Widget _check(String label, bool value, ValueChanged<bool> update) {
     return CheckboxListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
@@ -597,10 +788,12 @@ class NathamInvestigationDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final investigation = ref.watch(nathamInvestigationProvider((
-      caseId: caseId,
-      investigationId: investigationId,
-    )));
+    final investigation = ref.watch(
+      nathamInvestigationProvider((
+        caseId: caseId,
+        investigationId: investigationId,
+      )),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.nathamInvestigation)),
       body: investigation.when(
@@ -620,13 +813,16 @@ class _InvestigationDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final hold = item.result.payload['holdPrivateTransactionOrOccupationAdvice'] == true;
+    final hold =
+        item.result.payload['holdPrivateTransactionOrOccupationAdvice'] == true;
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(item.title, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 8),
-        Text('${_statusLabel(l10n, item.status)} · ${l10n.revision} ${item.revision}'),
+        Text(
+          '${_statusLabel(l10n, item.status)} · ${l10n.revision} ${item.revision}',
+        ),
         if (hold) ...[
           const SizedBox(height: 14),
           Card(
@@ -641,7 +837,9 @@ class _InvestigationDetail extends StatelessWidget {
         _section(
           context,
           l10n.findings,
-          item.result.findings.map((finding) => finding['message'] as String? ?? '').toList(),
+          item.result.findings
+              .map((finding) => finding['message'] as String? ?? '')
+              .toList(),
         ),
         _section(
           context,
@@ -654,7 +852,30 @@ class _InvestigationDetail extends StatelessWidget {
         ),
         _section(context, l10n.nextSteps, item.result.nextSteps),
         const SizedBox(height: 16),
-        Text(l10n.revisionHistory, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          l10n.linkedSourceFields,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        if (item.sourceFields.isEmpty) Text(l10n.noLinkedSourceFields),
+        for (final source in item.sourceFields)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: const Icon(Icons.verified_outlined),
+              title: Text(source.fieldKey),
+              subtitle: Text(
+                '${source.documentName} · ${l10n.pageNumber} ${source.pageNumber}\n'
+                '${source.rawText} → ${source.reviewedValue ?? source.rawText}\n'
+                '${source.reviewAction} · ${source.engineName} ${source.engineVersion}',
+              ),
+            ),
+          ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.revisionHistory,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         for (final revision in item.history)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -663,10 +884,7 @@ class _InvestigationDetail extends StatelessWidget {
             subtitle: Text(revision.createdAt.toLocal().toString()),
           ),
         const SizedBox(height: 16),
-        Text(
-          l10n.noTitleVerdict,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(l10n.noTitleVerdict, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -694,9 +912,9 @@ class _InvestigationDetail extends StatelessWidget {
 }
 
 String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
-      'professional_review_required' => l10n.professionalReviewRequired,
-      'intake_incomplete' => l10n.intakeIncomplete,
-      'evidence_collection' => l10n.evidenceCollection,
-      'ready_for_human_review' => l10n.readyForHumanReview,
-      _ => status,
-    };
+  'professional_review_required' => l10n.professionalReviewRequired,
+  'intake_incomplete' => l10n.intakeIncomplete,
+  'evidence_collection' => l10n.evidenceCollection,
+  'ready_for_human_review' => l10n.readyForHumanReview,
+  _ => status,
+};

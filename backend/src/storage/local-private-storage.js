@@ -59,7 +59,7 @@ export function createLocalPrivateStorage({ root }) {
     },
 
     async listObjects({ prefix, continuationToken = null, maxKeys = 500 }) {
-      if (!["quarantine/", "derivatives/"].includes(prefix)) {
+      if (!["quarantine/", "derivatives/", "sources/"].includes(prefix)) {
         throw new Error("Unsupported private storage inventory prefix");
       }
       const safeLimit = Math.max(1, Math.min(Number(maxKeys) || 500, 1000));

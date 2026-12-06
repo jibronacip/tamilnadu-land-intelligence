@@ -15,6 +15,9 @@ class NathamTriageResult {
   List<Map<String, Object?>> get evidenceRequests =>
       _mapList(payload['evidenceRequests'], 'evidenceRequests');
 
+  List<Map<String, Object?>> get sourceFields =>
+      _mapList(payload['sourceFields'] ?? const [], 'sourceFields');
+
   List<String> get nextSteps {
     final value = payload['nextSteps'];
     if (value is! List || value.any((item) => item is! String)) {
@@ -93,16 +96,24 @@ class NathamInvestigation extends NathamInvestigationSummary {
     required this.input,
     required this.result,
     this.history = const [],
+    this.sourceFields = const [],
   });
 
   final Map<String, Object?> input;
   final NathamTriageResult result;
   final List<NathamInvestigationRevision> history;
+  final List<NathamSourceField> sourceFields;
 
   factory NathamInvestigation.fromJson(Map<String, Object?> json) {
     final rawHistory = json['history'];
+    final rawSourceFields = json['sourceFields'];
     if (rawHistory != null && rawHistory is! List) {
-      throw const FormatException('The Natham investigation history is invalid.');
+      throw const FormatException(
+        'The Natham investigation history is invalid.',
+      );
+    }
+    if (rawSourceFields != null && rawSourceFields is! List) {
+      throw const FormatException('The Natham source field list is invalid.');
     }
     return NathamInvestigation(
       id: _requiredString(json, 'id'),
@@ -115,10 +126,77 @@ class NathamInvestigation extends NathamInvestigationSummary {
       input: _asMap(json['input'], 'input'),
       result: NathamTriageResult.fromJson(_asMap(json['result'], 'result')),
       history: (rawHistory as List? ?? const [])
-          .map((entry) => NathamInvestigationRevision.fromJson(
-                _asMap(entry, 'history entry'),
-              ))
+          .map(
+            (entry) => NathamInvestigationRevision.fromJson(
+              _asMap(entry, 'history entry'),
+            ),
+          )
           .toList(growable: false),
+      sourceFields: (rawSourceFields as List? ?? const [])
+          .map(
+            (entry) =>
+                NathamSourceField.fromJson(_asMap(entry, 'source field')),
+          )
+          .toList(growable: false),
+    );
+  }
+}
+
+class NathamSourceField {
+  const NathamSourceField({
+    required this.fieldExtractionId,
+    required this.reviewEventId,
+    required this.documentId,
+    required this.documentVersionId,
+    required this.documentName,
+    required this.pageNumber,
+    required this.fieldKey,
+    required this.rawText,
+    required this.reviewAction,
+    required this.reviewedValue,
+    required this.reviewedAt,
+    required this.engineName,
+    required this.engineVersion,
+    this.parsedValue,
+    this.normalizedValue,
+    this.confidence,
+  });
+
+  final String fieldExtractionId;
+  final String reviewEventId;
+  final String documentId;
+  final String documentVersionId;
+  final String documentName;
+  final int pageNumber;
+  final String fieldKey;
+  final String rawText;
+  final Object? parsedValue;
+  final Object? normalizedValue;
+  final double? confidence;
+  final String reviewAction;
+  final Object? reviewedValue;
+  final DateTime reviewedAt;
+  final String engineName;
+  final String engineVersion;
+
+  factory NathamSourceField.fromJson(Map<String, Object?> json) {
+    return NathamSourceField(
+      fieldExtractionId: _requiredString(json, 'fieldExtractionId'),
+      reviewEventId: _requiredString(json, 'reviewEventId'),
+      documentId: _requiredString(json, 'documentId'),
+      documentVersionId: _requiredString(json, 'documentVersionId'),
+      documentName: _requiredString(json, 'documentName'),
+      pageNumber: _requiredInt(json, 'pageNumber'),
+      fieldKey: _requiredString(json, 'fieldKey'),
+      rawText: _requiredString(json, 'rawText'),
+      parsedValue: json['parsedValue'],
+      normalizedValue: json['normalizedValue'],
+      confidence: _optionalDouble(json['confidence']),
+      reviewAction: _requiredString(json, 'reviewAction'),
+      reviewedValue: json['reviewedValue'],
+      reviewedAt: _requiredDate(json, 'reviewedAt'),
+      engineName: _requiredString(json, 'engineName'),
+      engineVersion: _requiredString(json, 'engineVersion'),
     );
   }
 }
@@ -135,6 +213,19 @@ int _requiredInt(Map<String, Object?> json, String key) {
   final value = json[key];
   if (value is int && value > 0) return value;
   throw FormatException('The Natham API response has no valid $key.');
+}
+
+double? _optionalDouble(Object? value) {
+  if (value == null) return null;
+  final parsed = switch (value) {
+    num number => number.toDouble(),
+    String text => double.tryParse(text),
+    _ => null,
+  };
+  if (parsed == null || !parsed.isFinite) {
+    throw const FormatException('The Natham API confidence value is invalid.');
+  }
+  return parsed;
 }
 
 DateTime _requiredDate(Map<String, Object?> json, String key) {

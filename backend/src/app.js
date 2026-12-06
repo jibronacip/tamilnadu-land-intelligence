@@ -15,6 +15,7 @@ import { createDocumentDeletionRouter } from "./routes/document-deletions.js";
 import { createExtractionRouter } from "./routes/extractions.js";
 import { createNathamInvestigationRouter } from "./routes/natham-investigation.js";
 import { createSpatialValidationRouter } from "./routes/spatial-validation.js";
+import { createOfficialSourcesRouter } from "./routes/official-sources.js";
 
 export function createApp({ config, pool, logger, storage = null, authenticate = createOidcAuthentication({ config, pool }) }) {
   const app = express();
@@ -68,6 +69,8 @@ export function createApp({ config, pool, logger, storage = null, authenticate =
     standardHeaders: "draft-8",
     legacyHeaders: false
   }));
+
+  app.use("/api/v1/sources", createOfficialSourcesRouter({ pool, storage, authenticate }));
 
   app.use(
     "/api/v1/cases/:caseId/documents",

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200">
+  <rect width="1800" height="1200" fill="#ffffff"/>
+  <text x="120" y="150" font-family="FreeSerif" font-size="64" font-weight="bold" fill="#111111">தமிழ்நாடு அரசு</text>
+  <text x="120" y="330" font-family="FreeSerif" font-size="60" fill="#111111">பட்டா எண்: 12345</text>
+  <text x="120" y="510" font-family="FreeSerif" font-size="60" fill="#111111">Survey No: 142/3A</text>
+  <text x="120" y="690" font-family="FreeSerif" font-size="60" fill="#111111">Village: Senji</text>
+  <text x="120" y="870" font-family="FreeSerif" font-size="60" fill="#111111">Extent: 0.25 acres</text>
+</svg>

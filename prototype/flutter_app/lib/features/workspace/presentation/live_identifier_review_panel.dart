@@ -44,25 +44,23 @@ class _LiveIdentifierReviewPanelState
           const Text(
             'Review proposed links between parcel identifiers across records. '
             'A reviewed relationship is an evidence note, not proof of ownership or title.',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 11,
-              height: 1.5,
-            ),
+            style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.5),
           ),
           const SizedBox(height: 14),
           if (!auth.isSignedIn)
             const _AccessNotice(
               icon: Icons.lock_outline_rounded,
               title: 'Sign in to access case evidence',
-              detail: 'The live review panel stays disabled in demo mode. '
+              detail:
+                  'The live review panel stays disabled in demo mode. '
                   'Sample evidence shown elsewhere is not sent to the API.',
             )
           else if (!configured)
             const _AccessNotice(
               icon: Icons.settings_outlined,
               title: 'API connection is not configured',
-              detail: 'Set a valid HTTPS API_BASE_URL and configure the '
+              detail:
+                  'Set a valid HTTPS API_BASE_URL and configure the '
                   'identity provider before loading live case records.',
             )
           else
@@ -135,17 +133,18 @@ class _LiveIdentifierReviewPanelState
               ),
             ),
             const SizedBox(height: 14),
-            _buildParcelEvidence(selectedCase),
+            _buildParcelEvidence(selectedCase, selectedCase.role),
           ],
         );
       },
     );
   }
 
-  Widget _buildParcelEvidence(LandCase selectedCase) {
+  Widget _buildParcelEvidence(LandCase selectedCase, String role) {
     final parcelsAsync = ref.watch(parcelsProvider(selectedCase.id));
-    final correlationsAsync =
-        ref.watch(identifierCorrelationsProvider(selectedCase.id));
+    final correlationsAsync = ref.watch(
+      identifierCorrelationsProvider(selectedCase.id),
+    );
 
     return parcelsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -160,7 +159,12 @@ class _LiveIdentifierReviewPanelState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _IdentifierInventory(identifiers: identifiers),
+            _IdentifierInventory(
+              identifiers: identifiers,
+              onAddParcel: _busy || !{'owner', 'editor'}.contains(role)
+                  ? null
+                  : () => _createParcel(selectedCase.id),
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -179,8 +183,8 @@ class _LiveIdentifierReviewPanelState
                   onPressed: _busy
                       ? null
                       : () => ref.invalidate(
-                            identifierCorrelationsProvider(selectedCase.id),
-                          ),
+                          identifierCorrelationsProvider(selectedCase.id),
+                        ),
                   icon: const Icon(Icons.refresh_rounded, size: 19),
                 ),
                 OutlinedButton.icon(
@@ -209,7 +213,8 @@ class _LiveIdentifierReviewPanelState
                   return const _AccessNotice(
                     icon: Icons.account_tree_outlined,
                     title: 'No relationships proposed',
-                    detail: 'Add at least two parcel identifiers, then '
+                    detail:
+                        'Add at least two parcel identifiers, then '
                         'propose a relationship supported by a document or reference.',
                   );
                 }
@@ -231,6 +236,244 @@ class _LiveIdentifierReviewPanelState
         );
       },
     );
+  }
+
+  Future<void> _createParcel(String caseId) async {
+    final formKey = GlobalKey<FormState>();
+    final district = TextEditingController();
+    final taluk = TextEditingController();
+    final village = TextEditingController();
+    final town = TextEditingController();
+    final ward = TextEditingController();
+    final block = TextEditingController();
+    final rawIdentifier = TextEditingController();
+    final normalizedIdentifier = TextEditingController();
+    var localityType = 'rural';
+    var identifierSystem = 'survey_number';
+
+    final result = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Add parcel record'),
+          content: SizedBox(
+            width: 480,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: localityType,
+                      decoration: const InputDecoration(
+                        labelText: 'Locality type',
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'rural', child: Text('Rural')),
+                        DropdownMenuItem(value: 'urban', child: Text('Urban')),
+                        DropdownMenuItem(
+                          value: 'unknown',
+                          child: Text('Unknown'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => localityType = value);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: district,
+                      decoration: const InputDecoration(labelText: 'District'),
+                    ),
+                    TextFormField(
+                      controller: taluk,
+                      decoration: const InputDecoration(labelText: 'Taluk'),
+                    ),
+                    TextFormField(
+                      controller: village,
+                      decoration: const InputDecoration(
+                        labelText: 'Revenue village',
+                      ),
+                    ),
+                    TextFormField(
+                      controller: town,
+                      decoration: const InputDecoration(
+                        labelText: 'Town (urban)',
+                      ),
+                    ),
+                    TextFormField(
+                      controller: ward,
+                      decoration: const InputDecoration(
+                        labelText: 'Ward (urban)',
+                      ),
+                    ),
+                    TextFormField(
+                      controller: block,
+                      decoration: const InputDecoration(
+                        labelText: 'Block (urban)',
+                      ),
+                    ),
+                    const Divider(height: 24),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'First parcel identifier',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: identifierSystem,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Identifier type',
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'survey_number',
+                          child: Text('Survey number'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'subdivision',
+                          child: Text('Subdivision'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'old_survey_number',
+                          child: Text('Old survey number'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'tslr_number',
+                          child: Text('TSLR number'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'ward_block_town_survey',
+                          child: Text('Ward / Block / Town survey'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'patta_number',
+                          child: Text('Patta number'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'registration_document_number',
+                          child: Text('Registration document number'),
+                        ),
+                        DropdownMenuItem(value: 'other', child: Text('Other')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => identifierSystem = value);
+                        }
+                      },
+                    ),
+                    TextFormField(
+                      controller: rawIdentifier,
+                      maxLength: 120,
+                      decoration: const InputDecoration(
+                        labelText: 'Identifier value',
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Enter the identifier as written in the source.'
+                          : null,
+                    ),
+                    TextFormField(
+                      controller: normalizedIdentifier,
+                      maxLength: 120,
+                      decoration: const InputDecoration(
+                        labelText: 'Normalized value (optional)',
+                      ),
+                    ),
+                    const Text(
+                      'Enter the source value as written. Normalization is a separate convenience value and does not replace the original.',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(dialogContext, {
+                  'localityType': localityType,
+                  'district': district.text.trim(),
+                  'taluk': taluk.text.trim(),
+                  'revenueVillage': village.text.trim(),
+                  'town': town.text.trim(),
+                  'ward': ward.text.trim(),
+                  'block': block.text.trim(),
+                  'identifierSystem': identifierSystem,
+                  'rawIdentifier': rawIdentifier.text.trim(),
+                  'normalizedIdentifier': normalizedIdentifier.text.trim(),
+                });
+              },
+              child: const Text('Save parcel'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    for (final controller in [
+      district,
+      taluk,
+      village,
+      town,
+      ward,
+      block,
+      rawIdentifier,
+      normalizedIdentifier,
+    ]) {
+      controller.dispose();
+    }
+    if (result == null || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(parcelRepositoryProvider)
+          .createParcel(
+            caseId: caseId,
+            localityType: result['localityType']! as String,
+            district: _nullableText(result['district']),
+            taluk: _nullableText(result['taluk']),
+            revenueVillage: _nullableText(result['revenueVillage']),
+            town: _nullableText(result['town']),
+            ward: _nullableText(result['ward']),
+            block: _nullableText(result['block']),
+            identifiers: [
+              {
+                'system': result['identifierSystem'],
+                'rawValue': result['rawIdentifier'],
+                if ((result['normalizedIdentifier']! as String).isNotEmpty)
+                  'normalizedValue': result['normalizedIdentifier'],
+              },
+            ],
+          );
+      ref.invalidate(parcelsProvider(caseId));
+      _showMessage('Parcel record saved.');
+    } catch (error) {
+      _showMessage('Parcel could not be saved: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String? _nullableText(Object? value) {
+    final text = value as String?;
+    return text == null || text.trim().isEmpty ? null : text.trim();
   }
 
   Future<void> _propose(
@@ -299,8 +542,7 @@ class _LiveIdentifierReviewPanelState
                             ),
                           ),
                       ],
-                      onChanged: (value) =>
-                          setDialogState(() => toId = value),
+                      onChanged: (value) => setDialogState(() => toId = value),
                       validator: (value) {
                         if (value == null) {
                           return 'Select a target identifier.';
@@ -316,12 +558,30 @@ class _LiveIdentifierReviewPanelState
                       initialValue: relation,
                       decoration: const InputDecoration(labelText: 'Relation'),
                       items: const [
-                        DropdownMenuItem(value: 'same_as', child: Text('Same as')),
-                        DropdownMenuItem(value: 'split_into', child: Text('Split into')),
-                        DropdownMenuItem(value: 'merged_into', child: Text('Merged into')),
-                        DropdownMenuItem(value: 'renumbered_to', child: Text('Renumbered to')),
-                        DropdownMenuItem(value: 'partial', child: Text('Partial relationship')),
-                        DropdownMenuItem(value: 'uncertain', child: Text('Uncertain')),
+                        DropdownMenuItem(
+                          value: 'same_as',
+                          child: Text('Same as'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'split_into',
+                          child: Text('Split into'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'merged_into',
+                          child: Text('Merged into'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'renumbered_to',
+                          child: Text('Renumbered to'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'partial',
+                          child: Text('Partial relationship'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'uncertain',
+                          child: Text('Uncertain'),
+                        ),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -340,7 +600,8 @@ class _LiveIdentifierReviewPanelState
                         hintText: 'Describe what the source document shows.',
                         border: OutlineInputBorder(),
                       ),
-                      validator: (value) => value == null || value.trim().isEmpty
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
                           ? 'Add an evidence summary.'
                           : null,
                     ),
@@ -403,7 +664,9 @@ class _LiveIdentifierReviewPanelState
 
     setState(() => _busy = true);
     try {
-      await ref.read(identifierCorrelationRepositoryProvider).proposeCorrelation(
+      await ref
+          .read(identifierCorrelationRepositoryProvider)
+          .proposeCorrelation(
             caseId: caseId,
             fromIdentifierId: result['fromIdentifierId']!,
             toIdentifierId: result['toIdentifierId']!,
@@ -437,7 +700,9 @@ class _LiveIdentifierReviewPanelState
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: status,
-                  decoration: const InputDecoration(labelText: 'Review outcome'),
+                  decoration: const InputDecoration(
+                    labelText: 'Review outcome',
+                  ),
                   items: const [
                     DropdownMenuItem(
                       value: 'accepted',
@@ -490,15 +755,16 @@ class _LiveIdentifierReviewPanelState
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: reason.text.trim().isEmpty ||
+              onPressed:
+                  reason.text.trim().isEmpty ||
                       (status == 'accepted' &&
                           item.evidenceReference == null &&
                           item.sourceDocumentVersionId == null)
                   ? null
                   : () => Navigator.pop(dialogContext, {
-                        'status': status,
-                        'reason': reason.text.trim(),
-                      }),
+                      'status': status,
+                      'reason': reason.text.trim(),
+                    }),
               child: const Text('Save review'),
             ),
           ],
@@ -510,7 +776,9 @@ class _LiveIdentifierReviewPanelState
 
     setState(() => _busy = true);
     try {
-      await ref.read(identifierCorrelationRepositoryProvider).reviewCorrelation(
+      await ref
+          .read(identifierCorrelationRepositoryProvider)
+          .reviewCorrelation(
             caseId: caseId,
             correlationId: item.id,
             status: result['status']!,
@@ -529,15 +797,17 @@ class _LiveIdentifierReviewPanelState
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
 class _IdentifierInventory extends StatelessWidget {
-  const _IdentifierInventory({required this.identifiers});
+  const _IdentifierInventory({required this.identifiers, this.onAddParcel});
 
   final List<ParcelIdentifier> identifiers;
+  final VoidCallback? onAddParcel;
 
   @override
   Widget build(BuildContext context) {
@@ -551,13 +821,24 @@ class _IdentifierInventory extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Parcel identifiers',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Parcel identifiers',
+                  style: TextStyle(
+                    color: AppColors.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: onAddParcel,
+                icon: const Icon(Icons.add_rounded, size: 15),
+                label: const Text('Add parcel'),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           if (identifiers.isEmpty)
@@ -615,11 +896,13 @@ class _CorrelationCard extends StatelessWidget {
     final tone = status == 'accepted'
         ? StatusTone.success
         : status == 'rejected'
-            ? StatusTone.danger
-            : StatusTone.warning;
-    final from = '${item.fromSystem ?? 'Identifier'}: '
+        ? StatusTone.danger
+        : StatusTone.warning;
+    final from =
+        '${item.fromSystem ?? 'Identifier'}: '
         '${item.fromRawValue ?? item.fromIdentifierId}';
-    final to = '${item.toSystem ?? 'Identifier'}: '
+    final to =
+        '${item.toSystem ?? 'Identifier'}: '
         '${item.toRawValue ?? item.toIdentifierId}';
 
     return Container(
@@ -649,7 +932,10 @@ class _CorrelationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(from, style: const TextStyle(fontSize: 11, color: AppColors.ink)),
+          Text(
+            from,
+            style: const TextStyle(fontSize: 11, color: AppColors.ink),
+          ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 4),
             child: Icon(Icons.south_rounded, size: 15, color: AppColors.muted),
@@ -685,7 +971,8 @@ class _CorrelationCard extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            for (final IdentifierCorrelationReviewEvent event in item.reviewEvents)
+            for (final IdentifierCorrelationReviewEvent event
+                in item.reviewEvents)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
@@ -726,44 +1013,44 @@ class _AccessNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.canvas,
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: AppColors.forest, size: 19),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.ink,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    detail,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 11,
-                      height: 1.45,
-                    ),
-                  ),
-                ],
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: AppColors.canvas,
+      borderRadius: BorderRadius.circular(13),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: AppColors.forest, size: 19),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                detail,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _InlineError extends StatelessWidget {
@@ -774,17 +1061,14 @@ class _InlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(color: AppColors.red, fontSize: 11),
-            ),
-          ),
-          IconButton(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      );
+    children: [
+      Expanded(
+        child: Text(
+          message,
+          style: const TextStyle(color: AppColors.red, fontSize: 11),
+        ),
+      ),
+      IconButton(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded)),
+    ],
+  );
 }

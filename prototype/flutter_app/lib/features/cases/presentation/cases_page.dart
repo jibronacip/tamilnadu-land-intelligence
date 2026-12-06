@@ -112,6 +112,9 @@ class CasesPage extends ConsumerWidget {
                       onTap: item.status == 'active'
                           ? () => context.push('/cases/${item.id}/natham')
                           : null,
+                      onDocuments: item.status == 'active'
+                          ? () => context.push('/cases/${item.id}/documents')
+                          : null,
                     ),
                 ],
               );
@@ -161,31 +164,35 @@ class CasesPage extends ConsumerWidget {
     if (title == null || title.trim().isEmpty) return;
 
     try {
-      await ref.read(caseRepositoryProvider).createCase(
-            title: title,
-            preferredLanguage: preferredLanguage,
-          );
+      await ref
+          .read(caseRepositoryProvider)
+          .createCase(title: title, preferredLanguage: preferredLanguage);
       ref.invalidate(casesProvider);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.caseCreated)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.caseCreated)));
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.caseCreateFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.caseCreateFailed)));
       }
     }
   }
 }
 
 class _CaseCard extends StatelessWidget {
-  const _CaseCard({required this.item, required this.onTap});
+  const _CaseCard({
+    required this.item,
+    required this.onTap,
+    required this.onDocuments,
+  });
 
   final LandCase item;
   final VoidCallback? onTap;
+  final VoidCallback? onDocuments;
 
   @override
   Widget build(BuildContext context) {
@@ -195,15 +202,23 @@ class _CaseCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        leading: const CircleAvatar(
-          child: Icon(Icons.folder_copy_outlined),
-        ),
+        leading: const CircleAvatar(child: Icon(Icons.folder_copy_outlined)),
         title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 5),
           child: Text('${item.role} · $status'),
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: l10n.caseDocuments,
+              onPressed: onDocuments,
+              icon: const Icon(Icons.folder_open_outlined),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
         onTap: onTap,
       ),
     );
@@ -239,10 +254,7 @@ class _AccessNotice extends StatelessWidget {
                   Text(title, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
                   Text(message, textAlign: TextAlign.center),
-                  if (action != null) ...[
-                    const SizedBox(height: 20),
-                    action!,
-                  ],
+                  if (action != null) ...[const SizedBox(height: 20), action!],
                 ],
               ),
             ),

@@ -194,6 +194,10 @@ export function createCaseRouter({ pool, storage = null }) {
                   jsonb_agg(DISTINCT page.derivative_storage_key)
                     FILTER (WHERE page.derivative_storage_key IS NOT NULL),
                   '[]'::jsonb
+                ) || COALESCE(
+                  jsonb_agg(DISTINCT page.thumbnail_storage_key)
+                    FILTER (WHERE page.thumbnail_storage_key IS NOT NULL),
+                  '[]'::jsonb
                 )
          FROM app.documents d
          JOIN app.document_versions dv ON dv.document_id = d.id

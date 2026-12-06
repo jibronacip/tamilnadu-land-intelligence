@@ -49,6 +49,7 @@ function makeClient({ role = "owner", member = true, version = true, field = tru
             previousValue: { value: "142/3A" },
             submittedValue: values[5] == null ? null : JSON.parse(values[5]),
             reason: values[6],
+            fieldKey: values[7],
             reviewerUserId: userId,
             createdAt: "2026-12-06T00:00:00.000Z"
           }]
@@ -125,7 +126,8 @@ test("reviewers can append a correction while raw extraction data remains unchan
     .send({
       action: "corrected",
       submittedValue: { value: "142/3B" },
-      reason: "Checked against the source page."
+      reason: "Checked against the source page.",
+      fieldKey: "survey_number"
     });
 
   assert.equal(response.status, 201);
@@ -135,6 +137,8 @@ test("reviewers can append a correction while raw extraction data remains unchan
   assert.deepEqual(insert.values.slice(0, 3), [fieldId, userId, "corrected"]);
   assert.equal(insert.values[4], "142/3A");
   assert.equal(insert.values[5], JSON.stringify({ value: "142/3B" }));
+  assert.equal(insert.values[7], "survey_number");
+  assert.equal(response.body.data.fieldKey, "survey_number");
   assert.ok(statements.some((entry) => entry.sql.includes("INSERT INTO app.audit_events")));
   assert.equal(statements.at(-1).sql, "COMMIT");
 });
@@ -163,6 +167,11 @@ test("corrected reviews require a replacement value, cap its size and reject une
     .post(`/api/v1/cases/${caseId}/documents/${versionId}/extractions/${runId}/fields/${fieldId}/reviews`)
     .send({ action: "corrected", submittedValue: "x".repeat(8193) });
   assert.equal(oversizedValue.status, 400);
+
+  const invalidClassification = await request(appWith(pool))
+    .post(`/api/v1/cases/${caseId}/documents/${versionId}/extractions/${runId}/fields/${fieldId}/reviews`)
+    .send({ action: "confirmed", fieldKey: "ownership_status" });
+  assert.equal(invalidClassification.status, 400);
 
   const extraField = await request(appWith(pool))
     .post(`/api/v1/cases/${caseId}/documents/${versionId}/extractions/${runId}/fields/${fieldId}/reviews`)

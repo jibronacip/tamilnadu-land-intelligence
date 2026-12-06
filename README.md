@@ -139,3 +139,9 @@ The Flutter client targets Android and iOS as equal first-class platforms. See [
 - [Flutter UI Prototype](prototype/flutter_app/README.md): current application workspace source.
 
 The showcase is being developed in demo mode with synthetic data. It is not a hosted public demo, and production authentication, secure cloud file storage, OCR and live government integrations are not active.
+
+## Android preview builds
+
+- Pull requests and pushes to `main` build an installable debug APK. Download it from the successful `Flutter mobile quality` workflow run under Artifacts. Artifacts expire after 14 days.
+- Version tags create signed Android preview releases on the [GitHub Releases page](https://github.com/jibronacip/tamilnadu-land-intelligence/releases). The first release requires the protected Android upload-keystore secrets described in [Delivery, Data and Cloud Operations](product/delivery-data-operations-plan.md).
+- Preview builds are demo-only until hosted authentication and backend services pass their release gates. Use synthetic data only. Do not upload real land records, identity documents or credentials.

@@ -13,6 +13,9 @@ test("local storage inventory paginates private objects by key", async () => {
     await storage.putStream("quarantine/b", Readable.from([Buffer.from("b")]));
     await storage.putStream("quarantine/a", Readable.from([Buffer.from("a")]));
     await storage.putStream("derivatives/page-1", Readable.from([Buffer.from("page")]));
+    await storage.putStream("sources/tn-land-eservices/source-1", Readable.from([Buffer.from("official")]));
+    const sourceInventory = await storage.listObjects({ prefix: "sources/" });
+    assert.equal(sourceInventory.objects[0].key, "sources/tn-land-eservices/source-1");
     const first = await storage.listObjects({ prefix: "quarantine/", maxKeys: 1 });
     assert.equal(first.objects.length, 1);
     assert.equal(first.objects[0].key, "quarantine/a");
@@ -34,6 +37,7 @@ test("local storage inventory rejects unsupported prefixes", async () => {
   try {
     const storage = createLocalPrivateStorage({ root });
     await assert.rejects(storage.listObjects({ prefix: "public/" }), /Unsupported private storage inventory prefix/);
+    assert.equal((await storage.listObjects({ prefix: "sources/" })).objects.length, 0);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

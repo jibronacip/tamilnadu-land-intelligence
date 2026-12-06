@@ -44,10 +44,17 @@ export function createDocumentDeletionRouter({ pool }) {
       const selected = await client.query(
         `SELECT dv.id, dv.document_id, dv.private_storage_key, dv.lifecycle_status,
                 COALESCE((
-                  SELECT jsonb_agg(page.derivative_storage_key)
-                  FROM app.document_pages page
-                  WHERE page.document_version_id = dv.id
-                    AND page.derivative_storage_key IS NOT NULL
+                  SELECT jsonb_agg(asset.storage_key)
+                  FROM (
+                    SELECT page.derivative_storage_key AS storage_key
+                    FROM app.document_pages page
+                    WHERE page.document_version_id = dv.id
+                    UNION
+                    SELECT page.thumbnail_storage_key AS storage_key
+                    FROM app.document_pages page
+                    WHERE page.document_version_id = dv.id
+                  ) asset
+                  WHERE asset.storage_key IS NOT NULL
                 ), '[]'::jsonb) AS derivative_storage_keys
          FROM app.document_versions dv
          JOIN app.documents d ON d.id = dv.document_id
