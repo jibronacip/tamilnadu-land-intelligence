@@ -70,6 +70,8 @@ jobs:
           assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence\"' in manifest_text
           assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence.pilot\"' in manifest_text
           assert 'android:host=\"auth-callback\"' in manifest_text
+          assert 'android:name=\"flutter_deeplinking_enabled\"' in manifest_text
+          assert 'android:value=\"false\"' in manifest_text
           PY
       - name: Resolve packages
         run: flutter pub get
