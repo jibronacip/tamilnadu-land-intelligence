@@ -29,10 +29,20 @@ workspace.
 
 The saved workflow stores a private input snapshot and generated evidence plan
 in the case database. Each create/update appends an immutable revision. The
-metadata-only audit event records issue, status and revision, not raw
-classification text, parcel identifiers or search details. Investigation
-revisions are immutable. Direct investigation deletion is blocked; approved
-parent-case deletion cascades through investigation and revision records.
+metadata-only audit event records issue, status, revision and source-field
+count, not raw classification text, parcel identifiers or search details.
+Investigation revisions and their source-field links are immutable. Direct
+investigation deletion is blocked; approved parent-case deletion cascades
+through investigation, revision and source-link records.
+
+A revision may link up to 50 OCR fields using `sourceFieldIds`. The API
+resolves each ID inside the same case and accepts it only when the document is
+available, malware-clean, its extraction run succeeded or partially succeeded,
+and its latest review event is `confirmed` or `corrected`. The link stores the
+exact field and review-event IDs. The detail endpoint returns the linked field's
+raw text, reviewed value, page, document version and OCR engine metadata.
+Document deletion cascades remove the links. Natham snapshots retain only the
+field IDs, not a second copy of document text.
 
 Updates require `expectedVersion`. A stale version returns HTTP 409 with the
 current version. The client must reload before retrying.
@@ -44,6 +54,7 @@ filing, or independently verify supplied evidence.
 
 The request captures:
 
+- `sourceFieldIds` for up to 50 exact OCR field IDs already confirmed or corrected by a case reviewer.
 - District, taluk, village and locality type.
 - Exact land-classification text, document type, record year, column/remark,
   source page, source state, issuing office and source reference where known.
@@ -118,9 +129,10 @@ record system, date and issue.
 ## Current limitations
 
 - Triage input is supplied by the caller. The endpoint does not inspect uploaded
-  documents or independently verify a portal search.
-- Saved investigations preserve supplied evidence snapshots and revisions, but
-  they do not yet link each classification entry to a stored document version.
+  documents, generate OCR, or independently verify a portal search.
+- Selected reviewed OCR fields are linked to the saved investigation revision.
+  Classification entries are still entered by the caller; the API does not
+  automatically map extracted values into legal or administrative fields.
 - It does not select a specific officer or statutory appeal forum. It asks the
   product/user to identify the original record custodian and competent
   authority from the parcel's jurisdiction and the source order.
