@@ -141,14 +141,14 @@ test("configuration rejects unsafe orphan grace periods", () => {
 });
 
 
-test("OIDC access token maximum age defaults to fifteen minutes", () => {
+test("OIDC access token maximum age defaults to one hour", () => {
   const config = loadConfig({
     ...base,
     OIDC_ISSUER: "https://issuer.example",
     OIDC_AUDIENCE: "land-intelligence-api",
     OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json"
   });
-  assert.equal(config.oidc.maxTokenAgeSeconds, 900);
+  assert.equal(config.oidc.maxTokenAgeSeconds, 3600);
 });
 
 test("OIDC access token maximum age is configurable within safe bounds", () => {

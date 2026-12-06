@@ -39,7 +39,7 @@ const envSchema = z.object({
   OIDC_ISSUER: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_AUDIENCE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
-  OIDC_MAX_TOKEN_AGE_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  OIDC_MAX_TOKEN_AGE_SECONDS: z.coerce.number().int().min(60).max(3600).default(3600),
   OIDC_EXPECTED_TOKEN_USE: z.preprocess((value) => value === "" ? undefined : value, z.enum(["access"]).optional()),
   OIDC_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   OIDC_REQUIRED_ROLE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).max(64).optional())

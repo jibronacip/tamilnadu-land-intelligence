@@ -485,3 +485,5 @@ role-based review was performed, unresolved follow-ups, and the next ready task
 - **Next:** Validate the user's Supabase project settings and deploy the API only after the database and asymmetric signing-key configuration are confirmed.
 
 - **CI follow-up:** The first GitHub run caught the CocoaPods install step in the Android job (`pod` is unavailable on Ubuntu). Moved that step to the macOS iOS job and added Android callback-manifest assertions to the Android preflight. The backend CI job passed; a corrected workflow run is required to confirm Android and iOS CI.
+
+- **Supabase token lifetime alignment:** Updated the backend OIDC maximum-token-age default to 3600 seconds. Supabase's default access-token lifetime is one hour; the previous 900-second default would have rejected otherwise valid tokens after 15 minutes if the Render environment variable were absent. Render's explicit value was already 3600.
