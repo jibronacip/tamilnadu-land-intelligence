@@ -7,6 +7,8 @@ import { buildNathamInvestigation } from "../src/domain/natham-investigation.js"
 
 const caseId = "a6e8c3e1-04e6-49e0-9c4d-1d55d1a4a911";
 const userId = "6b8c18c0-7b9e-4c1b-8f14-9d67a4d8a8a1";
+const sourceFieldId = "e2f6b0d4-8c3a-4f7b-9d1e-6a2c5b8f3d7e";
+const sourceReviewEventId = "f3a7c1e5-9d4b-4a8c-8e2f-7b3d6c9a1e5f";
 const config = { corsOrigins: ["http://localhost:3000"], oidc: null };
 const logger = pino({ level: "silent" });
 const authenticate = (req, _res, next) => {
@@ -61,7 +63,13 @@ function appWith(pool) {
   return createApp({ config, pool, logger, authenticate });
 }
 
-function makeInvestigationPool({ role = "owner", member = true, currentVersion = 1, exists = true } = {}) {
+function makeInvestigationPool({
+  role = "owner",
+  member = true,
+  currentVersion = 1,
+  exists = true,
+  sourceFields = []
+} = {}) {
   const statements = [];
   const investigationId = "d1e5a9c3-7b2f-4a6d-8c1e-5f9a3b7d2c6e";
   const client = {
@@ -69,6 +77,9 @@ function makeInvestigationPool({ role = "owner", member = true, currentVersion =
       statements.push({ sql, values });
       if (sql.includes("SELECT cm.role")) {
         return { rowCount: member ? 1 : 0, rows: member ? [{ role }] : [] };
+      }
+      if (sql.includes("FROM app.field_extractions field")) {
+        return { rowCount: sourceFields.length, rows: sourceFields };
       }
       if (sql.includes("SELECT id, title, revision")) {
         return {
@@ -120,6 +131,12 @@ function makeInvestigationPool({ role = "owner", member = true, currentVersion =
         if (sql.includes("SELECT cm.role")) {
           return { rowCount: member ? 1 : 0, rows: member ? [{ role }] : [] };
         }
+        if (
+          sql.includes("FROM app.field_extractions field") ||
+          sql.includes("FROM app.natham_investigation_field_sources source")
+        ) {
+          return { rowCount: sourceFields.length, rows: sourceFields };
+        }
         if (sql.includes("FROM app.natham_investigations")) {
           return { rowCount: 1, rows: [{
             id: investigationId,
@@ -142,6 +159,28 @@ function makeInvestigationPool({ role = "owner", member = true, currentVersion =
     client,
     statements,
     investigationId
+  };
+}
+
+function reviewedSourceField(overrides = {}) {
+  return {
+    fieldExtractionId: sourceFieldId,
+    reviewEventId: sourceReviewEventId,
+    documentId: "a1b2c3d4-e5f6-4789-8abc-def012345678",
+    documentVersionId: "b2c3d4e5-f6a7-4890-9bcd-ef0123456789",
+    documentName: "natham-a-register.pdf",
+    pageNumber: 2,
+    fieldKey: "survey_number",
+    rawText: "142/3A",
+    parsedValue: { value: "142/3A" },
+    normalizedValue: { value: "142/3A" },
+    confidence: 0.97,
+    reviewAction: "confirmed",
+    reviewedValue: { value: "142/3A" },
+    reviewedAt: "2026-12-06T04:00:00.000Z",
+    engineName: "synthetic-fixture",
+    engineVersion: "1.0",
+    ...overrides
   };
 }
 
@@ -338,10 +377,81 @@ test("case owners and editors can save a Natham investigation with an immutable 
   assert.deepEqual(JSON.parse(audit.values[3]), {
     issue: "record_access",
     status: "ready_for_human_review",
-    revision: 1
+    revision: 1,
+    sourceFieldCount: 0
   });
   assert.equal(audit.values[3].includes("Grama Natham"), false);
   assert.equal(statements.at(-1).sql, "COMMIT");
+});
+
+test("Natham investigations link only the exact latest human-reviewed OCR field event", async () => {
+  const sourceField = reviewedSourceField();
+  const { pool, statements, investigationId } = makeInvestigationPool({
+    role: "editor",
+    sourceFields: [sourceField]
+  });
+  const response = await request(appWith(pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/`)
+    .send({
+      input: baseInput({ sourceFieldIds: [sourceFieldId] })
+    });
+
+  assert.equal(response.status, 201);
+  const lookup = statements.find((entry) =>
+    entry.sql.includes("FROM app.field_extractions field")
+  );
+  assert.deepEqual(lookup.values, [caseId, [sourceFieldId]]);
+  assert.match(lookup.sql, /review.action IN \('confirmed', 'corrected'\)/);
+  assert.match(lookup.sql, /version.malware_scan_status = 'clean'/);
+  assert.match(lookup.sql, /version.lifecycle_status = 'available'/);
+
+  const snapshot = statements.find((entry) =>
+    entry.sql.includes("INSERT INTO app.natham_investigations")
+  );
+  assert.deepEqual(JSON.parse(snapshot.values[5]).sourceFieldIds, [sourceFieldId]);
+  assert.equal(JSON.stringify(JSON.parse(snapshot.values[5])).includes("natham-a-register.pdf"), false);
+
+  const link = statements.find((entry) =>
+    entry.sql.includes("INSERT INTO app.natham_investigation_field_sources")
+  );
+  assert.deepEqual(link.values, [
+    investigationId,
+    1,
+    sourceFieldId,
+    sourceReviewEventId
+  ]);
+  assert.equal(statements.at(-1).sql, "COMMIT");
+});
+
+test("Natham refuses OCR fields that are not currently confirmed or corrected", async () => {
+  const { pool, statements } = makeInvestigationPool({ sourceFields: [] });
+  const response = await request(appWith(pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/`)
+    .send({ input: baseInput({ sourceFieldIds: [sourceFieldId] }) });
+
+  assert.equal(response.status, 422);
+  assert.equal(response.body.error.code, "SOURCE_FIELD_REVIEW_REQUIRED");
+  assert.equal(
+    statements.some((entry) => entry.sql.includes("INSERT INTO app.natham_investigations")),
+    false
+  );
+  assert.equal(statements.at(-1).sql, "ROLLBACK");
+});
+
+test("Natham source field identifiers must be unique", async () => {
+  const pool = {
+    connect: async () => {
+      throw new Error("Duplicate source identifiers must be rejected before database access.");
+    }
+  };
+  const response = await request(appWith(pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/`)
+    .send({
+      input: baseInput({ sourceFieldIds: [sourceFieldId, sourceFieldId] })
+    });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error.code, "VALIDATION_ERROR");
 });
 
 test("viewers and non-members cannot create a Natham investigation", async () => {
@@ -360,8 +470,12 @@ test("viewers and non-members cannot create a Natham investigation", async () =>
   assert.equal(outsider.statements.some((entry) => entry.sql.includes("INSERT INTO app.natham_investigations")), false);
 });
 
-test("case members can list and read saved Natham investigation revisions", async () => {
-  const { pool, investigationId } = makeInvestigationPool({ role: "viewer", currentVersion: 3 });
+test("case members can list and read saved Natham investigation revisions and source fields", async () => {
+  const { pool, investigationId } = makeInvestigationPool({
+    role: "viewer",
+    currentVersion: 3,
+    sourceFields: [reviewedSourceField()]
+  });
   const list = await request(appWith(pool))
     .get(`/api/v1/cases/${caseId}/natham-investigation/`);
   assert.equal(list.status, 200);
@@ -373,6 +487,9 @@ test("case members can list and read saved Natham investigation revisions", asyn
   assert.equal(detail.body.data.input.district, "Villupuram");
   assert.equal(detail.body.data.result.schemaVersion, "natham-investigation-v1");
   assert.equal(detail.body.data.history[0].revision, 3);
+  assert.equal(detail.body.data.sourceFields[0].fieldExtractionId, sourceFieldId);
+  assert.equal(detail.body.data.sourceFields[0].reviewEventId, sourceReviewEventId);
+  assert.equal(detail.body.data.sourceFields[0].reviewedValue.value, "142/3A");
 });
 
 test("owner/editor updates append a new Natham revision using optimistic concurrency", async () => {
