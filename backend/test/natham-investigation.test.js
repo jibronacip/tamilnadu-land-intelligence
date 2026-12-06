@@ -511,6 +511,32 @@ test("owner/editor updates append a new Natham revision using optimistic concurr
   assert.equal(statements.at(-1).sql, "COMMIT");
 });
 
+test("Natham updates append source links to the exact new revision", async () => {
+  const { pool, statements, investigationId } = makeInvestigationPool({
+    role: "owner",
+    currentVersion: 1,
+    sourceFields: [reviewedSourceField()]
+  });
+  const response = await request(appWith(pool))
+    .patch(`/api/v1/cases/${caseId}/natham-investigation/${investigationId}`)
+    .send({
+      expectedVersion: 1,
+      input: baseInput({ sourceFieldIds: [sourceFieldId] })
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.revision, 2);
+  const link = statements.find((entry) =>
+    entry.sql.includes("INSERT INTO app.natham_investigation_field_sources")
+  );
+  assert.deepEqual(link.values, [
+    investigationId,
+    2,
+    sourceFieldId,
+    sourceReviewEventId
+  ]);
+});
+
 test("stale Natham investigation updates return a version conflict without writing", async () => {
   const { pool, statements, investigationId } = makeInvestigationPool({ currentVersion: 2 });
   const response = await request(appWith(pool))
@@ -550,6 +576,22 @@ test("Natham triage endpoint requires active case membership and returns a state
   assert.equal(response.body.data.schemaVersion, "natham-investigation-v1");
   assert.equal(response.body.data.status, "evidence_collection");
   assert.ok(response.body.data.findings.some((item) => item.code === "ONLINE_SEARCH_NO_RESULT"));
+});
+
+test("Natham preview returns the exact reviewed OCR sources selected for the evidence plan", async () => {
+  const sourceField = reviewedSourceField({ reviewAction: "corrected" });
+  const { pool } = makeInvestigationPool({
+    role: "reviewer",
+    sourceFields: [sourceField]
+  });
+  const response = await request(appWith(pool))
+    .post(`/api/v1/cases/${caseId}/natham-investigation/triage`)
+    .send(baseInput({ sourceFieldIds: [sourceFieldId] }));
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.sourceFields.length, 1);
+  assert.equal(response.body.data.sourceFields[0].fieldExtractionId, sourceFieldId);
+  assert.equal(response.body.data.sourceFields[0].reviewAction, "corrected");
 });
 
 test("non-members cannot run Natham triage for another case", async () => {
