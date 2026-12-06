@@ -183,7 +183,7 @@ test("Natham source field links are immutable, pair-bound and cascade with sourc
         `INSERT INTO app.natham_investigation_field_sources
            (investigation_id, revision, field_extraction_id, review_event_id)
          VALUES ($1, 1, $2, $3)`,
-        [ids.investigation, ids.secondField, ids.review]
+        [ids.investigation, ids.field, ids.secondReview]
       ),
       /foreign key/i
     );

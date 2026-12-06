@@ -460,3 +460,10 @@ role-based review was performed, unresolved follow-ups, and the next ready task
 - Backend fixture recovery: the temporary copy exclusion also omitted the synthetic OCR fixture directory. Recreated a new synthetic v2 Tamil-English PNG and matching gold manifest, updated the fixture test and benchmark notes, and explicitly invalidated the old v1 confidence/5-of-5 smoke result for this new image. The manifest test passes. Real PaddleOCR integration against v2 remains unrun and must be rerun before publishing any v2 OCR performance claim.
 - Final backend verification after fixture recovery: `npm ci --no-audit --no-fund`, `npm run check` and `npm test` passed. Backend suite: 232 total, 226 passed, 0 failed, 6 expected database/real-inference skips.
 - Final Flutter verification after restoring formatting-only files: `flutter analyze` and `flutter test` exited successfully; the complete suite contains 145 passing tests.
+
+
+### 2026-12-06 — CI integration regression correction
+
+- The first GitHub Actions run exposed one PostGIS integration-test fixture issue in the Natham composite foreign-key test. Its negative insert reused a review-event ID already linked in the same investigation revision, so the earlier unique constraint correctly failed before the intended composite foreign-key constraint was reached.
+- Corrected the negative fixture to use the existing second review event with the wrong field ID. This now isolates the composite `(review_event_id, field_extraction_id)` foreign-key rule instead of colliding with the unique review-event constraint.
+- No production schema or application behavior changed. Re-run the backend suite and the GitHub PostGIS workflow after this test-only correction.
