@@ -124,6 +124,8 @@ void main() {
     appRouter.go('/overview');
     await tester.pumpWidget(_app());
 
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Evidence').last);
     await tester.pumpAndSettle();
 
@@ -138,7 +140,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Documents'), findsOneWidget);
+    expect(find.text('Documents'), findsWidgets);
     expect(find.text('Your case documents'), findsOneWidget);
     expect(find.text('Sign in to manage case documents'), findsOneWidget);
     expect(find.text('Uploaded records'), findsOneWidget);
@@ -153,8 +155,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('கண்ணோட்டம்'), findsOneWidget);
-    expect(find.text('ஆதாரங்கள்'), findsOneWidget);
     expect(find.text('மாதிரி தரவு'), findsOneWidget);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('ஆதாரங்கள்'), findsOneWidget);
   });
   testWidgets('official source library searches and displays scope cautions', (
     tester,

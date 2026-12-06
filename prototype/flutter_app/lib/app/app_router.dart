@@ -7,6 +7,7 @@ import '../features/documents/presentation/case_documents_page.dart';
 import '../features/documents/presentation/document_extraction_review_page.dart';
 import '../features/natham_investigation/presentation/natham_investigation_page.dart';
 import '../features/reference_library/presentation/official_sources_page.dart';
+import '../features/profile/presentation/profile_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/overview',
@@ -89,6 +90,7 @@ final appRouter = GoRouter(
         documentVersionId: state.pathParameters['documentVersionId']!,
       ),
     ),
+    GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
     GoRoute(
       path: '/document/:documentId',
       builder: (context, state) =>

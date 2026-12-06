@@ -109,6 +109,22 @@ class SupabaseAuthService {
 
   bool get hasSession => currentSession != null;
 
+  String? get currentUserEmail =>
+      isConfigured ? Supabase.instance.client.auth.currentUser?.email : null;
+
+  Map<String, dynamic> get currentUserMetadata => isConfigured
+      ? Map<String, dynamic>.from(
+          Supabase.instance.client.auth.currentUser?.userMetadata ?? const {},
+        )
+      : <String, dynamic>{};
+
+  Future<void> updateProfileMetadata(Map<String, dynamic> metadata) async {
+    _requireConfiguration();
+    await Supabase.instance.client.auth.updateUser(
+      UserAttributes(data: metadata),
+    );
+  }
+
   Stream<SupabaseAuthEvent> get authStateChanges => isConfigured
       ? Supabase.instance.client.auth.onAuthStateChange.map(
           (event) => SupabaseAuthEvent(
