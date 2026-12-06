@@ -489,3 +489,22 @@ role-based review was performed, unresolved follow-ups, and the next ready task
 - **Supabase token lifetime alignment:** Updated the backend OIDC maximum-token-age default to 3600 seconds. Supabase's default access-token lifetime is one hour; the previous 900-second default would have rejected otherwise valid tokens after 15 minutes if the Render environment variable were absent. Render's explicit value was already 3600.
 
 - **Render/Supabase TLS deployment fix:** Render's first migration attempt failed with `self-signed certificate in certificate chain`. Added `DB_SSL_CA_BASE64` support so the Supabase database root CA can be supplied securely as a Render environment value. PostgreSQL TLS certificate and hostname verification remain enabled (`rejectUnauthorized: true`). Added configuration tests and Render Blueprint declaration. Do not bypass TLS verification.
+
+
+### 2026-12-06 — PROD-005 bounded cross-source evidence search
+
+- Added authenticated `POST /api/v1/sources/evidence/search-all` for bounded cross-source OCR evidence retrieval. Candidate selection is limited to 25 pages per request and requires the latest active source version, current approval for storage/extraction/display/automated access/commercial use, the latest scan outcome being clean and no deletion job.
+- Candidate selection does not query OCR text. Each page is reopened through `readOfficialSourceEvidencePage`, which repeats permission/version/scan/deletion checks under locks and verifies the private payload checksum, source/document/version binding, page/region counts and each region checksum before returning text.
+- Results include exact source/version/document/extraction/page/region citations, source and extraction metadata, bounded coverage counts, and an explicit `generatedAnswer: false`. Matching is normalized substring matching over verified regions. No LLM or legal conclusion is produced.
+- This is a bounded corpus scan, not a persistent full-text/vector index. The six seeded sources remain link-only, so no source text is eligible for retrieval. No source content was ingested and no production data was accessed.
+- Tests added for permission scope predicates, clean-scan/deletion gates, hard page limits, empty approved corpus, request validation and authentication. Targeted source retrieval/API tests: 22 passed. Full backend `npm run check` passed. Full backend `npm test`: 244 total, 238 passed, 0 failed, 6 expected database/inference skips.
+- Not yet validated against a real approved source corpus or live Supabase/Render API. PostgreSQL integration and bilingual relevance evaluation remain outstanding. `PROD-005` stays In progress.
+
+### 2026-12-06 — REL-001 connected Android preview release pipeline
+
+- Updated the Android GitHub pre-release workflow to inject the deployed HTTPS Render API URL, Mumbai Supabase project URL and Supabase publishable key from GitHub repository Variables. The workflow validates these public values and refuses to publish an unconfigured demo-mode APK.
+- Kept Android release signing mandatory. The workflow still requires a stable user-owned upload keystore and four GitHub Actions Secrets. It does not fall back to an ephemeral debug signing identity.
+- Updated release notes and setup documentation with independent phone installation, separate tester accounts, Render cold-start expectations, checksum verification and the remaining storage/OCR safety boundary.
+- Corrected the Flutter README's stale Cognito setup text to describe the implemented Supabase PKCE auth and callback.
+- Flutter `analyze` passed with no issues. Flutter `test` passed all 148 tests. Backend `npm run check` passed and `npm test` passed: 244 total, 238 passed, 0 failed, 6 expected database/inference skips.
+- No signed GitHub APK has been published yet. GitHub repository Variables and the long-lived Android signing Secrets still need to be configured by the repository owner. No signing key was generated or exposed, and no release tag was created.

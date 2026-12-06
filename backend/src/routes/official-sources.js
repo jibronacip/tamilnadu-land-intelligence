@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { readOfficialSourceEvidencePage } from "../official-sources/retrieval.js";
+import { readOfficialSourceEvidencePage, searchOfficialSourceEvidence } from "../official-sources/retrieval.js";
 
 const querySchema = z.object({
   q: z.string().trim().max(120).optional(),
@@ -176,6 +176,45 @@ export function createOfficialSourcesRouter({ pool, storage = null, authenticate
         });
         return;
       }
+      next(error);
+    }
+  });
+
+  router.post("/evidence/search-all", authenticate, async (request, response, next) => {
+    response.setHeader("Cache-Control", "private, no-store");
+    response.setHeader("Vary", "Authorization");
+    const schema = z.object({
+      q: z.string().trim().min(1).max(120),
+      limit: z.number().int().min(1).max(20).default(10),
+      maxPages: z.number().int().min(1).max(25).default(20)
+    }).strict();
+    const parsed = schema.safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "The evidence search request is invalid.",
+          details: parsed.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            code: issue.code
+          }))
+        }
+      });
+      return;
+    }
+    if (!storage) {
+      response.status(503).json({
+        error: { code: "SOURCE_EVIDENCE_UNAVAILABLE", message: "Source evidence retrieval is not configured." }
+      });
+      return;
+    }
+    try {
+      const result = await searchOfficialSourceEvidence({
+        pool, storage, query: parsed.data.q,
+        limit: parsed.data.limit, maxPages: parsed.data.maxPages
+      });
+      response.json({ data: result });
+    } catch (error) {
       next(error);
     }
   });

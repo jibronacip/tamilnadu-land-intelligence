@@ -136,3 +136,22 @@ The backend verifies PostgreSQL TLS certificates. Supabase's database CA is not 
 4. Save changes and redeploy. The backend decodes the PEM and passes it to Node PostgreSQL TLS with `rejectUnauthorized: true`, retaining certificate and hostname verification.
 
 Never set `NODE_TLS_REJECT_UNAUTHORIZED=0`, `rejectUnauthorized: false`, or disable database SSL to work around certificate errors.
+
+
+## Android invited-pilot distribution
+
+The Android preview release workflow reads only public client configuration from GitHub repository Variables. Add these under the repository Settings → Secrets and variables → Actions → Variables:
+
+- `TLI_API_BASE_URL` = `https://tli-api-preview.onrender.com`
+- `TLI_SUPABASE_URL` = `https://jdagaqctjjwfwefekgns.supabase.co`
+- `TLI_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_...` key from the Mumbai Supabase project. A legacy `anon` public key is also accepted if the project has not issued a publishable key.
+
+These are public app configuration values, not database or service-role credentials. Never add a Supabase secret/service-role key, database password, S3 secret or JWT signing secret to the mobile build.
+
+The workflow also requires the Android signing values under GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. The keystore is a long-lived app identity. Keep an offline encrypted backup and never regenerate it for an existing app identity. Without these secrets, no signed GitHub APK is published.
+
+After configuring the public Variables and signing Secrets, publish a tag matching `prototype/flutter_app/pubspec.yaml` (currently `v0.1.0`). The workflow runs backend migration/tests and Flutter analysis/tests before publishing a GitHub pre-release with a universal signed APK and SHA-256 checksum. Test the first install and an in-place upgrade on a spare Android device before inviting other users. Do not install a differently signed build over an existing installation; Android rejects the signature mismatch.
+
+The APK is independent of USB after installation. It reaches the API over mobile data or Wi-Fi. USB is only needed for direct development/debugging. The first Render Free API request after idle can be delayed by a cold start. Case/document APIs require a signed-in app account. Each friend should register their own Supabase account. GitHub, Supabase dashboard and Render dashboard credentials are not app credentials.
+
+Before inviting friends, configure custom SMTP under Supabase Authentication → SMTP Settings and test email confirmation and password recovery with an external address. Supabase's default email sender is restricted to team-member addresses and limited to approximately two messages per hour. Do not announce open registration until the external email flow has been tested.

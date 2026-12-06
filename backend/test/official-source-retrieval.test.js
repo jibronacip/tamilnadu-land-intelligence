@@ -137,6 +137,7 @@ test("retrieval refuses an assistant purpose without automated-access permission
     (error) => error.code === "SOURCE_EVIDENCE_NOT_AVAILABLE"
   );
   assert.equal(value.opened(), 0);
+  assert.match(value.statements.find((sql) => sql.includes("FROM app.official_source_documents document")), /ORDER BY event\.created_at DESC,event\.id DESC LIMIT 1\)='scan_clean'/);
 });
 
 test("retrieval refuses a text payload checksum mismatch", async () => {
@@ -185,4 +186,79 @@ test("retrieval refuses assistant use without explicit commercial-use permission
     (error) => error.code === "SOURCE_EVIDENCE_NOT_AVAILABLE"
   );
   assert.equal(value.opened(), 0);
+});
+
+test("global evidence search bounds candidate pages and requires every assistant permission scope", async () => {
+  const { searchOfficialSourceEvidence } = await import("../src/official-sources/retrieval.js");
+  let sqlSeen = "";
+  let valuesSeen;
+  const result = await searchOfficialSourceEvidence({
+    pool: {
+      query: async (sql, values) => {
+        sqlSeen = sql;
+        valuesSeen = values;
+        return { rowCount: 0, rows: [] };
+      }
+    },
+    storage: {},
+    query: "பட்டா",
+    limit: 5,
+    maxPages: 12
+  });
+  assert.deepEqual(valuesSeen, [13]);
+  assert.match(sqlSeen, /permission\.allowed_store = TRUE/);
+  assert.match(sqlSeen, /permission\.allowed_extract = TRUE/);
+  assert.match(sqlSeen, /permission\.allowed_display = TRUE/);
+  assert.match(sqlSeen, /permission\.automated_access = TRUE/);
+  assert.match(sqlSeen, /permission\.commercial_use = TRUE/);
+  assert.match(sqlSeen, /event\.event_code IN \('scan_clean', 'scan_rejected', 'scan_error'\)/);
+  assert.match(sqlSeen, /ORDER BY event\.created_at DESC, event\.id DESC/);
+  assert.match(sqlSeen, /= 'scan_clean'/);
+  assert.match(sqlSeen, /official_source_deletion_jobs/);
+  assert.match(sqlSeen, /LIMIT \$1/);
+  assert.deepEqual(result.matches, []);
+  assert.equal(result.generatedAnswer, false);
+  assert.equal(result.searchScope, "approved_corpus_bounded_scan");
+  assert.deepEqual(result.coverage, {
+    candidatePages: 0, pagesExamined: 0, maxPages: 12, truncated: false
+  });
+});
+
+test("global evidence search rejects unbounded or empty requests before querying", async () => {
+  const { searchOfficialSourceEvidence } = await import("../src/official-sources/retrieval.js");
+  const pool = { query: async () => { throw new Error("database must not be queried"); } };
+  await assert.rejects(
+    searchOfficialSourceEvidence({ pool, storage: {}, query: " ", maxPages: 20 }),
+    (error) => error.code === "INVALID_SOURCE_EVIDENCE_SEARCH"
+  );
+  await assert.rejects(
+    searchOfficialSourceEvidence({ pool, storage: {}, query: "patta", maxPages: 26 }),
+    (error) => error.code === "INVALID_SOURCE_EVIDENCE_SEARCH"
+  );
+});
+
+test("global evidence search returns only verified text with exact citations", async () => {
+  const { searchOfficialSourceEvidence } = await import("../src/official-sources/retrieval.js");
+  const value = fixture();
+  const originalQuery = value.pool.query.bind(value.pool);
+  value.pool.query = async (sql, values) => {
+    if (sql.includes('SELECT document.id AS "sourceDocumentId"')) {
+      assert.deepEqual(values, [6]);
+      return { rowCount: 1, rows: [{ sourceDocumentId, pageNumber: 1 }] };
+    }
+    return originalQuery(sql, values);
+  };
+  const result = await searchOfficialSourceEvidence({
+    pool: value.pool, storage: value.storage, query: "பட்டா", limit: 5, maxPages: 5
+  });
+  assert.equal(result.matches.length, 1);
+  assert.equal(result.matches[0].text, text);
+  assert.equal(result.matches[0].citation.sourceDocumentId, sourceDocumentId);
+  assert.equal(result.matches[0].citation.pageNumber, 1);
+  assert.equal(result.matches[0].citation.regionId, regionId);
+  assert.equal(result.pagesExamined, undefined);
+  assert.deepEqual(result.coverage, {
+    candidatePages: 1, pagesExamined: 1, maxPages: 5, truncated: false
+  });
+  assert.equal(result.generatedAnswer, false);
 });

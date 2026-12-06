@@ -113,6 +113,23 @@ jobs:
           assert version, 'Could not read app version from pubspec.yaml'
           assert os.environ['RELEASE_TAG'] == f"v{version.group(1)}", 'Tag must match the app version in pubspec.yaml'
           PY
+      - name: Validate public pilot app configuration
+        env:
+          API_BASE_URL: ${{ vars.TLI_API_BASE_URL }}
+          SUPABASE_URL: ${{ vars.TLI_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.TLI_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          for name in ("API_BASE_URL", "SUPABASE_URL"):
+              value = os.environ.get(name, "").strip()
+              parsed = urlparse(value)
+              assert parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password and not parsed.query and not parsed.fragment, f"GitHub repository variable TLI_{name} must be a valid HTTPS URL"
+          key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+          assert key and key.startswith(("sb_publishable_", "eyJ")), "Set GitHub repository variable TLI_SUPABASE_PUBLISHABLE_KEY to the Supabase publishable key (or legacy anon public key)"
+          PY
       - name: Resolve packages and localizations
         run: |
           flutter pub get
@@ -121,14 +138,21 @@ jobs:
         run: |
           flutter analyze
           flutter test
-      - name: Build signed universal APK
+      - name: Build signed universal APK connected to the pilot API
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/tli-upload-key.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           REQUIRE_RELEASE_SIGNING: "true"
-        run: flutter build apk --release
+          API_BASE_URL: ${{ vars.TLI_API_BASE_URL }}
+          SUPABASE_URL: ${{ vars.TLI_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.TLI_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
       - name: Prepare checksummed release assets
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -149,8 +173,11 @@ jobs:
           This is a pre-release APK for invited testing. It is not a government service and is not a production land-record platform.
 
           - Install the APK on a compatible Android device.
-          - The current public preview is demo-mode unless a separately configured HTTPS API and identity provider are supplied.
-          - Use synthetic/sample information only. Do not upload real deeds, patta extracts, identity documents, private land records or credentials.
+          - This APK is built with the configured HTTPS preview API and Supabase Auth.
+          - Register a personal account. Each tester must use a separate account.
+          - Use synthetic/sample information only. Document uploads and OCR remain disabled until the secure worker infrastructure is enabled and tested.
+          - Do not upload real deeds, patta extracts, identity documents, private land records or credentials.
+          - Render Free may sleep while idle. The first API request after inactivity can take around a minute.
           - Check the published SHA-256 file before installation.
           - Report issues through the repository Issues page.
           EOF

@@ -61,6 +61,14 @@ Each action references the issue/evidence IDs, required evidence, suggested auth
 
 Answers cite source records and document page/field references. Exports mask personal identifiers by default and include scope/disclaimer.
 
+## Official source evidence retrieval (limited pilot capability)
+- GET /api/v1/sources
+- GET /api/v1/sources/:sourceId/versions
+- POST /api/v1/sources/evidence/search (authenticated, exact source document/page)
+- POST /api/v1/sources/evidence/search-all (authenticated, bounded cross-source search)
+
+The cross-source request accepts `q`, optional `limit` (1–20) and `maxPages` (1–25). Candidate pages must belong to the latest active source version and have current approved storage, extraction, display, automated-access and commercial-use scopes, a latest clean scan outcome and no deletion job. Every page is then re-read through the checksum-verifying service before text is returned. Responses include source/version/document/extraction/page/region citation anchors, source checked date, search coverage and `generatedAnswer: false`. This is a bounded substring scan, not a persistent full-text/vector index or a generated assistant answer. No seeded source is currently approved for ingestion, so the corpus remains empty.
+
 ## Source-check registry (future gated capability)
 - POST /api/v1/cases/:caseId/source-checks
 - GET /api/v1/source-checks/:sourceCheckId

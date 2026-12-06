@@ -4,7 +4,7 @@ A mobile-first, responsive Flutter prototype for Tamil Nadu Land Intelligence.
 
 ## Status
 
-Mobile-first Flutter prototype with synthetic workspace data, local PDF/image viewing and a live case-scoped document client. When API, identity and private-storage settings are configured, the app lists case documents, streams PDF/JPEG/PNG uploads into backend quarantine, displays scan status, loads persisted extraction runs and submits append-only human field reviews. The evidence workspace also lists case-scoped spatial validation reports, imports geometry-free CLI JSON reports and records reviewer decisions through the backend API. The domain includes provenance-aware OCR contracts, bounded PDF and raster-image page renderers, and private page-derivative storage. A self-hosted PaddleOCR 3.7.0 / PP-OCRv5 Tamil-English backend worker now generates source-linked OCR regions after malware clearance. It remains disabled by default until the private Python runtime, model cache, ClamAV scanner and storage settings are configured. No map provider or 3D renderer is connected. The provider-configurable Cognito OIDC client supports browser-based PKCE login and secure token storage, but remains disabled until a development user pool and native callback configuration are supplied.
+Mobile-first Flutter prototype with synthetic workspace data, local PDF/image viewing and a live case-scoped document client. When API, identity and private-storage settings are configured, the app lists case documents, streams PDF/JPEG/PNG uploads into backend quarantine, displays scan status, loads persisted extraction runs and submits append-only human field reviews. The evidence workspace also lists case-scoped spatial validation reports, imports geometry-free CLI JSON reports and records reviewer decisions through the backend API. The domain includes provenance-aware OCR contracts, bounded PDF and raster-image page renderers, and private page-derivative storage. A self-hosted PaddleOCR 3.7.0 / PP-OCRv5 Tamil-English backend worker now generates source-linked OCR regions after malware clearance. It remains disabled by default until the private Python runtime, model cache, ClamAV scanner and storage settings are configured. No map provider or 3D renderer is connected. Supabase Auth email/password sign-in uses PKCE and secure token storage when the public project URL and publishable key are configured at build time.
 
 ## Screens included
 
@@ -42,7 +42,7 @@ flutter pub get
 flutter run
 ```
 
-Android builds require the Android SDK, platform tools and an emulator or device. iOS builds and signing require macOS with Xcode and CocoaPods. The iOS CI job uses a macOS runner to compile an unsigned simulator build. The checked-in callback URI scheme is a development placeholder. Replace it with an application-owned reverse-domain scheme before configuring Cognito or testing login.
+Android builds require the Android SDK, platform tools and an emulator or device. iOS builds and signing require macOS with Xcode and CocoaPods. The iOS CI job uses a macOS runner to compile an unsigned simulator build. The checked-in callback URI scheme is `com.jibronacip.tamilnadulandintelligence://auth-callback`. It must be allow-listed in Supabase Auth redirect URLs before testing email confirmation and password recovery.
 
 Do not commit generated signing files, local provisioning profiles or machine-specific settings.
 
@@ -76,11 +76,9 @@ A GitHub Actions workflow formats Dart source, then runs analysis, widget tests 
 
 ## Authentication foundation
 
-The unconfigured Cognito client lives in `lib/features/auth/data/cognito_auth_service.dart`. It uses `flutter_appauth 13.1.0` for system-browser Authorization Code + PKCE and `flutter_secure_storage 11.2.0` for Android Keystore-backed and iOS Keychain-backed token storage.
+The app uses Supabase Auth email/password sign-up, sign-in, sign-out and password recovery through `supabase_flutter`. Build with the public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` values plus `API_BASE_URL`. Session and PKCE data use `flutter_secure_storage` backed by Android Keystore/iOS Keychain. Register the callback `com.jibronacip.tamilnadulandintelligence://auth-callback` in Supabase Auth redirect URLs. Each tester must use an individual app account. The GitHub, Supabase dashboard and Render dashboard credentials are not app credentials.
 
-The client requests only the `openid` scope. It requests the API audience as a Cognito resource on the authorization endpoint, then exchanges the authorization code separately with the PKCE verifier and nonce. It stores access and refresh tokens only, refreshes near expiry and coalesces concurrent refresh attempts. The ID token is discarded. Login remains disabled until build-time Cognito settings and native callback registration are supplied.
-
-See [Mobile authentication setup](docs/authentication.md) and [ADR 0007](../../architecture/decisions/0007-identity-provider.md). No AWS resources or paid services are provisioned by this code.
+Email confirmation and password recovery return through the registered native callback. Supabase's default email sender is restricted to team-member addresses and has a low rate limit. Configure custom SMTP before inviting friends or other external testers. The Android preview release is built by [the Android preview workflow](../../.github/workflows/android-preview-release.yml) after the public app Variables and long-lived signing Secrets are configured. No Supabase secret/service-role key or database credential belongs in the app.
 
 ## Document viewer foundation
 

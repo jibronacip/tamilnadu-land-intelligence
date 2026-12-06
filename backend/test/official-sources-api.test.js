@@ -100,6 +100,51 @@ test("source pagination preserves the filtered total when the requested page is 
   assert.equal(response.body.page.total, 6);
 });
 
+test("global evidence search rejects invalid or unbounded requests", async () => {
+  const pool = { query: async () => { throw new Error("database must not be queried"); } };
+  const response = await request(appWith(pool, {}))
+    .post("/api/v1/sources/evidence/search-all")
+    .send({ q: "land", maxPages: 26 });
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error.code, "VALIDATION_ERROR");
+});
+
+test("global evidence search returns a bounded empty result when no source is approved", async () => {
+  let querySeen = "";
+  let valuesSeen;
+  const pool = {
+    query: async (sql, values) => {
+      querySeen = sql;
+      valuesSeen = values;
+      return { rowCount: 0, rows: [] };
+    }
+  };
+  const response = await request(appWith(pool, {}))
+    .post("/api/v1/sources/evidence/search-all")
+    .send({ q: "பட்டா", limit: 8, maxPages: 15 });
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.data.matches, []);
+  assert.equal(response.body.data.generatedAnswer, false);
+  assert.equal(response.body.data.searchScope, "approved_corpus_bounded_scan");
+  assert.deepEqual(response.body.data.coverage, {
+    candidatePages: 0, pagesExamined: 0, maxPages: 15, truncated: false
+  });
+  assert.deepEqual(valuesSeen, [16]);
+  assert.match(querySeen, /permission\.automated_access = TRUE/);
+});
+
+test("global evidence search requires authentication", async () => {
+  const app = createApp({
+    config, pool: { query: async () => { throw new Error("database must not be queried"); } },
+    logger, storage: {},
+    authenticate: (_request, response) => response.status(401).json({ error: { code: "UNAUTHENTICATED" } })
+  });
+  const response = await request(app)
+    .post("/api/v1/sources/evidence/search-all")
+    .send({ q: "patta" });
+  assert.equal(response.status, 401);
+});
+
 test("source version history returns immutable metadata versions in descending order", async () => {
   const pool = {
     query: async (sql, values) => {
