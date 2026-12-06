@@ -14,14 +14,21 @@ class _Destination {
   final IconData icon;
 }
 
-class WorkspaceShell extends StatelessWidget {
+class WorkspaceShell extends ConsumerWidget {
   const WorkspaceShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final authService = ref.watch(supabaseAuthServiceProvider);
+    final authState = ref.watch(authSessionProvider);
+    if (authService.isConfigured && !authState.isSignedIn) {
+      return _AuthenticationGate(
+        onAuthenticate: () => showSupabaseAuthDialog(context, ref),
+      );
+    }
     final destinations = [
       _Destination(l10n.overview, Icons.grid_view_rounded),
       _Destination(l10n.cases, Icons.folder_copy_outlined),
@@ -102,6 +109,71 @@ class WorkspaceShell extends StatelessWidget {
                 ),
         );
       },
+    );
+  }
+}
+
+class _AuthenticationGate extends StatelessWidget {
+  const _AuthenticationGate({required this.onAuthenticate});
+
+  final VoidCallback onAuthenticate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: AppColors.forest,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.landscape_rounded,
+                      color: Colors.white,
+                      size: 34,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Welcome to Nilam',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Sign in or create your account to access your land intelligence workspace.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.muted, height: 1.5),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onAuthenticate,
+                      icon: const Icon(Icons.lock_open_rounded),
+                      label: const Text('Sign in or create account'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

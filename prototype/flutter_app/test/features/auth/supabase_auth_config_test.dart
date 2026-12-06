@@ -18,5 +18,22 @@ void main() {
       );
       expect(complete.isConfigured, isTrue);
     });
+
+    test('supports a distinct redirect URI for the pilot application', () {
+      const pilot = SupabaseAuthConfig(
+        url: 'https://project-ref.supabase.co',
+        publishableKey: 'sb_publishable_example',
+        authRedirectUrl:
+            'com.jibronacip.tamilnadulandintelligence.pilot://auth-callback',
+      );
+      expect(
+        pilot.authRedirectUrl,
+        'com.jibronacip.tamilnadulandintelligence.pilot://auth-callback',
+      );
+      expect(
+        const SupabaseAuthConfig(url: '', publishableKey: '').authRedirectUrl,
+        SupabaseAuthConfig.defaultAuthRedirectUrl,
+      );
+    });
   });
 }

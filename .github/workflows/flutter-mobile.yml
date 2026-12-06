@@ -66,8 +66,10 @@ jobs:
           source = gradle.read_text() if gradle.exists() else Path('android/app/build.gradle').read_text()
           assert re.search(r'minSdk\s*=\s*(24|flutter\.minSdkVersion)|minSdkVersion\s+24', source)
           assert 'com.jibronacip.tamilnadulandintelligence' in source
-          assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence\"' in Path('android/app/src/main/AndroidManifest.xml').read_text()
-          assert 'android:host=\"auth-callback\"' in Path('android/app/src/main/AndroidManifest.xml').read_text()
+          manifest_text = Path('android/app/src/main/AndroidManifest.xml').read_text()
+          assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence\"' in manifest_text
+          assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence.pilot\"' in manifest_text
+          assert 'android:host=\"auth-callback\"' in manifest_text
           PY
       - name: Resolve packages
         run: flutter pub get

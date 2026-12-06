@@ -51,6 +51,7 @@ android {
 
     buildTypes {
         release {
+            applicationIdSuffix = ".pilot"
             if (requireReleaseSigning && !hasReleaseSigning) {
                 throw GradleException("Release signing secrets are required for this build.")
             }

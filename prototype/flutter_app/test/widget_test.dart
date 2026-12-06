@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamilnadu_land_intelligence/app/app.dart';
 import 'package:tamilnadu_land_intelligence/app/app_router.dart';
+import 'package:tamilnadu_land_intelligence/features/auth/data/supabase_auth_service.dart';
+import 'package:tamilnadu_land_intelligence/features/auth/presentation/auth_providers.dart';
 import 'package:tamilnadu_land_intelligence/features/documents/domain/document_artifact.dart';
 import 'package:tamilnadu_land_intelligence/features/documents/domain/document_import_repository.dart';
 import 'package:tamilnadu_land_intelligence/features/documents/presentation/document_import_providers.dart';
@@ -20,6 +22,23 @@ class _FakeLocaleRepository implements LocaleRepository {
 
   @override
   Future<void> saveLocale(Locale? locale) async {}
+}
+
+class _ConfiguredSignedOutAuthService extends SupabaseAuthService {
+  _ConfiguredSignedOutAuthService()
+    : super(
+        config: const SupabaseAuthConfig(
+          url: 'https://pilot.example.supabase.co',
+          publishableKey: 'sb_publishable_test_key',
+        ),
+      );
+
+  @override
+  bool get hasSession => false;
+
+  @override
+  Stream<SupabaseAuthEvent> get authStateChanges =>
+      const Stream<SupabaseAuthEvent>.empty();
 }
 
 class _FakeArtifactRepository implements DocumentArtifactRepository {
@@ -58,6 +77,38 @@ Widget _app({Locale? savedLocale}) {
 }
 
 void main() {
+  testWidgets('configured pilot requires sign-in before workspace access', (
+    tester,
+  ) async {
+    appRouter.go('/overview');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          supabaseAuthServiceProvider.overrideWithValue(
+            _ConfiguredSignedOutAuthService(),
+          ),
+          localeRepositoryProvider.overrideWithValue(
+            _FakeLocaleRepository(null),
+          ),
+          documentArtifactRepositoryProvider.overrideWithValue(
+            _FakeArtifactRepository(),
+          ),
+        ],
+        child: const LandIntelligenceApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to Nilam'), findsOneWidget);
+    expect(find.text('Sign in or create account'), findsOneWidget);
+    expect(find.text('Good morning.'), findsNothing);
+
+    await tester.tap(find.text('Sign in or create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text('Create a new account'), findsOneWidget);
+  });
+
   testWidgets('overview loads with synthetic case details', (tester) async {
     appRouter.go('/overview');
     await tester.pumpWidget(_app());

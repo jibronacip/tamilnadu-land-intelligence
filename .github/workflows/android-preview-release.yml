@@ -152,7 +152,8 @@ jobs:
           flutter build apk --release \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=AUTH_REDIRECT_URL="com.jibronacip.tamilnadulandintelligence.pilot://auth-callback"
       - name: Prepare checksummed release assets
         env:
           RELEASE_TAG: ${{ github.ref_name }}

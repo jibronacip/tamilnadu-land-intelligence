@@ -1,6 +1,6 @@
 # Supabase + Render pilot setup
 
-Status: implementation preparation. No cloud service has been deployed and no project credentials have been added to this repository.
+Status: the Render preview API is deployed and its `/health/ready` endpoint currently reports the database as available. The Supabase project exists in Mumbai. The public mobile publishable key, Auth redirect allowlist and custom SMTP status still need dashboard verification. No service-role key, database password or other private project credential is stored in this repository.
 
 ## Target for the first invited pilot
 
@@ -78,7 +78,7 @@ flutter build apk --release \
 
 The GitHub dashboard login used to create your Supabase and Render accounts is only for managing those platforms. It does not create an app user. App users register separately through the app's Supabase email/password flow.
 
-The mobile app must never contain a Supabase secret/service-role key, database password or S3 secret. Email confirmation redirects to `com.jibronacip.tamilnadulandintelligence://auth-callback`. Add that exact URL to Authentication → URL Configuration → Redirect URLs before testing sign-up. Verify the callback on both Android and iOS before publishing a live APK.
+The mobile app must never contain a Supabase secret/service-role key, database password or S3 secret. The original demo app and iOS app use `com.jibronacip.tamilnadulandintelligence://auth-callback`. The Android invited-pilot APK uses `com.jibronacip.tamilnadulandintelligence.pilot://auth-callback`, supplied through the `AUTH_REDIRECT_URL` build define. Add both URLs to Authentication → URL Configuration → Redirect URLs before testing sign-up and password recovery. The Android manifest registers both schemes so the pilot callback returns to the pilot installation rather than the demo app.
 
 ## Storage compatibility settings
 
@@ -144,9 +144,11 @@ The Android preview release workflow reads only public client configuration from
 
 - `TLI_API_BASE_URL` = `https://tli-api-preview.onrender.com`
 - `TLI_SUPABASE_URL` = `https://jdagaqctjjwfwefekgns.supabase.co`
-- `TLI_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_...` key from the Mumbai Supabase project. A legacy `anon` public key is also accepted if the project has not issued a publishable key.
+- `TLI_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_...` key from the Mumbai Supabase project. A legacy `anon` public key is also accepted if the project has not issued a publishable key. This value is public client configuration, never a service-role or secret key.
 
 These are public app configuration values, not database or service-role credentials. Never add a Supabase secret/service-role key, database password, S3 secret or JWT signing secret to the mobile build.
+
+The pilot release uses the distinct Android application ID `com.jibronacip.tamilnadulandintelligence.pilot`. This leaves the original demo/debug application installed separately on the same phone. Subsequent pilot releases keep this application ID and the same long-lived signing certificate, allowing Android in-place updates without uninstalling the pilot app or clearing its data. Do not change the suffix or regenerate the signing key after the first pilot release.
 
 The workflow also requires the Android signing values under GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. The keystore is a long-lived app identity. Keep an offline encrypted backup and never regenerate it for an existing app identity. Without these secrets, no signed GitHub APK is published.
 

@@ -2,15 +2,27 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseAuthConfig {
-  const SupabaseAuthConfig({required this.url, required this.publishableKey});
+  const SupabaseAuthConfig({
+    required this.url,
+    required this.publishableKey,
+    this.authRedirectUrl = defaultAuthRedirectUrl,
+  });
+
+  static const defaultAuthRedirectUrl =
+      'com.jibronacip.tamilnadulandintelligence://auth-callback';
 
   static const fromEnvironment = SupabaseAuthConfig(
     url: String.fromEnvironment('SUPABASE_URL'),
     publishableKey: String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY'),
+    authRedirectUrl: String.fromEnvironment(
+      'AUTH_REDIRECT_URL',
+      defaultValue: defaultAuthRedirectUrl,
+    ),
   );
 
   final String url;
   final String publishableKey;
+  final String authRedirectUrl;
 
   bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
 }
@@ -121,8 +133,7 @@ class SupabaseAuthService {
     final response = await Supabase.instance.client.auth.signUp(
       email: email.trim(),
       password: password,
-      emailRedirectTo:
-          'com.jibronacip.tamilnadulandintelligence://auth-callback',
+      emailRedirectTo: config.authRedirectUrl,
     );
     return response.session != null;
   }
@@ -131,7 +142,7 @@ class SupabaseAuthService {
     _requireConfiguration();
     await Supabase.instance.client.auth.resetPasswordForEmail(
       email.trim(),
-      redirectTo: 'com.jibronacip.tamilnadulandintelligence://auth-callback',
+      redirectTo: config.authRedirectUrl,
     );
   }
 
