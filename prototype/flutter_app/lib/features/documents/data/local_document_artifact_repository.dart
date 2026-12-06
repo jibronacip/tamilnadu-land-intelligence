@@ -41,8 +41,10 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
       return decoded
           .whereType<Map<String, dynamic>>()
           .map(DocumentArtifact.fromJson)
-          .where((artifact) =>
-              artifact.lifecycleState == DocumentLifecycleState.active)
+          .where(
+            (artifact) =>
+                artifact.lifecycleState == DocumentLifecycleState.active,
+          )
           .toList(growable: false);
     } on FormatException {
       throw const DocumentImportFailure('invalid_index');
@@ -167,10 +169,10 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
     }
     const png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
     if (bytes.length >= png.length &&
-        List.generate(png.length, (i) => bytes[i])
-            .asMap()
-            .entries
-            .every((entry) => entry.value == png[entry.key])) {
+        List.generate(
+          png.length,
+          (i) => bytes[i],
+        ).asMap().entries.every((entry) => entry.value == png[entry.key])) {
       return DocumentMediaType.png;
     }
     if (bytes.length >= 12 &&
@@ -249,7 +251,8 @@ class LocalDocumentArtifactRepository implements DocumentArtifactRepository {
   static bool _isValidId(String value) =>
       RegExp(r'^[a-f0-9]{32}$').hasMatch(value);
 
-  static String _extensionFor(DocumentMediaType mediaType) => switch (mediaType) {
+  static String _extensionFor(DocumentMediaType mediaType) =>
+      switch (mediaType) {
         DocumentMediaType.pdf => 'pdf',
         DocumentMediaType.jpeg => 'jpg',
         DocumentMediaType.png => 'png',

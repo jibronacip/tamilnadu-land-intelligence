@@ -50,12 +50,12 @@ class DocumentArtifact {
     required this.importedAt,
     this.integrityState = DocumentIntegrityState.pending,
     this.lifecycleState = DocumentLifecycleState.active,
-  })  : assert(id != ''),
-        assert(caseId != ''),
-        assert(originalFileName != ''),
-        assert(byteLength > 0),
-        assert(sha256.length == 64),
-        assert(relativeStoragePath != '');
+  }) : assert(id != ''),
+       assert(caseId != ''),
+       assert(originalFileName != ''),
+       assert(byteLength > 0),
+       assert(sha256.length == 64),
+       assert(relativeStoragePath != '');
 
   final String id;
   final String caseId;
@@ -69,17 +69,17 @@ class DocumentArtifact {
   final DocumentLifecycleState lifecycleState;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'caseId': caseId,
-        'originalFileName': originalFileName,
-        'mediaType': mediaType.name,
-        'byteLength': byteLength,
-        'sha256': sha256,
-        'relativeStoragePath': relativeStoragePath,
-        'importedAt': importedAt.toIso8601String(),
-        'integrityState': integrityState.name,
-        'lifecycleState': lifecycleState.name,
-      };
+    'id': id,
+    'caseId': caseId,
+    'originalFileName': originalFileName,
+    'mediaType': mediaType.name,
+    'byteLength': byteLength,
+    'sha256': sha256,
+    'relativeStoragePath': relativeStoragePath,
+    'importedAt': importedAt.toIso8601String(),
+    'integrityState': integrityState.name,
+    'lifecycleState': lifecycleState.name,
+  };
 
   factory DocumentArtifact.fromJson(Map<String, dynamic> json) {
     return DocumentArtifact(
@@ -91,10 +91,12 @@ class DocumentArtifact {
       sha256: json['sha256'] as String,
       relativeStoragePath: json['relativeStoragePath'] as String,
       importedAt: DateTime.parse(json['importedAt'] as String),
-      integrityState: DocumentIntegrityState.values
-          .byName(json['integrityState'] as String),
-      lifecycleState: DocumentLifecycleState.values
-          .byName(json['lifecycleState'] as String),
+      integrityState: DocumentIntegrityState.values.byName(
+        json['integrityState'] as String,
+      ),
+      lifecycleState: DocumentLifecycleState.values.byName(
+        json['lifecycleState'] as String,
+      ),
     );
   }
 }
@@ -111,12 +113,12 @@ class DocumentDerivative {
     required this.createdAt,
     this.pageNumber,
     this.coordinateFrameVersion,
-  })  : assert(id != ''),
-        assert(parentArtifactId != ''),
-        assert(contentSha256.length == 64),
-        assert(generator != ''),
-        assert(generatorVersion != ''),
-        assert(pageNumber == null || pageNumber > 0);
+  }) : assert(id != ''),
+       assert(parentArtifactId != ''),
+       assert(contentSha256.length == 64),
+       assert(generator != ''),
+       assert(generatorVersion != ''),
+       assert(pageNumber == null || pageNumber > 0);
 
   final String id;
   final String parentArtifactId;
@@ -138,12 +140,14 @@ class DocumentPage {
     required this.height,
     required this.unit,
     this.intrinsicRotationDegrees = 0,
-  })  : assert(artifactId != ''),
-        assert(pageNumber > 0),
-        assert(intrinsicRotationDegrees == 0 ||
-            intrinsicRotationDegrees == 90 ||
-            intrinsicRotationDegrees == 180 ||
-            intrinsicRotationDegrees == 270);
+  }) : assert(artifactId != ''),
+       assert(pageNumber > 0),
+       assert(
+         intrinsicRotationDegrees == 0 ||
+             intrinsicRotationDegrees == 90 ||
+             intrinsicRotationDegrees == 180 ||
+             intrinsicRotationDegrees == 270,
+       );
 
   final String artifactId;
   final int pageNumber;
@@ -160,12 +164,12 @@ class NormalizedPageBounds {
     required this.top,
     required this.width,
     required this.height,
-  })  : assert(left >= 0 && left <= 1),
-        assert(top >= 0 && top <= 1),
-        assert(width > 0 && width <= 1),
-        assert(height > 0 && height <= 1),
-        assert(left + width <= 1.000001),
-        assert(top + height <= 1.000001);
+  }) : assert(left >= 0 && left <= 1),
+       assert(top >= 0 && top <= 1),
+       assert(width > 0 && width <= 1),
+       assert(height > 0 && height <= 1),
+       assert(left + width <= 1.000001),
+       assert(top + height <= 1.000001);
 
   final double left;
   final double top;
@@ -202,7 +206,11 @@ class NormalizedPageBounds {
           height: width,
         );
       default:
-        throw ArgumentError.value(degrees, 'degrees', 'Must be a multiple of 90.');
+        throw ArgumentError.value(
+          degrees,
+          'degrees',
+          'Must be a multiple of 90.',
+        );
     }
   }
 }
@@ -228,15 +236,19 @@ class ExtractedField {
     this.fieldConfidence,
     this.bounds,
     this.sourceDerivativeId,
-  })  : assert(id != ''),
-        assert(artifactId != ''),
-        assert(pageNumber > 0),
-        assert(ocrEngine != ''),
-        assert(ocrEngineVersion != ''),
-        assert(characterConfidence == null ||
-            (characterConfidence >= 0 && characterConfidence <= 1)),
-        assert(fieldConfidence == null ||
-            (fieldConfidence >= 0 && fieldConfidence <= 1));
+  }) : assert(id != ''),
+       assert(artifactId != ''),
+       assert(pageNumber > 0),
+       assert(ocrEngine != ''),
+       assert(ocrEngineVersion != ''),
+       assert(
+         characterConfidence == null ||
+             (characterConfidence >= 0 && characterConfidence <= 1),
+       ),
+       assert(
+         fieldConfidence == null ||
+             (fieldConfidence >= 0 && fieldConfidence <= 1),
+       );
 
   final String id;
   final String artifactId;
@@ -268,9 +280,9 @@ class FieldReviewEvent {
     required this.reviewedAt,
     this.userEnteredValue,
     this.reason,
-  })  : assert(id != ''),
-        assert(fieldId != ''),
-        assert(reviewerId != '');
+  }) : assert(id != ''),
+       assert(fieldId != ''),
+       assert(reviewerId != '');
 
   final String id;
   final String fieldId;

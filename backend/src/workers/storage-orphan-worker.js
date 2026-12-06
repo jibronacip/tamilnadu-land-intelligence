@@ -1,13 +1,19 @@
 const MAX_ATTEMPTS = 10;
 const BASE_RETRY_SECONDS = 60;
 const MAX_RETRY_SECONDS = 24 * 60 * 60;
-const INVENTORY_PREFIXES = ["quarantine/", "derivatives/"];
+const INVENTORY_PREFIXES = ["quarantine/", "derivatives/", "sources/"];
 
 async function isStorageKeyReferenced(pool, key) {
   const result = await pool.query(
     `SELECT
        EXISTS (SELECT 1 FROM app.document_versions WHERE private_storage_key = $1)
-       OR EXISTS (SELECT 1 FROM app.document_pages WHERE derivative_storage_key = $1)
+       OR EXISTS (SELECT 1 FROM app.official_source_documents WHERE private_storage_key = $1)
+       OR EXISTS (SELECT 1 FROM app.official_source_extraction_runs WHERE text_payload_storage_key = $1)
+       OR EXISTS (
+         SELECT 1 FROM app.document_pages
+         WHERE derivative_storage_key = $1 OR thumbnail_storage_key = $1
+       )
+       OR EXISTS (SELECT 1 FROM app.official_source_pages WHERE derivative_storage_key = $1 OR thumbnail_storage_key = $1)
        OR EXISTS (
          SELECT 1 FROM app.document_upload_sessions
          WHERE private_storage_key = $1
@@ -70,7 +76,13 @@ export async function reconcileStorageOrphanPage({
         const referenced = await client.query(
           `SELECT
              EXISTS (SELECT 1 FROM app.document_versions WHERE private_storage_key = $1)
-             OR EXISTS (SELECT 1 FROM app.document_pages WHERE derivative_storage_key = $1)
+             OR EXISTS (SELECT 1 FROM app.official_source_documents WHERE private_storage_key = $1)
+             OR EXISTS (SELECT 1 FROM app.official_source_extraction_runs WHERE text_payload_storage_key = $1)
+             OR EXISTS (
+         SELECT 1 FROM app.document_pages
+         WHERE derivative_storage_key = $1 OR thumbnail_storage_key = $1
+       )
+       OR EXISTS (SELECT 1 FROM app.official_source_pages WHERE derivative_storage_key = $1 OR thumbnail_storage_key = $1)
              OR EXISTS (
                SELECT 1 FROM app.document_upload_sessions
                WHERE private_storage_key = $1

@@ -44,11 +44,11 @@ This is a prototype, not a production land-record service. Use synthetic data on
 
 ### Production direction
 
-A production deployment requires a separate security and infrastructure review. The intended direction includes managed authentication through the approved OIDC/Cognito path, private object storage, short-lived authorised file access, malware scanning, encryption, audit events, retention and deletion controls, rate limits, backups and monitoring. None of these production services should be represented as active until implemented and tested.
+A production deployment requires a separate security and infrastructure review. The intended direction includes managed authentication through Supabase Auth for the invited pilot, with provider-neutral OIDC verification in the API, private object storage, short-lived authorised file access, malware scanning, encryption, audit events, retention and deletion controls, rate limits, backups and monitoring. None of these production services should be represented as active until implemented and tested.
 
 ## Login and identity limitations
 
-The current authentication code is a foundation only. No Cognito user pool, app client, hosted domain, production callback registration or live sign-in flow has been configured. A showcase login must therefore be labelled as simulated/demo access. Never collect real passwords in the demo.
+The Supabase Flutter sign-up/sign-in flow is implemented but remains disabled until the project URL, publishable key, asymmetric signing-key configuration and email redirect allowlist are set and tested. Until then, the showcase remains in demo mode. Never collect real passwords in the demo.
 
 ## Document upload limitations
 

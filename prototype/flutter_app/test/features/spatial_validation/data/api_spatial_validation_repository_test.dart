@@ -26,6 +26,9 @@ class _FakeJsonApi implements JsonApi {
   }
 
   @override
+  Future<Object?> patchJson(String path, {required Object body}) async => null;
+
+  @override
   Future<Object?> deleteJson(String path) async => null;
 }
 

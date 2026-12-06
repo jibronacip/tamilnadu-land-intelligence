@@ -5,8 +5,7 @@ import '../data/local_document_artifact_repository.dart';
 import '../domain/document_artifact.dart';
 import '../domain/document_import_repository.dart';
 
-final documentArtifactRepositoryProvider =
-    Provider<DocumentArtifactRepository>(
+final documentArtifactRepositoryProvider = Provider<DocumentArtifactRepository>(
   (ref) => LocalDocumentArtifactRepository(),
 );
 
@@ -25,13 +24,14 @@ final documentOriginalPathProvider = FutureProvider.family<String, String>(
 
 final documentArtifactProvider =
     FutureProvider.family<DocumentArtifact?, String>((ref, artifactId) async {
-  final artifacts =
-      await ref.watch(documentArtifactRepositoryProvider).getAll();
-  for (final artifact in artifacts) {
-    if (artifact.id == artifactId) return artifact;
-  }
-  return null;
-});
+      final artifacts = await ref
+          .watch(documentArtifactRepositoryProvider)
+          .getAll();
+      for (final artifact in artifacts) {
+        if (artifact.id == artifactId) return artifact;
+      }
+      return null;
+    });
 
 final documentImportServiceProvider = Provider<DocumentImportService>(
   (ref) => DocumentImportService(
@@ -41,17 +41,12 @@ final documentImportServiceProvider = Provider<DocumentImportService>(
 );
 
 class DocumentImportService {
-  const DocumentImportService({
-    required this.picker,
-    required this.repository,
-  });
+  const DocumentImportService({required this.picker, required this.repository});
 
   final FileSelectorDocumentPicker picker;
   final DocumentArtifactRepository repository;
 
-  Future<DocumentArtifact?> pickAndImport({
-    required String caseId,
-  }) async {
+  Future<DocumentArtifact?> pickAndImport({required String caseId}) async {
     final source = await picker.pickOne();
     if (source == null) return null;
     return repository.importFile(caseId: caseId, source: source);

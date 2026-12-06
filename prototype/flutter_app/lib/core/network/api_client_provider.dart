@@ -10,7 +10,7 @@ final apiConfigProvider = Provider<ApiConfig>(
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   final config = ref.watch(apiConfigProvider);
-  final auth = ref.watch(cognitoAuthServiceProvider);
+  final auth = ref.watch(supabaseAuthServiceProvider);
   final client = ApiClient(
     config: config,
     readAccessToken: auth.readAccessToken,
