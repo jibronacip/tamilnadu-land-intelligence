@@ -465,5 +465,5 @@ role-based review was performed, unresolved follow-ups, and the next ready task
 ### 2026-12-06 — CI integration regression correction
 
 - The first GitHub Actions run exposed one PostGIS integration-test fixture issue in the Natham composite foreign-key test. Its negative insert reused a review-event ID already linked in the same investigation revision, so the earlier unique constraint correctly failed before the intended composite foreign-key constraint was reached.
-- Corrected the negative fixture to use the existing second review event with the wrong field ID. This now isolates the composite `(review_event_id, field_extraction_id)` foreign-key rule instead of colliding with the unique review-event constraint.
+- The first correction still collided with the primary key because it reused a field already linked in the revision. The fixture now adds a third synthetic OCR field and pairs it with the second review event, which belongs to a different field. This keeps both unique constraints clear and isolates the composite `(review_event_id, field_extraction_id)` foreign-key rule.
 - No production schema or application behavior changed. Re-run the backend suite and the GitHub PostGIS workflow after this test-only correction.

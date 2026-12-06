@@ -85,6 +85,7 @@ test("Natham source field links are immutable, pair-bound and cascade with sourc
     run: randomUUID(),
     field: randomUUID(),
     secondField: randomUUID(),
+    thirdField: randomUUID(),
     review: randomUUID(),
     secondReview: randomUUID(),
     investigation: randomUUID()
@@ -128,8 +129,9 @@ test("Natham source field links are immutable, pair-bound and cascade with sourc
       `INSERT INTO app.field_extractions
          (id, extraction_run_id, document_page_id, field_key, raw_text)
        VALUES ($1, $2, $3, 'survey_number', '142/3A'),
-              ($4, $2, $3, 'owner_name', 'Synthetic holder')`,
-      [ids.field, ids.run, ids.page, ids.secondField]
+              ($4, $2, $3, 'owner_name', 'Synthetic holder'),
+              ($5, $2, $3, 'document_date', '2026-12-06')`,
+      [ids.field, ids.run, ids.page, ids.secondField, ids.thirdField]
     );
     await client.query(
       `INSERT INTO app.field_review_events
@@ -183,7 +185,7 @@ test("Natham source field links are immutable, pair-bound and cascade with sourc
         `INSERT INTO app.natham_investigation_field_sources
            (investigation_id, revision, field_extraction_id, review_event_id)
          VALUES ($1, 1, $2, $3)`,
-        [ids.investigation, ids.field, ids.secondReview]
+        [ids.investigation, ids.thirdField, ids.secondReview]
       ),
       /foreign key/i
     );
