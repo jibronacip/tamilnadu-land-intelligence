@@ -22,12 +22,11 @@ class _LandIntelligenceAppState extends ConsumerState<LandIntelligenceApp> {
   @override
   void initState() {
     super.initState();
-    unawaited(
-      ref.read(localeControllerProvider.notifier).loadSavedLocale(),
-    );
-    unawaited(
-      ref.read(authSessionProvider.notifier).restoreSession(),
-    );
+    unawaited(ref.read(localeControllerProvider.notifier).loadSavedLocale());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(authSessionProvider.notifier).restoreSession());
+    });
   }
 
   @override

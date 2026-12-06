@@ -11,9 +11,12 @@ credentials/
 *.sql.gz
 *-dump.sql
 *.backup
-uploads/
+/uploads/
 .private-storage/
-documents/
+/backend/.ocr-model-cache/
+/backend/.ocr-tmp/
+/backend/ocr_worker/.venv/
+/documents/
 sample-private-data/
 *.sqlite
 *.db
@@ -21,10 +24,14 @@ sample-private-data/
 
 # Runtime and build output
 node_modules/
+__pycache__/
+*.pyc
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 build/
+# Flutter generates these localization sources from the ARB catalogs.
+/prototype/flutter_app/lib/l10n/app_localizations*.dart
 dist/
 coverage/
 .cache/

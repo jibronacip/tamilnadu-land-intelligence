@@ -12,6 +12,7 @@ export function createPrivateStorage(config) {
       region: config.storage.region,
       endpoint: config.storage.endpoint,
       forcePathStyle: config.storage.forcePathStyle,
+      objectVersioningSupported: config.storage.objectVersioningSupported,
       credentials: {
         accessKeyId: config.storage.accessKeyId,
         secretAccessKey: config.storage.secretAccessKey

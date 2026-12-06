@@ -1,7 +1,7 @@
 # Natham Land: Special Research and Investigation Module
 
 Status: Research module, not legal advice.
-Last reviewed: 2 December 2026.
+Last reviewed: 6 December 2026.
 Scope: Tamil Nadu Natham / Grama Natham and related dwelling-site records. Local terminology, record coverage, and legal consequences require case-specific verification.
 
 ## Why this deserves a separate module
@@ -138,14 +138,35 @@ The Salem District Survey and Land Records page, last updated 19 September 2025,
 - Tamil Nadu NIC, Additional Land Records Services Launch, 4 March 2026. https://tn.nic.in/event/additional-land-records-services-launch-by-honourable-minister-for-revenue-and-disaster-management-tamil-nadu/
 - Salem District, Survey and Land Records page, last updated 19 September 2025. https://salem.nic.in/departments/survey-and-land-records/
 - Commissionerate of Land Administration. https://cla.tn.gov.in/
-- Authentic copy and current status of G.O.Ms.No.221, Revenue & Disaster Management Department, Survey & Settlement Wing, dated 4 May 2023. Official source still to be located and checked.
+- Authenticated copy and current status of G.O.Ms.No.221, Revenue & Disaster Management Department, Survey & Settlement Wing, dated 4 May 2023. The TNROA Salem District Centre hosts a reproduced copy, but the issuing Government department's copy remains to be obtained.
+- Authenticated copy of G.O.(Ms.)No.105 dated 13 March 2024 and complete Annexure I amending the territorial scope of G.O.Ms.No.221. The copy located in this pass is a user-uploaded Scribd reproduction and is not an official source.
 
 
 ## 2023 nomenclature order: verification and judicial-conflict guardrail
 
 Research status: The text of G.O.Ms.No.221 dated 04.05.2023 was located in a May 2023 issue of the Tamil Nadu Revenue Department Officers Association journal. This is a reproduced copy hosted by the association, not an authenticated government-hosted order. A separate third-party legal repository also reproduces the order. No official government-hosted copy was located in this research pass.
 
-The reproduced abstract describes the order as streamlining different Natham classification nomenclature before computerisation of Natham land records across the State, except Chennai City. Its stated purpose is to reflect private and Government ownership more accurately in Natham records. Do not infer the detailed classification table from the abstract alone.
+The reproduced abstract describes the order as streamlining different Natham classification nomenclature before computerisation of Natham land records across the State, except Chennai City. Its stated purpose is to reflect private and Government ownership more accurately in Natham records. The association-hosted copy contains a nine-row table, including separate treatment for pattadar entries, conditional pattas, vacant sites without an enjoyer, and public utilities. Do not activate this table until the complete order and later amendments are authenticated.
+
+### 2024 amendment: Chennai territorial scope
+
+A copy of G.O.(Ms.)No.105 dated 13 March 2024 was located on Scribd, uploaded by a user. It describes itself as an amendment to G.O.Ms.No.221. The reproduced text proposes replacing the phrase "except Chennai City" with "except old Chennai District prior to G.O.(Ms.)No.01, Revenue (RA.1(1)) Department, dated 04.01.2018", and appending Annexure I listing 10 taluks and 55 villages.
+
+The reproduced reasoning says that the current Chennai Revenue District includes taluks transferred from Tiruvallur and Kancheepuram after 4 January 2018. Those added areas were affected by the earlier broad Chennai City exclusion. If the amendment is authentic and operative, its wording appears to exclude only the old Chennai District villages listed in Annexure I, rather than the entire current Chennai Revenue District. This is a material territorial-scope change.
+
+Verification status:
+- The 2024 copy located in this pass is a user-uploaded Scribd reproduction, not an authenticated government-hosted order.
+- The Annexure I text has OCR/transcription inconsistencies. Do not encode the 55-village list from this copy.
+- The TNROA Salem District Centre's government-orders page links a reproduced G.O.Ms.No.221 PDF. The association is not the issuing Government department.
+- No authenticated government-hosted copy of G.O.(Ms.)No.105 or its Annexure I was located in this pass.
+
+Implementation consequences:
+1. Keep the 2023 classification table disabled until the authenticated G.O.Ms.No.221 is obtained.
+2. Treat the 2024 Chennai amendment as a separate versioned source. Do not assume the original "except Chennai City" wording remains the complete territorial rule.
+3. For Chennai-area parcels, capture district, taluk and revenue village, and verify them against the authenticated Annexure I and the pre-04.01.2018 district boundary.
+4. Do not infer that all current Chennai Revenue District areas are excluded. The reproduced amendment suggests that post-2018-added areas may be within the order's scope, but this must be verified.
+5. Never infer applicability from a postal address, current Corporation boundary or locality name alone.
+6. Store the reported applicability separately from verified applicability. Require a source reference and reviewer before enabling any classification mapping.
 
 A significant legal caution surfaced in Madras High Court Second Appeal No.928 of 2013, N. Venugopal (Died) v. State of Tamil Nadu, judgment dated 25 June 2025. The judgment records counsel's reliance on G.O.Ms.No.221 and discusses the distinction between Natham/Grama Natham and public-use or Government poramboke descriptions. The judgment contains strong observations about the limits of treating Natham as Government poramboke. This is a case-specific judicial decision and must not be converted into a universal rule for every Natham parcel. The judgment itself also recounts contested evidence, historical records, possession claims and public-use facts.
 
@@ -160,6 +181,9 @@ Implementation consequences:
 7. Store the judgment as a judicial reference with court, case number, date, paragraph references and case-specific facts. Do not present counsel submissions as the Court's holding.
 
 Research references:
+- TNROA Salem District Centre, Government Orders page, listing the G.O.Ms.No.221 download: https://tnroaslm.com/go.php
+- Reproduced G.O.Ms.No.221 PDF hosted by TNROA Salem District Centre: https://tnroaslm.com/admin/upload/rev_e_221_2023.pdf
 - Reproduced G.O.Ms.No.221 text in Tamil Nadu Revenue Department Officers Association journal, May 2023, pages 23 onward: https://www.tnroa.org.in/admin/upload/Sanga%20Kural%20May%202023.pdf
+- G.O.(Ms.)No.105, 13.03.2024, amendment copy uploaded to Scribd: https://www.scribd.com/document/737344215/GO-MS-105. This is not an authenticated government source; Annexure I requires official verification.
 - Madras High Court, N. Venugopal (Died) v. State of Tamil Nadu, S.A.No.928 of 2013, judgment dated 25.06.2025. The searchable copy reproduces the court document: https://indiankanoon.org/doc/111569187/
-- Official authenticated copy of G.O.Ms.No.221: not located as of this research pass. Obtain from the Revenue & Disaster Management Department / Survey and Settlement Wing or through an official records request before encoding its operative table.
+- Authenticated government copies of G.O.Ms.No.221 and G.O.(Ms.)No.105, including the complete Annexure I, remain to be obtained before enabling classification or territorial-scope rules.

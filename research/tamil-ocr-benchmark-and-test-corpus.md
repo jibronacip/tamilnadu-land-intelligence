@@ -246,3 +246,14 @@ For each engine:
 - Tamil Nadu IT Department letter on Tamil Unicode usage, 11 July 2017: https://it.tn.gov.in/sites/default/files/2018-09/IT_e_8212_2017_Lr_0_0.pdf
 
 All fixture IDs and examples are synthetic test specifications.
+
+## 10. Initial local smoke run, 6 December 2026
+
+This is a pipeline smoke check, not a representative accuracy benchmark.
+
+- Current fixture: `backend/test/fixtures/documents/synthetic-tamil-record.png` (synthetic, one page), manifest ID `synthetic-tamil-record-v2`.
+- The v2 fixture was reconstructed after the earlier local artifact was lost during a worktree relocation. Its gold manifest records five synthetic text regions in Tamil and English. The ordinary test suite verifies the manifest structure and file presence.
+- The prior v1 smoke run on 6 December 2026 recorded a 5/5 expected-region check and confidence range of 0.9272–0.9982. Those observations apply only to the former v1 image and are not evidence for the reconstructed v2 fixture.
+- Re-run the real PaddleOCR integration test against v2 before updating any inference duration, confidence, expected-region or accuracy claim. Keep CER/WER and representative land-record accuracy unreported until the benchmark is independently reviewed.
+
+Interpretation: the v2 image is a synthetic regression fixture, not a representative accuracy benchmark. Its presence does not establish accuracy on real Patta, Chitta, A-Register, FMB, TSLR or EC records. Do not enable automated legal or ownership conclusions from this fixture.

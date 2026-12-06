@@ -67,15 +67,15 @@ test("reconciliation queues old unreferenced objects from both private namespace
     }
   };
   const result = await reconcileStorageOrphanPage({
-    pool, storage, logger: { info() {} }, graceHours: 48, maxPages: 2
+    pool, storage, logger: { info() {} }, graceHours: 48, maxPages: 3
   });
-  assert.equal(result.candidates, 2);
+  assert.equal(result.candidates, 3);
   assert.equal(result.completedCycle, true);
-  assert.deepEqual(prefixes, ["quarantine/", "derivatives/"]);
-  assert.equal(statements.filter((entry) => entry.sql.includes("INSERT INTO app.storage_orphan_cleanup_jobs")).length, 2);
+  assert.deepEqual(prefixes, ["quarantine/", "derivatives/", "sources/"]);
+  assert.equal(statements.filter((entry) => entry.sql.includes("INSERT INTO app.storage_orphan_cleanup_jobs")).length, 3);
 });
 
-test("reconciliation ignores referenced objects", async () => {
+test("reconciliation ignores referenced objects including page thumbnails", async () => {
   const { pool, statements } = inventoryPool({ referenced: true });
   const result = await reconcileStorageOrphanPage({
     pool,
@@ -88,6 +88,22 @@ test("reconciliation ignores referenced objects", async () => {
     maxPages: 2
   });
   assert.equal(result.candidates, 0);
+  assert.equal(
+    statements.some((entry) => entry.sql.includes("thumbnail_storage_key")),
+    true
+  );
+  assert.equal(
+    statements.some((entry) => entry.sql.includes("official_source_documents")),
+    true
+  );
+  assert.equal(
+    statements.some((entry) => entry.sql.includes("official_source_pages")),
+    true
+  );
+  assert.equal(
+    statements.some((entry) => entry.sql.includes("official_source_extraction_runs")),
+    true
+  );
   assert.equal(statements.some((entry) => entry.sql.includes("INSERT INTO app.storage_orphan_cleanup_jobs")), false);
 });
 

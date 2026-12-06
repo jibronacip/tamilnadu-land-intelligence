@@ -1,6 +1,6 @@
 # ADR-007: Identity provider for the first release
 
-- Status: Accepted for implementation. Production release remains gated on the proof of concept.
+- Status: Superseded for the invited pilot by [ADR-0013](0013-supabase-render-invited-pilot.md). Cognito remains a possible later migration option.
 - Approval: Project owner approved the proposed Cognito direction on 2026-12-04
 - Date: 2026-12-04
 - Decision owner: Project owner
@@ -19,9 +19,9 @@ The first release needs secure Android and iOS authentication, low early operati
 
 The detailed comparison and source links are in [Identity Provider Evaluation](../../research/identity-provider-evaluation.md).
 
-## Proposed direction
+## Historical proposal
 
-Use Amazon Cognito User Pools in ap-south-1 (Mumbai) for the first release, if the proof of concept passes.
+The 2026-12-04 proposal was to use Amazon Cognito User Pools in ap-south-1 (Mumbai). On 2026-12-06, the project owner selected Supabase Auth for the invited pilot to avoid AWS setup and cost. See ADR-0013 for the current pilot decision.
 
 Use the OAuth 2.0 authorization-code grant with PKCE (S256) through the Cognito managed-login authorization endpoint. The native Flutter app is a public client. It must not contain a client secret.
 
@@ -55,12 +55,11 @@ Trade-offs:
 8. Confirm account deletion and provider-side user deletion are coordinated with local case/document deletion.
 9. Run Android and iOS integration tests on supported devices.
 
-## Implementation status
+## Historical implementation status
 
-- Backend OIDC validation now supports strict Cognito access-token checks through OIDC_EXPECTED_TOKEN_USE=access and OIDC_CLIENT_ID. API audience validation remains mandatory.
-- Flutter now has a managed-login PKCE service using flutter_appauth and flutter_secure_storage. It sends the API resource only to the authorization endpoint, then exchanges the code with the PKCE verifier separately.
-- All Cognito values remain unconfigured. No AWS account, user pool, domain, cloud resource or paid service has been created.
-- The automated backend suite passes. Android/iOS builds and real Cognito integration remain pending CI and development-pool verification.
+- The provider-neutral backend OIDC verifier previously supported strict Cognito access-token checks. The Supabase pilot now uses the same verifier with issuer, audience, JWKS and required-role checks.
+- The earlier Flutter AppAuth/Cognito client was removed and replaced by the Supabase Flutter Auth SDK.
+- No Cognito pool or AWS resource was created. The project owner selected Supabase + Render for the invited pilot.
 
 ## Not in scope yet
 

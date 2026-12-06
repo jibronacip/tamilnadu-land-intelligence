@@ -10,3 +10,7 @@ final caseRepositoryProvider = Provider<CaseRepository>((ref) {
 final casesProvider = FutureProvider((ref) {
   return ref.watch(caseRepositoryProvider).getCases();
 });
+
+final caseDetailProvider = FutureProvider.family((ref, String caseId) {
+  return ref.watch(caseRepositoryProvider).getCase(caseId);
+});

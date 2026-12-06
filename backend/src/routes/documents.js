@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { Router } from "express";
 import { z } from "zod";
 
@@ -382,7 +383,9 @@ export function createDocumentRouter({ pool, storage }) {
                 dv.detected_media_type AS "mediaType",
                 dv.byte_size AS "byteSize",
                 dv.sha256, dv.malware_scan_status AS "malwareScanStatus",
-                dv.lifecycle_status AS "lifecycleStatus", dv.uploaded_at AS "uploadedAt"
+                dv.lifecycle_status AS "lifecycleStatus",
+                dv.ocr_processing_status AS "ocrProcessingStatus",
+                dv.uploaded_at AS "uploadedAt"
          FROM app.documents d
          JOIN app.document_versions dv ON dv.document_id = d.id
          JOIN app.case_members cm ON cm.case_id = d.case_id
@@ -393,6 +396,165 @@ export function createDocumentRouter({ pool, storage }) {
       );
       response.json({ data: result.rows });
     } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get("/:documentVersionId/pages/:pageNumber/preview", async (request, response, next) => {
+    const documentVersionId = uuid.safeParse(request.params.documentVersionId);
+    const pageNumber = Number(request.params.pageNumber);
+    if (!documentVersionId.success || !Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 100) {
+      sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+      return;
+    }
+    if (!storage) {
+      sendError(response, 503, "DOCUMENT_STORAGE_UNAVAILABLE", "Private document storage is not configured.");
+      return;
+    }
+
+    try {
+      const selected = await pool.query(
+        `SELECT dp.derivative_storage_key AS "storageKey",
+                dp.derivative_sha256 AS "sha256"
+         FROM app.document_pages dp
+         JOIN app.document_versions dv ON dv.id = dp.document_version_id
+         JOIN app.documents d ON d.id = dv.document_id
+         JOIN app.case_members cm ON cm.case_id = d.case_id
+         JOIN app.cases c ON c.id = d.case_id
+         WHERE d.case_id = $1 AND dv.id = $2 AND dp.page_number = $3
+           AND cm.user_id = $4 AND c.status = 'active'
+           AND dv.lifecycle_status = 'available'
+           AND dv.malware_scan_status = 'clean'
+           AND dp.processing_status = 'rendered'
+           AND dp.derivative_storage_key IS NOT NULL
+         LIMIT 1`,
+        [request.caseId, documentVersionId.data, pageNumber, request.auth.userId]
+      );
+      if (!selected.rowCount) {
+        sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+        return;
+      }
+
+      const page = selected.rows[0];
+      const details = await storage.statObject(page.storageKey);
+      if (!Number.isInteger(details.byteSize) || details.byteSize < 1 || details.byteSize > 15 * 1024 * 1024) {
+        sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+        return;
+      }
+      const hash = createHash("sha256");
+      const verifier = new Transform({
+        transform(chunk, _encoding, callback) {
+          hash.update(chunk);
+          callback(null, chunk);
+        },
+        flush(callback) {
+          if (hash.digest("hex") !== page.sha256) {
+            callback(Object.assign(new Error("Stored page derivative failed integrity verification."), { code: "DOCUMENT_DERIVATIVE_INTEGRITY_MISMATCH" }));
+            return;
+          }
+          callback();
+        }
+      });
+
+      response.status(200);
+      response.set({
+        "Content-Type": "image/jpeg",
+        "Content-Length": String(details.byteSize),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Resource-Policy": "same-site",
+        "Content-Disposition": `inline; filename="page-${pageNumber}.jpg"`
+      });
+      await pipeline(await storage.openReadStream(page.storageKey), verifier, response);
+    } catch (error) {
+      if (response.headersSent) {
+        response.destroy(error);
+        return;
+      }
+      if (error.code === "ENOENT") {
+        sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+        return;
+      }
+      next(error);
+    }
+  });
+
+
+  router.get("/:documentVersionId/pages/:pageNumber/thumbnail", async (request, response, next) => {
+    const documentVersionId = uuid.safeParse(request.params.documentVersionId);
+    const pageNumber = Number(request.params.pageNumber);
+    if (!documentVersionId.success || !Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 100) {
+      sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+      return;
+    }
+    if (!storage) {
+      sendError(response, 503, "DOCUMENT_STORAGE_UNAVAILABLE", "Private document storage is not configured.");
+      return;
+    }
+
+    try {
+      const selected = await pool.query(
+        `SELECT dp.thumbnail_storage_key AS "storageKey",
+                dp.thumbnail_sha256 AS "sha256"
+         FROM app.document_pages dp
+         JOIN app.document_versions dv ON dv.id = dp.document_version_id
+         JOIN app.documents d ON d.id = dv.document_id
+         JOIN app.case_members cm ON cm.case_id = d.case_id
+         JOIN app.cases c ON c.id = d.case_id
+         WHERE d.case_id = $1 AND dv.id = $2 AND dp.page_number = $3
+           AND cm.user_id = $4 AND c.status = 'active'
+           AND dv.lifecycle_status = 'available'
+           AND dv.malware_scan_status = 'clean'
+           AND dp.processing_status = 'rendered'
+           AND dp.thumbnail_storage_key IS NOT NULL
+         LIMIT 1`,
+        [request.caseId, documentVersionId.data, pageNumber, request.auth.userId]
+      );
+      if (!selected.rowCount) {
+        sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+        return;
+      }
+
+      const page = selected.rows[0];
+      const details = await storage.statObject(page.storageKey);
+      if (!Number.isInteger(details.byteSize) || details.byteSize < 1 || details.byteSize > 1024 * 1024) {
+        sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+        return;
+      }
+      const hash = createHash("sha256");
+      const verifier = new Transform({
+        transform(chunk, _encoding, callback) {
+          hash.update(chunk);
+          callback(null, chunk);
+        },
+        flush(callback) {
+          if (hash.digest("hex") !== page.sha256) {
+            callback(Object.assign(new Error("Stored page derivative failed integrity verification."), { code: "DOCUMENT_DERIVATIVE_INTEGRITY_MISMATCH" }));
+            return;
+          }
+          callback();
+        }
+      });
+
+      response.status(200);
+      response.set({
+        "Content-Type": "image/jpeg",
+        "Content-Length": String(details.byteSize),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Resource-Policy": "same-site",
+        "Content-Disposition": `inline; filename="page-${pageNumber}-thumb.jpg"`
+      });
+      await pipeline(await storage.openReadStream(page.storageKey), verifier, response);
+    } catch (error) {
+      if (response.headersSent) {
+        response.destroy(error);
+        return;
+      }
+      if (error.code === "ENOENT") {
+        sendError(response, 404, "NOT_FOUND", "The requested document page was not found.");
+        return;
+      }
       next(error);
     }
   });

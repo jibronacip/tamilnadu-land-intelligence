@@ -5,19 +5,9 @@ import '../domain/document_import_repository.dart';
 class FileSelectorDocumentPicker {
   static const _supportedTypes = XTypeGroup(
     label: 'Property documents',
-    extensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
-    mimeTypes: [
-      'application/pdf',
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-    ],
-    uniformTypeIdentifiers: [
-      'com.adobe.pdf',
-      'public.jpeg',
-      'public.png',
-      'org.webmproject.webp',
-    ],
+    extensions: ['pdf', 'jpg', 'jpeg', 'png'],
+    mimeTypes: ['application/pdf', 'image/jpeg', 'image/png'],
+    uniformTypeIdentifiers: ['com.adobe.pdf', 'public.jpeg', 'public.png'],
   );
 
   Future<DocumentImportSource?> pickOne() async {

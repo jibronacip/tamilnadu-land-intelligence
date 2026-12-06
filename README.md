@@ -53,7 +53,7 @@ Early product-definition and domain-research stage. The repository contains the 
 - The e-Sevai service catalogue lists separate services for full-field patta transfer, joint patta transfer, and subdivision.
 - Historical CLA guidance contains references to older GOs and appeal/timeline instructions. The project explicitly avoids treating those historical details as current until checked against later orders and current rules.
 
-See `research/official-source-register.md` for source links and limitations. The identity-provider comparison is in `research/identity-provider-evaluation.md`; Cognito is the current recommendation for review, not yet a selected or connected provider.
+See `research/official-source-register.md` for source links and limitations. The identity-provider comparison is in `research/identity-provider-evaluation.md`; Supabase Auth is the selected provider for the invited pilot. Cognito remains a possible later migration option.
 
 ## Legal and safety boundary
 
@@ -62,11 +62,11 @@ This platform provides general information and document-organisation support. It
 
 ## Cloud and operational architecture
 
-The project follows a cloud-ready modular approach. It prioritises local development, secure managed infrastructure, background processing, end-to-end observability, resilient dependencies and cost-aware scaling. See [Cloud-Native Engineering Principles](architecture/cloud-native-engineering-principles.md) and [ADR-006](architecture/decisions/0006-cloud-ready-modular-architecture.md). No cloud provider or production deployment has been selected yet.
+The project follows a cloud-ready modular approach. The current invited-pilot direction is Supabase Auth/PostgreSQL/PostGIS with Render hosting the Node.js API. AWS remains a later migration option. Free-tier hosting has cold starts and no reliable background-worker capacity, so document processing stays disabled until a worker host is verified. See the [Supabase + Render pilot setup](product/supabase-render-pilot-setup.md), [Cloud-Native Engineering Principles](architecture/cloud-native-engineering-principles.md) and [ADR-006](architecture/decisions/0006-cloud-ready-modular-architecture.md). No cloud deployment has been performed yet.
 
 ## Provisional technology direction
 
-Flutter, Node.js/Express, PostgreSQL, private object storage, OCR, and retrieval-augmented AI with source citations. These choices are provisional and should be validated with a thin end-to-end MVP.
+Flutter, Node.js/Express, PostgreSQL/PostGIS, Supabase Auth, private S3-compatible object storage, OCR and retrieval-augmented AI with source citations. These choices remain provider-adaptable and should be validated with a thin end-to-end pilot.
 
 ## Local development infrastructure
 
@@ -139,3 +139,9 @@ The Flutter client targets Android and iOS as equal first-class platforms. See [
 - [Flutter UI Prototype](prototype/flutter_app/README.md): current application workspace source.
 
 The showcase is being developed in demo mode with synthetic data. It is not a hosted public demo, and production authentication, secure cloud file storage, OCR and live government integrations are not active.
+
+## Android preview builds
+
+- Pull requests and pushes to `main` build an installable debug APK. Download it from the successful `Flutter mobile quality` workflow run under Artifacts. Artifacts expire after 14 days.
+- Version tags create signed Android preview releases on the [GitHub Releases page](https://github.com/jibronacip/tamilnadu-land-intelligence/releases). The first release requires the protected Android upload-keystore secrets described in [Delivery, Data and Cloud Operations](product/delivery-data-operations-plan.md).
+- Preview builds are demo-only until hosted authentication and backend services pass their release gates. Use synthetic data only. Do not upload real land records, identity documents or credentials.

@@ -6,7 +6,7 @@ on:
       - "prototype/flutter_app/**"
       - ".github/workflows/flutter-mobile.yml"
   push:
-    branches: [main]
+    branches: [main, "feature/**", "work/**"]
     paths:
       - "prototype/flutter_app/**"
       - ".github/workflows/flutter-mobile.yml"
@@ -34,65 +34,49 @@ jobs:
           channel: stable
           flutter-version: 3.50.1
           cache: true
-      - name: Generate Android runner
-        run: flutter create --platforms=android .
-      - name: Apply secure-storage Android requirements
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          content = manifest.read_text()
-          if re.search(r'android:allowBackup="[^"]+"', content):
-              content = re.sub(r'android:allowBackup="[^"]+"', 'android:allowBackup="false"', content, count=1)
-          else:
-              content = re.sub(r"<application\b", '<application android:allowBackup="false"', content, count=1)
-          manifest.write_text(content)
-
-          for build_file in (Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")):
-              if build_file.exists():
-                  content = build_file.read_text()
-                  content = re.sub(r"minSdk\s*=\s*flutter.minSdkVersion", "minSdk = 23", content)
-                  content = re.sub(r"minSdkVersion\s+flutter.minSdkVersion", "minSdkVersion 23", content)
-                  build_file.write_text(content)
-          PY
+      - name: Verify checked-in Android runner
+        run: test -f android/app/src/main/AndroidManifest.xml && test -f android/app/build.gradle.kts && test -x android/gradlew
       - name: Verify Android secure-storage settings
         run: |
           grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
-          grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle.kts 2>/dev/null || grep -Eq 'minSdk = 23|minSdkVersion 23' android/app/build.gradle 2>/dev/null
-      - name: Configure AppAuth redirect scheme for Android build
+          grep -q 'android:usesCleartextTraffic="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:usesCleartextTraffic="true"' android/app/src/debug/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
+          grep -Eq 'minSdk = (24|flutter.minSdkVersion)|minSdkVersion 24' android/app/build.gradle.kts 2>/dev/null || grep -Eq 'minSdk = (24|flutter.minSdkVersion)|minSdkVersion 24' android/app/build.gradle 2>/dev/null
+      - name: Validate Android manifest and callback configuration
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
+          import xml.etree.ElementTree as ET
 
-          kotlin = Path("android/app/build.gradle.kts")
-          groovy = Path("android/app/build.gradle")
-          if kotlin.exists():
-              source = kotlin.read_text()
-              line = '        manifestPlaceholders["appAuthRedirectScheme"] = providers.gradleProperty("appAuthRedirectScheme").orElse("com.example.tamilnadu_land_intelligence").get()'
-              if "appAuthRedirectScheme" not in source:
-                  source, count = re.subn(r"(defaultConfig\s*\{)", r"\1\n" + line, source, count=1)
-                  if count != 1:
-                      raise SystemExit("Could not configure the Android AppAuth redirect scheme.")
-                  kotlin.write_text(source)
-          elif groovy.exists():
-              source = groovy.read_text()
-              line = '        manifestPlaceholders += [appAuthRedirectScheme: (project.findProperty("appAuthRedirectScheme") ?: "com.example.tamilnadu_land_intelligence")]'
-              if "appAuthRedirectScheme" not in source:
-                  source, count = re.subn(r"(defaultConfig\s*\{)", r"\1\n" + line, source, count=1)
-                  if count != 1:
-                      raise SystemExit("Could not configure the Android AppAuth redirect scheme.")
-                  groovy.write_text(source)
-          else:
-              raise SystemExit("Android Gradle build file not found.")
+          android = '{http://schemas.android.com/apk/res/android}'
+          main = ET.parse('android/app/src/main/AndroidManifest.xml').getroot()
+          debug = ET.parse('android/app/src/debug/AndroidManifest.xml').getroot()
+          profile = ET.parse('android/app/src/profile/AndroidManifest.xml').getroot()
+          assert any(node.get(android + 'name') == 'android.permission.INTERNET' for node in main.findall('uses-permission'))
+          main_app = main.find('application')
+          debug_app = debug.find('application')
+          profile_app = profile.find('application')
+          assert main_app is not None and main_app.get(android + 'allowBackup') == 'false'
+          assert main_app.get(android + 'usesCleartextTraffic') == 'false'
+          assert debug_app is not None and debug_app.get(android + 'usesCleartextTraffic') == 'true'
+          assert profile_app is None or profile_app.get(android + 'usesCleartextTraffic') != 'true'
+          gradle = Path('android/app/build.gradle.kts')
+          source = gradle.read_text() if gradle.exists() else Path('android/app/build.gradle').read_text()
+          assert re.search(r'minSdk\s*=\s*(24|flutter\.minSdkVersion)|minSdkVersion\s+24', source)
+          assert 'com.jibronacip.tamilnadulandintelligence' in source
+          manifest_text = Path('android/app/src/main/AndroidManifest.xml').read_text()
+          assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence\"' in manifest_text
+          assert 'android:scheme=\"com.jibronacip.tamilnadulandintelligence.pilot\"' in manifest_text
+          assert 'android:host=\"auth-callback\"' in manifest_text
+          assert 'android:name=\"flutter_deeplinking_enabled\"' in manifest_text
+          assert 'android:value=\"false\"' in manifest_text
           PY
-      - name: Verify AppAuth redirect scheme
-        run: |
-          grep -R -q 'appAuthRedirectScheme' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve packages
         run: flutter pub get
+      - name: Generate localizations
+        run: flutter gen-l10n
       - name: Format Dart source
         run: dart format lib test
       - name: Static analysis
@@ -101,6 +85,13 @@ jobs:
         run: flutter test
       - name: Android debug build
         run: flutter build apk --debug
+      - name: Upload installable Android preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamil-nadu-land-intelligence-debug-${{ github.sha }}
+          path: prototype/flutter_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
   ios:
     name: iOS analyze, test and build
@@ -116,28 +107,35 @@ jobs:
           channel: stable
           flutter-version: 3.50.1
           cache: true
-      - name: Generate iOS runner
-        run: flutter create --platforms=ios .
-      - name: Set iOS deployment target for PDF renderer
+      - name: Verify checked-in iOS runner
+        run: test -f ios/Runner.xcodeproj/project.pbxproj && test -f ios/Runner/Info.plist && test -f ios/Podfile
+      - name: Validate iOS bundle and callback configuration
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import plistlib
           import re
 
-          podfile = Path("ios/Podfile")
-          if podfile.exists():
-              content = podfile.read_text()
-              content = re.sub(r"platform :ios, ['\"]\d+(?:\.\d+)*['\"]", "platform :ios, '15.0'", content)
-              podfile.write_text(content)
-
-          project = Path("ios/Runner.xcodeproj/project.pbxproj")
-          if project.exists():
-              content = project.read_text()
-              content = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;", "IPHONEOS_DEPLOYMENT_TARGET = 15.0;", content)
-              project.write_text(content)
+          with Path('ios/Runner/Info.plist').open('rb') as stream:
+              info = plistlib.load(stream)
+          assert info.get('CFBundleDisplayName') == 'Tamil Nadu Land Intelligence'
+          schemes = [scheme for entry in info.get('CFBundleURLTypes', []) for scheme in entry.get('CFBundleURLSchemes', [])]
+          assert 'com.jibronacip.tamilnadulandintelligence' in schemes
+          podfile = Path('ios/Podfile').read_text()
+          project = Path('ios/Runner.xcodeproj/project.pbxproj').read_text()
+          android_manifest = Path('android/app/src/main/AndroidManifest.xml').read_text()
+          assert 'android:scheme="com.jibronacip.tamilnadulandintelligence"' in android_manifest
+          assert 'android:host="auth-callback"' in android_manifest
+          assert "platform :ios, '15.0'" in podfile
+          targets = re.findall(r'IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);', project)
+          assert targets and all(target == '15.0' for target in targets)
           PY
       - name: Resolve packages
         run: flutter pub get
+      - name: Install CocoaPods dependencies
+        run: cd ios && pod install --repo-update
+      - name: Generate localizations
+        run: flutter gen-l10n
       - name: Format Dart source
         run: dart format lib test
       - name: Static analysis

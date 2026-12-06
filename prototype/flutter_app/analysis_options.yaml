@@ -5,6 +5,10 @@ analyzer:
     # Flutter 3.50 currently re-exports these APIs with deprecation notices.
     # Keep the existing stable widget API until the app-wide migration is planned.
     deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
 
 linter:
   rules:
