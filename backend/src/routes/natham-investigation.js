@@ -29,7 +29,17 @@ const classificationEntrySchema = z.object({
   sourceReference: z.string().trim().min(1).max(500).optional()
 }).strict();
 
+const sourceFieldIdsSchema = z.array(uuid).max(50).default([]).superRefine((ids, context) => {
+  if (new Set(ids).size !== ids.length) {
+    context.addIssue({
+      code: "custom",
+      message: "Source field identifiers must be unique."
+    });
+  }
+});
+
 const triageSchema = z.object({
+  sourceFieldIds: sourceFieldIdsSchema,
   district: z.string().trim().min(1).max(100).optional(),
   taluk: z.string().trim().min(1).max(100).optional(),
   village: z.string().trim().min(1).max(120).optional(),
@@ -120,6 +130,113 @@ function sendVersionConflict(response, currentVersion) {
   });
 }
 
+function sendSourceFieldsUnavailable(response) {
+  response.status(422).json({
+    error: {
+      code: "SOURCE_FIELD_REVIEW_REQUIRED",
+      message: "Only the latest confirmed or corrected fields from available, clean documents can be linked."
+    }
+  });
+}
+
+async function findReviewedSourceFields(queryable, caseId, fieldIds) {
+  if (fieldIds.length === 0) return [];
+  const result = await queryable.query(
+    `SELECT field.id AS "fieldExtractionId",
+            review.id AS "reviewEventId",
+            document.id AS "documentId",
+            version.id AS "documentVersionId",
+            document.original_filename AS "documentName",
+            page.page_number AS "pageNumber",
+            field.field_key AS "fieldKey",
+            field.raw_text AS "rawText",
+            field.parsed_value AS "parsedValue",
+            field.normalized_value AS "normalizedValue",
+            field.confidence,
+            review.action AS "reviewAction",
+            CASE WHEN review.action = 'corrected'
+              THEN review.submitted_value
+              ELSE COALESCE(field.parsed_value, to_jsonb(field.raw_text))
+            END AS "reviewedValue",
+            review.created_at AS "reviewedAt",
+            run.engine_name AS "engineName",
+            run.engine_version AS "engineVersion"
+     FROM app.field_extractions field
+     JOIN app.extraction_runs run ON run.id = field.extraction_run_id
+     JOIN app.document_pages page ON page.id = field.document_page_id
+     JOIN app.document_versions version ON version.id = run.document_version_id
+     JOIN app.documents document ON document.id = version.document_id
+     JOIN LATERAL (
+       SELECT event.id, event.action, event.submitted_value, event.created_at
+       FROM app.field_review_events event
+       WHERE event.field_extraction_id = field.id
+       ORDER BY event.created_at DESC, event.id DESC
+       LIMIT 1
+     ) review ON true
+     WHERE field.id = ANY($2::uuid[])
+       AND document.case_id = $1
+       AND page.document_version_id = version.id
+       AND version.lifecycle_status = 'available'
+       AND version.malware_scan_status = 'clean'
+       AND run.status IN ('succeeded', 'partial')
+       AND review.action IN ('confirmed', 'corrected')
+     ORDER BY field.id`,
+    [caseId, fieldIds]
+  );
+  return result.rows;
+}
+
+async function insertSourceFieldLinks(queryable, investigationId, revision, sourceFields) {
+  for (const source of sourceFields) {
+    await queryable.query(
+      `INSERT INTO app.natham_investigation_field_sources
+         (investigation_id, revision, field_extraction_id, review_event_id)
+       VALUES ($1, $2, $3, $4)`,
+      [investigationId, revision, source.fieldExtractionId, source.reviewEventId]
+    );
+  }
+}
+
+async function listInvestigationSourceFields(queryable, investigationId, revision) {
+  const result = await queryable.query(
+    `SELECT field.id AS "fieldExtractionId",
+            review.id AS "reviewEventId",
+            document.id AS "documentId",
+            version.id AS "documentVersionId",
+            document.original_filename AS "documentName",
+            page.page_number AS "pageNumber",
+            field.field_key AS "fieldKey",
+            field.raw_text AS "rawText",
+            field.parsed_value AS "parsedValue",
+            field.normalized_value AS "normalizedValue",
+            field.confidence,
+            review.action AS "reviewAction",
+            CASE WHEN review.action = 'corrected'
+              THEN review.submitted_value
+              ELSE COALESCE(field.parsed_value, to_jsonb(field.raw_text))
+            END AS "reviewedValue",
+            review.created_at AS "reviewedAt",
+            run.engine_name AS "engineName",
+            run.engine_version AS "engineVersion"
+     FROM app.natham_investigation_field_sources source
+     JOIN app.field_extractions field ON field.id = source.field_extraction_id
+     JOIN app.field_review_events review
+       ON review.id = source.review_event_id
+      AND review.field_extraction_id = field.id
+     JOIN app.extraction_runs run ON run.id = field.extraction_run_id
+     JOIN app.document_pages page ON page.id = field.document_page_id
+     JOIN app.document_versions version ON version.id = run.document_version_id
+     JOIN app.documents document ON document.id = version.document_id
+     WHERE source.investigation_id = $1
+       AND source.revision = $2
+       AND version.lifecycle_status = 'available'
+       AND version.malware_scan_status = 'clean'
+     ORDER BY page.page_number, field.field_key, field.id`,
+    [investigationId, revision]
+  );
+  return result.rows;
+}
+
 async function findActiveMember(pool, caseId, userId) {
   const result = await pool.query(
     `SELECT cm.role
@@ -196,6 +313,16 @@ export function createNathamInvestigationRouter({ pool }) {
       }
 
       const input = parsed.data.input;
+      const sourceFields = await findReviewedSourceFields(
+        client,
+        request.caseId,
+        input.sourceFieldIds
+      );
+      if (sourceFields.length !== input.sourceFieldIds.length) {
+        await client.query("ROLLBACK");
+        sendSourceFieldsUnavailable(response);
+        return;
+      }
       const result = buildNathamInvestigation(input);
       const title = parsed.data.title ?? "Natham investigation";
       const inputJson = JSON.stringify(input);
@@ -217,13 +344,24 @@ export function createNathamInvestigationRouter({ pool }) {
          VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)`,
         [investigation.id, investigation.revision, request.auth.userId, inputJson, resultJson]
       );
+      await insertSourceFieldLinks(
+        client,
+        investigation.id,
+        investigation.revision,
+        sourceFields
+      );
       await client.query(
         `INSERT INTO app.audit_events
            (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
          VALUES ($1, $2, 'natham.investigation_created',
                  'natham_investigation', $3, $4::jsonb)`,
         [request.caseId, request.auth.userId, investigation.id,
-          JSON.stringify({ issue: input.issue, status: result.status, revision: investigation.revision })]
+          JSON.stringify({
+            issue: input.issue,
+            status: result.status,
+            revision: investigation.revision,
+            sourceFieldCount: sourceFields.length
+          })]
       );
       await client.query("COMMIT");
       response.status(201).json({ data: investigation });
@@ -266,7 +404,18 @@ export function createNathamInvestigationRouter({ pool }) {
          ORDER BY revision DESC`,
         [parsedId.data]
       );
-      response.json({ data: { ...selected.rows[0], history: history.rows } });
+      const sourceFields = await listInvestigationSourceFields(
+        pool,
+        parsedId.data,
+        selected.rows[0].revision
+      );
+      response.json({
+        data: {
+          ...selected.rows[0],
+          history: history.rows,
+          sourceFields
+        }
+      });
     } catch (error) {
       next(error);
     }
@@ -326,6 +475,16 @@ export function createNathamInvestigationRouter({ pool }) {
       }
 
       const input = parsed.data.input;
+      const sourceFields = await findReviewedSourceFields(
+        client,
+        request.caseId,
+        input.sourceFieldIds
+      );
+      if (sourceFields.length !== input.sourceFieldIds.length) {
+        await client.query("ROLLBACK");
+        sendSourceFieldsUnavailable(response);
+        return;
+      }
       const result = buildNathamInvestigation(input);
       const inputJson = JSON.stringify(input);
       const resultJson = JSON.stringify(result);
@@ -353,13 +512,24 @@ export function createNathamInvestigationRouter({ pool }) {
          VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)`,
         [parsedId.data, nextRevision, request.auth.userId, inputJson, resultJson]
       );
+      await insertSourceFieldLinks(
+        client,
+        parsedId.data,
+        nextRevision,
+        sourceFields
+      );
       await client.query(
         `INSERT INTO app.audit_events
            (case_id, actor_user_id, action_code, target_type, target_id, safe_metadata)
          VALUES ($1, $2, 'natham.investigation_updated',
                  'natham_investigation', $3, $4::jsonb)`,
         [request.caseId, request.auth.userId, parsedId.data,
-          JSON.stringify({ issue: input.issue, status: result.status, revision: nextRevision })]
+          JSON.stringify({
+            issue: input.issue,
+            status: result.status,
+            revision: nextRevision,
+            sourceFieldCount: sourceFields.length
+          })]
       );
       await client.query("COMMIT");
       response.json({ data: updated.rows[0] });
@@ -384,7 +554,21 @@ export function createNathamInvestigationRouter({ pool }) {
         sendNotFound(response);
         return;
       }
-      response.json({ data: buildNathamInvestigation(parsed.data) });
+      const sourceFields = await findReviewedSourceFields(
+        pool,
+        request.caseId,
+        parsed.data.sourceFieldIds
+      );
+      if (sourceFields.length !== parsed.data.sourceFieldIds.length) {
+        sendSourceFieldsUnavailable(response);
+        return;
+      }
+      response.json({
+        data: {
+          ...buildNathamInvestigation(parsed.data),
+          sourceFields
+        }
+      });
     } catch (error) {
       next(error);
     }
