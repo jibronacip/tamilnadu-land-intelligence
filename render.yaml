@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: tli-api-preview
+    branch: feature/document-field-review-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm run db:migrate && npm start
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        value: postgres
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: CORS_ORIGINS
+        value: http://localhost:3000
+      - key: OIDC_ISSUER
+        sync: false
+      - key: OIDC_AUDIENCE
+        value: authenticated
+      - key: OIDC_JWKS_URL
+        sync: false
+      - key: OIDC_REQUIRED_ROLE
+        value: authenticated
+      - key: OIDC_MAX_TOKEN_AGE_SECONDS
+        value: "3600"
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: S3_OBJECT_VERSIONING_SUPPORTED
+        value: "false"
+      - key: DOCUMENT_STORAGE_PROVIDER
+        value: disabled
+      - key: DOCUMENT_SCANNER_PROVIDER
+        value: disabled
+      - key: DOCUMENT_OCR_PROVIDER
+        value: disabled

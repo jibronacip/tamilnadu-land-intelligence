@@ -29,9 +29,11 @@ test("configuration accepts complete OIDC settings", () => {
     ...base,
     OIDC_ISSUER: "https://issuer.example",
     OIDC_AUDIENCE: "land-intelligence-api",
-    OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json"
+    OIDC_JWKS_URL: "https://issuer.example/.well-known/jwks.json",
+    OIDC_REQUIRED_ROLE: "authenticated"
   });
   assert.equal(config.oidc.audience, "land-intelligence-api");
+  assert.equal(config.oidc.requiredRole, "authenticated");
   assert.equal(config.oidc.expectedTokenUse, undefined);
   assert.equal(config.oidc.clientId, undefined);
 });
@@ -91,12 +93,14 @@ test("configuration accepts provider-neutral S3-compatible storage", () => {
     S3_BUCKET: "land-records",
     S3_ACCESS_KEY_ID: "test-access",
     S3_SECRET_ACCESS_KEY: "test-secret",
-    S3_FORCE_PATH_STYLE: "true"
+    S3_FORCE_PATH_STYLE: "true",
+    S3_OBJECT_VERSIONING_SUPPORTED: "false"
   });
   assert.equal(config.storage.provider, "s3");
   assert.equal(config.storage.endpoint, "http://127.0.0.1:9000");
   assert.equal(config.storage.bucket, "land-records");
   assert.equal(config.storage.forcePathStyle, true);
+  assert.equal(config.storage.objectVersioningSupported, false);
 });
 
 test("configuration rejects incomplete S3 storage settings", () => {
@@ -124,6 +128,7 @@ test("production S3 storage requires HTTPS", () => {
 
 test("configuration defaults to a 48-hour orphan grace period", () => {
   const config = loadConfig(base);
+  assert.equal(config.storage.objectVersioningSupported, true);
   assert.equal(config.storage.orphanGraceHours, 48);
   assert.equal(config.storage.orphanScanIntervalMs, 21_600_000);
 });

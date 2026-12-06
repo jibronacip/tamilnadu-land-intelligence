@@ -15,7 +15,6 @@ android {
     }
 
     defaultConfig {
-        manifestPlaceholders["appAuthRedirectScheme"] = providers.gradleProperty("appAuthRedirectScheme").orElse("com.jibronacip.tamilnadulandintelligence").get()
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.jibronacip.tamilnadulandintelligence"
         // You can update the following values to match your application needs.

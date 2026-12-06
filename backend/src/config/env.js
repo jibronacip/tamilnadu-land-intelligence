@@ -19,6 +19,7 @@ const envSchema = z.object({
   S3_ACCESS_KEY_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   S3_SECRET_ACCESS_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("false"),
+  S3_OBJECT_VERSIONING_SUPPORTED: z.enum(["true", "false"]).default("true"),
   STORAGE_ORPHAN_GRACE_HOURS: z.coerce.number().int().min(24).max(720).default(48),
   STORAGE_ORPHAN_SCAN_INTERVAL_MS: z.coerce.number().int().min(60_000).max(86_400_000).default(21_600_000),
   DOCUMENT_SCANNER_PROVIDER: z.enum(["disabled", "clamav"]).default("disabled"),
@@ -40,7 +41,8 @@ const envSchema = z.object({
   OIDC_JWKS_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   OIDC_MAX_TOKEN_AGE_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   OIDC_EXPECTED_TOKEN_USE: z.preprocess((value) => value === "" ? undefined : value, z.enum(["access"]).optional()),
-  OIDC_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional())
+  OIDC_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  OIDC_REQUIRED_ROLE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).max(64).optional())
 }).superRefine((value, context) => {
   if (value.OCR_MAX_TOTAL_PIXELS < value.OCR_MAX_PAGE_PIXELS) {
     context.addIssue({ code: "custom", path: ["OCR_MAX_TOTAL_PIXELS"], message: "Total OCR pixel budget must be at least the per-page budget." });
@@ -109,7 +111,8 @@ export function loadConfig(source = process.env) {
           jwksUrl: value.OIDC_JWKS_URL,
           maxTokenAgeSeconds: value.OIDC_MAX_TOKEN_AGE_SECONDS,
           expectedTokenUse: value.OIDC_EXPECTED_TOKEN_USE,
-          clientId: value.OIDC_CLIENT_ID
+          clientId: value.OIDC_CLIENT_ID,
+          requiredRole: value.OIDC_REQUIRED_ROLE
         })
       : null,
     storage: Object.freeze({
@@ -121,6 +124,7 @@ export function loadConfig(source = process.env) {
       accessKeyId: value.S3_ACCESS_KEY_ID,
       secretAccessKey: value.S3_SECRET_ACCESS_KEY,
       forcePathStyle: value.S3_FORCE_PATH_STYLE === "true",
+      objectVersioningSupported: value.S3_OBJECT_VERSIONING_SUPPORTED === "true",
       orphanGraceHours: value.STORAGE_ORPHAN_GRACE_HOURS,
       orphanScanIntervalMs: value.STORAGE_ORPHAN_SCAN_INTERVAL_MS
     }),

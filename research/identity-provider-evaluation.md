@@ -1,3 +1,5 @@
+> Decision update (2026-12-06): Supabase Auth is selected for the controlled invited pilot under [ADR-0013](../architecture/decisions/0013-supabase-render-invited-pilot.md). This comparison remains useful for a later provider migration or scale review; Cognito is no longer the immediate implementation target.
+
 # Identity provider evaluation
 
 Status: Recommendation for review. No provider has been selected, provisioned or connected.
@@ -6,11 +8,11 @@ Evaluation date: 4 December 2026.
 
 ## Decision summary
 
-Recommended first-release provider: Amazon Cognito User Pools in ap-south-1 (Mumbai), subject to a short proof of concept and confirmation of AWS deployment architecture.
+Historical recommendation (superseded for the invited pilot): Amazon Cognito User Pools in ap-south-1 (Mumbai), subject to a short proof of concept and confirmation of AWS deployment architecture.
 
 Keep the API's provider-neutral OIDC boundary. Do not add AWS SDK dependencies to API request authentication. Do not use Cognito-specific user identifiers as the application's primary user ID. Continue mapping the immutable issuer + subject pair to the local app.users UUID.
 
-This recommendation is not a production provider selection. No Cognito pool, domain, app client, email/SMS configuration or AWS account has been provisioned.
+This historical recommendation was not a production provider selection and is superseded for the invited pilot. No Cognito pool, domain, app client, email/SMS configuration or AWS account has been provisioned.
 
 ## Comparison
 
@@ -45,7 +47,7 @@ Therefore, if Cognito is selected:
 
 Do not switch the backend to accept `client_id` as a substitute for API audience. That would weaken the API's intended-recipient check.
 
-## Why Cognito is the current recommendation
+## Why Cognito was considered in the earlier evaluation
 
 - The 10,000 MAU free tier on Lite and Essentials is attractive for an early citizen product.
 - A Mumbai user pool is available. Cognito user-pool profile data is stored in the region where the pool is created, subject to optional feature data flows.
@@ -63,7 +65,7 @@ Keycloak is capable and avoids a per-user SaaS licence. It is still a production
 
 ## Proof-of-concept acceptance checklist
 
-Before selecting Cognito permanently, demonstrate all of the following in a disposable development pool in Mumbai:
+If Cognito is reconsidered for a later migration, demonstrate all of the following in a disposable development pool in Mumbai:
 
 - Native Android and iOS sign-in through the system browser with Authorization Code + PKCE (S256).
 - No client secret embedded in the application.
@@ -80,7 +82,7 @@ Before selecting Cognito permanently, demonstrate all of the following in a disp
 - Account deletion is coordinated with the existing asynchronous case/document deletion lifecycle.
 - User-pool region and all enabled optional features have been reviewed for data flows and retention.
 
-## Backend changes required if Cognito is approved
+## Backend changes that would be required if Cognito is selected in a future migration
 
 - Add explicit OIDC provider configuration for Cognito's exact issuer and JWKS URI.
 - Add a configurable required token-use claim, set to `access` for Cognito.

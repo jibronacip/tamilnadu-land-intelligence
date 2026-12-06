@@ -56,6 +56,7 @@ export function createOidcAuthentication({ config, pool }) {
     if (
       (config.oidc.expectedTokenUse && payload.token_use !== config.oidc.expectedTokenUse) ||
       (config.oidc.clientId && payload.client_id !== config.oidc.clientId) ||
+      (config.oidc.requiredRole && payload.role !== config.oidc.requiredRole) ||
       typeof payload.sub !== "string" ||
       payload.sub.length === 0 ||
       payload.sub.length > 255 ||
@@ -67,7 +68,10 @@ export function createOidcAuthentication({ config, pool }) {
       return;
     }
 
-    const displayName = typeof payload.name === "string" ? payload.name.slice(0, 160) : null;
+    const metadataName = payload.user_metadata?.name ?? payload.user_metadata?.full_name;
+    const displayName = typeof payload.name === "string"
+      ? payload.name.slice(0, 160)
+      : typeof metadataName === "string" ? metadataName.slice(0, 160) : null;
     let result;
     try {
       result = await pool.query(

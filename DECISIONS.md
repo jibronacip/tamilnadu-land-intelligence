@@ -86,6 +86,9 @@ linked below.
 - [ADR 0008 — Cloud provider evaluation for India](architecture/decisions/0008-cloud-provider-evaluation-india.md)
 - [ADR 0009 — Spatial data and parcel geometry](architecture/decisions/0009-spatial-data-and-parcel-geometry.md)
 - [ADR 0010 — Private Tamil-English document OCR pipeline](architecture/decisions/0010-private-tamil-english-document-ocr.md)
+- [ADR 0011 — Official-source extraction provenance](architecture/decisions/0011-official-source-extraction-provenance.md)
+- [ADR 0012 — Application identity and Android distribution](architecture/decisions/0012-application-identity-and-android-distribution.md)
+- [ADR 0013 — Supabase + Render invited pilot](architecture/decisions/0013-supabase-render-invited-pilot.md)
 
 Consult the relevant ADR before implementation. Proposed or deferred choices
 remain proposed or deferred; this index does not promote them to accepted

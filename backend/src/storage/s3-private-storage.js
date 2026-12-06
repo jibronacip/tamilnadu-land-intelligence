@@ -2,10 +2,12 @@ import { createHash } from "node:crypto";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import {
+  DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
   ListObjectVersionsCommand,
+  ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 
@@ -16,7 +18,7 @@ function validateKey(key) {
   return key;
 }
 
-export function createS3PrivateStorage({ client, bucket, UploadClass = Upload }) {
+export function createS3PrivateStorage({ client, bucket, UploadClass = Upload, objectVersioningSupported = true }) {
   if (!client || !bucket) throw new Error("An S3 client and private bucket are required");
 
   return Object.freeze({
@@ -66,6 +68,11 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
 
     async deleteObject(key) {
       validateKey(key);
+      if (!objectVersioningSupported) {
+        await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+        return;
+      }
+
       let keyMarker;
       let versionIdMarker;
       do {
@@ -99,7 +106,6 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
       } while (true);
 
       // No matching version or delete marker means the object is already absent.
-      // Do not issue DeleteObject here, because versioned buckets would create a new marker.
     },
 
     async listObjects({ prefix, continuationToken = null, maxKeys = 500 }) {
@@ -115,6 +121,30 @@ export function createS3PrivateStorage({ client, bucket, UploadClass = Upload })
           throw new Error("Invalid private storage inventory cursor");
         }
       }
+
+      if (!objectVersioningSupported) {
+        const listed = await client.send(new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: prefix,
+          ContinuationToken: marker.continuationToken,
+          MaxKeys: safeLimit
+        }));
+        if (listed.IsTruncated && !listed.NextContinuationToken) {
+          throw Object.assign(new Error("Object storage returned an invalid inventory cursor"), { code: "STORAGE_CURSOR_INVALID" });
+        }
+        const objects = (listed.Contents ?? []).map((entry) => ({
+          key: entry.Key,
+          lastModified: entry.LastModified ? new Date(entry.LastModified).toISOString() : new Date(0).toISOString(),
+          byteSize: Number(entry.Size ?? 0)
+        }));
+        return Object.freeze({
+          objects,
+          nextToken: listed.IsTruncated && listed.NextContinuationToken
+            ? JSON.stringify({ continuationToken: listed.NextContinuationToken })
+            : null
+        });
+      }
+
       const listed = await client.send(new ListObjectVersionsCommand({
         Bucket: bucket,
         Prefix: prefix,

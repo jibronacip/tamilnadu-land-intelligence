@@ -34,11 +34,11 @@ Release destination: https://github.com/jibronacip/tamilnadu-land-intelligence/r
 
 ### Identity and login
 
-The intended first-release identity provider is Amazon Cognito User Pools in ap-south-1 (Mumbai), subject to the documented PKCE proof of concept. Cognito will own credentials, password verification, email verification, recovery and provider-side authentication state. The mobile app must never store a user's password.
+The first invited pilot uses Supabase Auth in the existing Supabase project. Supabase Auth owns credentials, password verification, email verification, recovery and provider-side session state. AWS Cognito remains a later migration option, not a current dependency. The mobile app must never store a user's password.
 
-The app stores short-lived access tokens, refresh tokens and expiry metadata in Android Keystore-backed secure storage or iOS Keychain-backed secure storage. Tokens are sent only over HTTPS to the API. The backend validates access tokens and maps `(issuer, subject)` to its own UUID in `app.users`. Case permissions use that internal UUID, not a Cognito identifier.
+The app stores the Supabase session and PKCE verifier through `flutter_secure_storage`, backed by Android Keystore or iOS Keychain. The Supabase SDK refreshes sessions. Access tokens are sent only over HTTPS to the API. The backend validates access tokens and maps `(issuer, subject)` to its own UUID in `app.users`. Case permissions use that internal UUID, not a provider-specific identifier.
 
-Current status: the Flutter PKCE client and backend OIDC verifier exist, but no Cognito pool, app client, hosted domain or production identity configuration exists. The app therefore remains in demo mode unless a development environment is explicitly configured.
+Current status: the backend OIDC verifier supports Supabase-style issuer, audience, JWKS and role checks. The Flutter Supabase Auth flow, email/password form, secure session storage and email callback handling are implemented. The Supabase URL, publishable key, signing-key configuration and callback allowlist still need to be supplied and tested. No cloud API has been deployed yet.
 
 ### Structured application data
 
@@ -61,7 +61,7 @@ The current audit table records selected security and evidence actions as metada
 
 ### Current reality
 
-There is no production account database, hosted API, production object store or shared user environment. The app's live case/document functions require both an HTTPS API and configured Cognito settings. Local demo/sample content must remain visibly labelled as demo data. A user's future production data will be stored remotely only after the cloud deployment, authentication, authorization, encryption, backup, retention and deletion gates pass.
+There is no production account database, hosted API, production object store or shared user environment. The app's live case/document functions require an HTTPS API and configured Supabase Auth settings. Local demo/sample content must remain visibly labelled as demo data. A user's future production data will be stored remotely only after the cloud deployment, authentication, authorization, encryption, backup, retention and deletion gates pass.
 
 ## 4. Mercury-inspired engineering patterns
 
@@ -80,15 +80,13 @@ Already implemented: structured logging and request correlation foundations, hea
 
 ## 5. AWS adoption sequence
 
-### Now: no production AWS resources
+### Now: Supabase + Render invited pilot
 
-Continue local development with the isolated Flutter/Node toolchains, PostgreSQL/PostGIS and private local storage. Keep tests and synthetic fixtures runnable without a paid cloud account. No AWS account setup is required to continue the current product work.
+Use the Supabase project for Auth and PostgreSQL/PostGIS, and Render for the modular Node API. Keep private object storage disabled until the scan and deletion workers have a reliable host. The free Render service is a preview tier with cold starts and no free background workers. See `product/supabase-render-pilot-setup.md`. No AWS account setup is required for this stage.
 
-### First cloud proof of concept: identity
+### Later: migrate identity to AWS if justified
 
-You do not need to create an AWS account or pay for AWS services now. When we are ready for the Cognito proof of concept, use a dedicated account or development environment, enable root-account MFA, set an AWS Budget and billing alerts before creating resources, and use IAM Identity Center/roles for daily access. Do not create long-lived access keys or share root credentials.
-
-The accepted identity direction is Cognito User Pools in Mumbai. Create a development pool only when ready to test real Android PKCE login. Configure a public app client with no client secret, managed login, exact redirect scheme, API resource audience, email verification and recovery. Test token claims, refresh/revocation, account disablement and deletion. Set a billing alert and abuse limits before enabling sign-up.
+Supabase Auth owns pilot credentials and sessions. Cognito is a future option only if the project has a clear operational or product reason to move. User identity migration requires a planned account-linking or password-reset process; it is not a simple database copy. Preserve internal `app.users.id` values during any provider change.
 
 ### Private data pilot
 

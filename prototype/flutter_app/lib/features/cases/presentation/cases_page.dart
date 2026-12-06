@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../auth/presentation/supabase_auth_dialog.dart';
 import '../domain/land_case.dart';
 import 'case_api_providers.dart';
 
@@ -14,12 +15,12 @@ class CasesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final auth = ref.watch(authSessionProvider);
-    final authService = ref.watch(cognitoAuthServiceProvider);
+    final authService = ref.watch(supabaseAuthServiceProvider);
 
     if (!authService.isConfigured) {
       return _AccessNotice(
         title: l10n.liveCasesRequireSignIn,
-        message: l10n.cognitoSetupRequired,
+        message: l10n.authSetupRequired,
       );
     }
 
@@ -32,8 +33,10 @@ class CasesPage extends ConsumerWidget {
             : FilledButton.icon(
                 onPressed: () async {
                   try {
-                    await ref.read(authSessionProvider.notifier).signIn();
-                    ref.invalidate(casesProvider);
+                    await showSupabaseAuthDialog(context, ref);
+                    if (ref.read(authSessionProvider).isSignedIn) {
+                      ref.invalidate(casesProvider);
+                    }
                   } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(

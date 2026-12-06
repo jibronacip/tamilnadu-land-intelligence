@@ -63,7 +63,7 @@ class _CaseDocumentsPageState extends ConsumerState<CaseDocumentsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final auth = ref.watch(authSessionProvider);
-    final authService = ref.watch(cognitoAuthServiceProvider);
+    final authService = ref.watch(supabaseAuthServiceProvider);
 
     if (!authService.isConfigured || !auth.isSignedIn) {
       return Scaffold(
@@ -74,7 +74,7 @@ class _CaseDocumentsPageState extends ConsumerState<CaseDocumentsPage> {
             child: Text(
               authService.isConfigured
                   ? l10n.liveCasesRequireSignIn
-                  : l10n.cognitoSetupRequired,
+                  : l10n.authSetupRequired,
               textAlign: TextAlign.center,
             ),
           ),

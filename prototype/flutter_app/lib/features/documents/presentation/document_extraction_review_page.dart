@@ -580,7 +580,7 @@ class _DocumentPageThumbnailStripState
   @override
   void initState() {
     super.initState();
-    _tokenFuture = ref.read(cognitoAuthServiceProvider).readAccessToken();
+    _tokenFuture = ref.read(supabaseAuthServiceProvider).readAccessToken();
   }
 
   @override
@@ -588,7 +588,7 @@ class _DocumentPageThumbnailStripState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.caseId != widget.caseId ||
         oldWidget.documentVersionId != widget.documentVersionId) {
-      _tokenFuture = ref.read(cognitoAuthServiceProvider).readAccessToken();
+      _tokenFuture = ref.read(supabaseAuthServiceProvider).readAccessToken();
     }
   }
 
@@ -764,7 +764,7 @@ class _PageSourcePreviewState extends ConsumerState<_PageSourcePreview> {
   @override
   void initState() {
     super.initState();
-    _tokenFuture = ref.read(cognitoAuthServiceProvider).readAccessToken();
+    _tokenFuture = ref.read(supabaseAuthServiceProvider).readAccessToken();
   }
 
   @override
@@ -772,7 +772,7 @@ class _PageSourcePreviewState extends ConsumerState<_PageSourcePreview> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.caseId != widget.caseId ||
         oldWidget.documentVersionId != widget.documentVersionId) {
-      _tokenFuture = ref.read(cognitoAuthServiceProvider).readAccessToken();
+      _tokenFuture = ref.read(supabaseAuthServiceProvider).readAccessToken();
     }
   }
 

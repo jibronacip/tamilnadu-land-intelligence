@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import {
+  DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
-  ListObjectVersionsCommand
+  ListObjectVersionsCommand,
+  ListObjectsV2Command
 } from "@aws-sdk/client-s3";
 import { createS3PrivateStorage } from "../src/storage/s3-private-storage.js";
 
@@ -147,4 +149,60 @@ test("S3 inventory rejects unsupported prefixes", async () => {
     bucket: "private-documents"
   });
   await assert.rejects(storage.listObjects({ prefix: "public/" }), /Unsupported private storage inventory prefix/);
+});
+
+
+test("S3-compatible unversioned storage deletes objects without unsupported version APIs", async () => {
+  const calls = [];
+  const storage = createS3PrivateStorage({
+    client: { async send(command) { calls.push(command); return {}; } },
+    bucket: "private-documents",
+    objectVersioningSupported: false
+  });
+  await storage.deleteObject("quarantine/object-4");
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0] instanceof DeleteObjectCommand);
+  assert.equal(calls[0].input.Key, "quarantine/object-4");
+});
+
+test("S3-compatible unversioned storage inventories objects with continuation tokens", async () => {
+  let command;
+  const storage = createS3PrivateStorage({
+    client: { async send(value) {
+      command = value;
+      return {
+        Contents: [
+          { Key: "quarantine/a", LastModified: new Date("2026-01-01T00:00:00Z"), Size: 10 },
+          { Key: "quarantine/b", LastModified: new Date("2026-01-02T00:00:00Z"), Size: 20 }
+        ],
+        IsTruncated: true,
+        NextContinuationToken: "next-page"
+      };
+    } },
+    bucket: "private-documents",
+    objectVersioningSupported: false
+  });
+  const page = await storage.listObjects({
+    prefix: "quarantine/",
+    continuationToken: JSON.stringify({ continuationToken: "previous-page" }),
+    maxKeys: 25
+  });
+  assert.ok(command instanceof ListObjectsV2Command);
+  assert.equal(command.input.ContinuationToken, "previous-page");
+  assert.equal(page.objects.length, 2);
+  assert.equal(page.objects[0].byteSize, 10);
+  assert.deepEqual(JSON.parse(page.nextToken), { continuationToken: "next-page" });
+});
+
+
+test("S3-compatible unversioned inventory rejects a truncated page without a continuation token", async () => {
+  const storage = createS3PrivateStorage({
+    client: { async send() { return { Contents: [], IsTruncated: true }; } },
+    bucket: "private-documents",
+    objectVersioningSupported: false
+  });
+  await assert.rejects(
+    storage.listObjects({ prefix: "quarantine/" }),
+    (error) => error.code === "STORAGE_CURSOR_INVALID"
+  );
 });

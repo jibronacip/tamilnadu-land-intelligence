@@ -24,7 +24,7 @@ Widget _testApp(Widget child) {
 }
 
 void main() {
-  testWidgets('case workspace explains that Cognito setup is required', (
+  testWidgets('case workspace explains that Supabase setup is required', (
     tester,
   ) async {
     await tester.pumpWidget(_testApp(const CasesPage()));
@@ -32,7 +32,7 @@ void main() {
 
     expect(find.text('Sign in to access your cases.'), findsOneWidget);
     expect(
-      find.textContaining('Live case access requires Cognito configuration'),
+      find.textContaining('Live case access requires Supabase configuration'),
       findsOneWidget,
     );
   });
@@ -54,7 +54,7 @@ void main() {
   });
 
   testWidgets(
-    'case document workspace stays gated until Cognito is configured',
+    'case document workspace stays gated until Supabase is configured',
     (tester) async {
       await tester.pumpWidget(
         _testApp(
@@ -66,7 +66,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.textContaining('Live case access requires Cognito configuration'),
+        find.textContaining('Live case access requires Supabase configuration'),
         findsOneWidget,
       );
       expect(find.byType(FloatingActionButton), findsNothing);

@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../settings/presentation/locale_providers.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../auth/presentation/supabase_auth_dialog.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon);
@@ -287,10 +288,20 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(
+      authSessionProvider.select((session) => session.isPasswordRecovery),
+      (previous, isRecovering) {
+        if (isRecovering && previous != true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) showPasswordRecoveryDialog(context, ref);
+          });
+        }
+      },
+    );
     final l10n = AppLocalizations.of(context);
     final currentLocale = Localizations.localeOf(context).languageCode;
     final authState = ref.watch(authSessionProvider);
-    final authService = ref.watch(cognitoAuthServiceProvider);
+    final authService = ref.watch(supabaseAuthServiceProvider);
 
     return Container(
       height: 76,
@@ -423,7 +434,7 @@ class _TopBar extends ConsumerWidget {
               onSelected: (action) async {
                 try {
                   if (action == 'sign_in') {
-                    await ref.read(authSessionProvider.notifier).signIn();
+                    await showSupabaseAuthDialog(context, ref);
                   } else if (action == 'sign_out') {
                     await ref.read(authSessionProvider.notifier).signOut();
                   } else {

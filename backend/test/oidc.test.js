@@ -97,6 +97,21 @@ test("OIDC accepts a valid short-lived access token and resolves the local user"
 });
 
 
+test("Supabase-style role validation rejects anonymous and service-role tokens", async () => {
+  const authenticated = await token({ claims: { role: "authenticated", user_metadata: { name: "Pilot User" } } });
+  const accepted = await authenticate({ jwt: authenticated, oidcOverrides: { requiredRole: "authenticated" } });
+  assert.equal(accepted.nextCalled, true);
+  assert.match(accepted.request.auth.userId, /user-uuid/);
+
+  const anonymous = await token({ claims: { role: "anon" } });
+  const rejectedAnonymous = await authenticate({ jwt: anonymous, oidcOverrides: { requiredRole: "authenticated" } });
+  assert.equal(rejectedAnonymous.response.statusCode, 401);
+
+  const service = await token({ claims: { role: "service_role" } });
+  const rejectedService = await authenticate({ jwt: service, oidcOverrides: { requiredRole: "authenticated" } });
+  assert.equal(rejectedService.response.statusCode, 401);
+});
+
 test("Cognito access tokens require access token_use, expected client_id and API audience", async () => {
   const valid = await token({ claims: { token_use: "access", client_id: "mobile-client-123" } });
   const accepted = await authenticate({ jwt: valid, oidcOverrides: { expectedTokenUse: "access", clientId: "mobile-client-123" } });
