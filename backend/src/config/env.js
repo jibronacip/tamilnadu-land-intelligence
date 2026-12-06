@@ -10,6 +10,7 @@ const envSchema = z.object({
   DB_USER: z.string().min(1).default("landintel"),
   DB_PASSWORD: z.string().min(1),
   DB_SSL: z.enum(["true", "false"]).default("false"),
+  DB_SSL_CA_BASE64: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
   DOCUMENT_STORAGE_PROVIDER: z.enum(["disabled", "local", "s3"]).default("disabled"),
   DOCUMENT_STORAGE_ROOT: z.string().min(1).default("./.private-storage"),
@@ -102,7 +103,14 @@ export function loadConfig(source = process.env) {
       database: value.DB_NAME,
       user: value.DB_USER,
       password: value.DB_PASSWORD,
-      ssl: value.DB_SSL === "true" ? { rejectUnauthorized: true } : false
+      ssl: value.DB_SSL === "true"
+        ? {
+            rejectUnauthorized: true,
+            ...(value.DB_SSL_CA_BASE64
+              ? { ca: Buffer.from(value.DB_SSL_CA_BASE64, "base64").toString("utf8") }
+              : {})
+          }
+        : false
     }),
     oidc: value.OIDC_ISSUER && value.OIDC_AUDIENCE && value.OIDC_JWKS_URL
       ? Object.freeze({

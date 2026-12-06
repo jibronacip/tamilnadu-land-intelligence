@@ -7,6 +7,24 @@ const base = {
   DB_PASSWORD: "test-password"
 };
 
+
+test("database SSL trusts the explicitly supplied Supabase CA certificate", () => {
+  const certificate = "-----BEGIN CERTIFICATE-----\\nTEST-CA\\n-----END CERTIFICATE-----\\n";
+  const config = loadConfig({
+    ...base,
+    DB_SSL: "true",
+    DB_SSL_CA_BASE64: Buffer.from(certificate).toString("base64")
+  });
+  assert.equal(config.database.ssl.rejectUnauthorized, true);
+  assert.equal(config.database.ssl.ca, certificate);
+});
+
+test("database SSL remains certificate-verifying when no custom CA is supplied", () => {
+  const config = loadConfig({ ...base, DB_SSL: "true" });
+  assert.equal(config.database.ssl.rejectUnauthorized, true);
+  assert.equal(config.database.ssl.ca, undefined);
+});
+
 test("configuration permits local development with OIDC disabled", () => {
   const config = loadConfig({
     ...base,

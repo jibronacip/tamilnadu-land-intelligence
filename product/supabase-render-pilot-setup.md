@@ -124,3 +124,15 @@ Free Render web services spin down after 15 minutes without inbound traffic, the
 - Supabase Storage objects move with a verified object-copy process. Reconcile object keys and checksums against `app.document_versions` before switching the API.
 - Change the OIDC issuer/JWKS settings and S3 endpoint/credentials. Keep the same internal `app.users.id` values so case ownership remains stable.
 - Run a read-only migration rehearsal and restore test before changing production traffic.
+
+
+## Supabase PostgreSQL TLS certificate on Render
+
+The backend verifies PostgreSQL TLS certificates. Supabase's database CA is not necessarily present in the Node.js runtime trust store, so Render must receive the Supabase database root certificate explicitly.
+
+1. In Supabase, open Database → Settings → SSL Configuration and download the database root certificate.
+2. Convert the certificate file to a single-line Base64 value locally: `base64 -w 0 prod-ca-2021.crt` (on macOS use `base64 < prod-ca-2021.crt | tr -d '\\n'`).
+3. In Render → tli-api-preview → Environment, set `DB_SSL_CA_BASE64` to that complete Base64 output. Keep `DB_SSL=true`.
+4. Save changes and redeploy. The backend decodes the PEM and passes it to Node PostgreSQL TLS with `rejectUnauthorized: true`, retaining certificate and hostname verification.
+
+Never set `NODE_TLS_REJECT_UNAUTHORIZED=0`, `rejectUnauthorized: false`, or disable database SSL to work around certificate errors.
